@@ -431,3 +431,10 @@ metadata: dev-tools/downloads/stage4-aniliberty, без видео/torrent bodie
 Живой C# smoke validation/stage4-aniliberty-live.json; synthetic offline fixtures
 в tests/MediaHub.Runtime.Tests/SourceChecks.cs. Raw metadata cache можно удалить
 при отсутствии чтения; сохранить source/docs и локальные отчёты.
+
+### Реальные данные —01.12.2026, alpha2026.4.9.14
+UI API1.3: scoped source lease/Post; service API1.2. AniLiberty подключён к UI,
+seeded данные/постеры/симуляционные действия удалены из приложения. Новых SDK,
+NuGet зависимостей или установок в ОС нет.31foundation/36runtime/33UI checks и
+304layouts PASS, native live поиск и карточка проверены. Удаление прежнее: закрыть
+свой MediaHub.Desktop, удалить только собственные build artifacts; профиль отдельно.

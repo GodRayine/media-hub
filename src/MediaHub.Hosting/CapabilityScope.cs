@@ -5,6 +5,7 @@ public sealed class CapabilityScope : IManagedCapabilityScope {
     readonly CancellationTokenSource stopping;
     readonly Func<bool> current;
     readonly Action<Exception>? onFailure;
+    readonly IReadOnlyList<Grant> grants;
     readonly object gate=new();
     readonly List<IAsyncDisposable> resources=[];
     readonly HashSet<Task> work=[];
@@ -15,11 +16,11 @@ public sealed class CapabilityScope : IManagedCapabilityScope {
     public CancellationToken Stopping=>stopping.Token;
     public bool IsCurrent { get {lock(gate)return accepting&&current()&&!stopping.IsCancellationRequested;} }
     public IExtensionState State { get; }
-    internal CapabilityScope(string id,long generation,Func<bool> current,IExtensionState state,CancellationToken hostStopping,Action<Exception>? onFailure=null){
-        ExtensionId=id;Generation=generation;this.current=current;this.onFailure=onFailure;stopping=CancellationTokenSource.CreateLinkedTokenSource(hostStopping);State=new ScopedState(this,state);
+    internal CapabilityScope(string id,long generation,Func<bool> current,IExtensionState state,CancellationToken hostStopping,Action<Exception>? onFailure=null,IReadOnlyList<Grant>? grants=null){
+        ExtensionId=id;Generation=generation;this.current=current;this.onFailure=onFailure;this.grants=grants?.ToArray()??[];stopping=CancellationTokenSource.CreateLinkedTokenSource(hostStopping);State=new ScopedState(this,state);
     }
     // No subsystem grants are silently enabled by a trusted-DLL UI manifest.
-    public bool Allows(Grant grant)=>false;
+    public bool Allows(Grant grant)=>IsCurrent&&grants.Contains(grant);
     void Active(){if(!IsCurrent)throw new InvalidOperationException("Extension generation is no longer active");}
     public T Own<T>(T resource) where T:IAsyncDisposable {
         ArgumentNullException.ThrowIfNull(resource);lock(gate){Active();if(resources.Count>=128)throw new InvalidOperationException("Scope resource quota exceeded");resources.Add(resource);return resource;}

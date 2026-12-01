@@ -1,12 +1,14 @@
 # Media Hub
 
 C#/.NET10 + Avalonia, SQLite, GPL-3.0-only. Windows → Linux → Android.
-Alpha **2026.4.9.13**, UI API1.2/service1.2. **Этапы1–3 завершены.**
+Alpha **2026.4.9.14**, UI API1.3/service1.2. **Этапы1–3 завершены.**
 Реальный Windows CI пройден: [GitHub Actions](https://github.com/GodRayine/media-hub/actions/runs/46596906591).
 
 Три расширения: media.video, media.documents (включая чтение), media.devices.
-Фильмы/сериалы и сайты внутри Видео. Media/source/download/PDF/peer backends
-ещё предстоят; содержимое демонстрационное. SQLite уже хранит профиль,
+Фильмы/сериалы и сайты внутри Видео. AniLiberty уже предоставляет настоящий
+поиск, каталог, карточки, серии и варианты торрента. Демо-данных и имитаций действий
+в приложении нет. Видеотека, плеер, browser/download/PDF/peer службы ещё не
+подключены: их страницы показывают пустое или недоступное состояние. SQLite хранит профиль,
 настройки, scoped state и диагностику. Есть миграции/backup, async lifecycle,
 scopes/generations, tray и штатный выход.
 
@@ -40,7 +42,9 @@ performance/install/update проверки остаются по своим э�
 окна сверять с SESSION.md; не запускать дубликат.
 
 
-Этап4 начат: [AniLiberty adapter](docs/architecture/STAGE4-SOURCES.md) выполняет
-живой metadata search/details/episodes/torrent options.16новых offline tests
-(всего99 checks/304layouts) и отдельный C# live smoke PASS. Подключение source
-service к UI, browser и download engines ещё предстоит; этап4 не закрыт.
+Этап4: [AniLiberty и реальные данные](docs/architecture/STAGE4-SOURCES.md).
+В Видео → Сайты введите название и нажмите «Найти» либо «Открыть каталог».
+Сеть запускается только по явному действию. Откройте найденный релиз для серий
+и вариантов источника; создание задания недоступно до подключения движка.
+31foundation/36runtime/33UI checks и304layouts PASS; живой native metadata smoke
+также пройден. Browser, скачивание, durable queue/resume ещё предстоят; этап4 открыт.

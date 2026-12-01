@@ -17,10 +17,9 @@ public sealed partial class ShellWindow {
     }
     Control Settings()=>Ui.Column(24,Ui.Text("Настройки","h1"),Ui.Text("Оформление","h2"),
         Ui.Row(Ui.Button("Тёмная тема",()=>{AppTheme.Apply(true);BuildShell();},AppTheme.Dark?"active":"secondary"),Ui.Button("Светлая тема",()=>{AppTheme.Apply(false);BuildShell();},AppTheme.Dark?"secondary":"active")),
-        Ui.Text("Движение","h2"),Ui.Text("В макете нет анимаций переходов и автоматического движения. Оформление не зависит от наведения мыши.","muted"),
-        Ui.Button("Образцы оформления",()=>HostPage("@style")),RuntimeSettings(),Ui.Text("О приложении","h2"),Ui.Text("Media Hub · альфа 2026.4.9.13\nМатериалы демонстрационные. Настройки и профиль сохраняются локально; медиа- и сетевые службы ещё не подключены.","muted"),
+        Ui.Text("Движение","h2"),Ui.Text("Анимации переходов и автоматическое движение отключены. Оформление не зависит от наведения мыши.","muted"),
+        Ui.Button("Образцы оформления",()=>HostPage("@style")),RuntimeSettings(),Ui.Text("О приложении","h2"),Ui.Text("Media Hub · альфа 2026.4.9.14\nПоиск AniLiberty работает с данными источника. Локальная библиотека, загрузки, плеер, документы и обмен устройствами ещё не подключены.","muted"),
         Ui.Button("Авторы и лицензии",()=>ShowOverlay("Авторы и лицензии",Ui.Column(16,
             Ui.Text("Наш код: GPL-3.0-only. Golos Text и Literata: SIL OFL1.1. Tabler Icons3.54.0: MIT."),
-            Ui.Text("Spring: Blender Cloud, CC BY4.0. Sintel и Tears of Steel: Blender Foundation, CC BY3.0. Big Buck Bunny: (c) copyright Blender Foundation | www.bigbuckbunny.org, CC BY3.0."),
-            Ui.Text("NASA Apollo17: AS17-134-20384. Обложки уменьшены/WebP, кадры обрезаются при показе. Подробные URL и лицензии включены в assets/CREDITS.html.","small")))));
+            Ui.Text("Полные тексты лицензий поставляются в assets и LICENSE.","small")))));
 }

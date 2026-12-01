@@ -1,7 +1,7 @@
 {
   "id": "media.devices",
   "name": "Устройства",
-  "version": "2026.4.9.13",
+  "version": "2026.4.9.14",
   "apiMajor": 1,
   "minApiMinor": 1,
   "assembly": "MediaHub.Extensions.MediaDevices.dll",

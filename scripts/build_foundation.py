@@ -40,9 +40,13 @@ def package():
             shutil.rmtree(retired)
     (OUTPUT/'extensions/catalog.json').write_text(json.dumps(catalog,indent=2)+'\n',encoding='utf-8')
     shutil.copy2(ROOT/'LICENSE',OUTPUT/'LICENSE')
-    credits=(ROOT/'docs/design/direction-d/CREDITS.html').read_text(encoding='utf-8')
-    credits=credits.replace('<link rel="stylesheet" href="styles.css">','').replace('<a href="index.html">Вернуться в медиатеку</a>','').replace('href="assets/','href="')
-    credits=credits.replace('</main>', '<section><h2>Literata</h2><p>Copyright 2017 The Literata Project Authors. SIL Open Font License1.1, <a href="Literata-OFL.txt">full license</a>. <a href="https://github.com/google/fonts/tree/main/ofl/literata">Source</a>. Embedded locally, no OS installation.</p></section></main>')
+    # Retire only the owned prototype poster files; never prune user assets.
+    for source in (ROOT/'docs/design/direction-d/assets').glob('*.webp'):
+        obsolete=OUTPUT/'assets'/source.name
+        if obsolete.exists():
+            assert obsolete.resolve().is_relative_to(OUTPUT.resolve()) and not obsolete.is_symlink()
+            obsolete.unlink()
+    credits='<html lang="ru"><meta charset="utf-8"><title>Media Hub — лицензии</title><h1>Авторы и лицензии</h1><p>Media Hub: GPL-3.0-only.</p><p>Golos Text и Literata: SIL OFL1.1.</p><p><a href="Literata-OFL.txt">Literata license</a></p><p>Tabler Icons3.54.0: MIT.</p><p><a href="Tabler-LICENSE.txt">Tabler license</a></p></html>'
     (OUTPUT/'assets/CREDITS.html').write_text(credits,encoding='utf-8')
     return catalog
 

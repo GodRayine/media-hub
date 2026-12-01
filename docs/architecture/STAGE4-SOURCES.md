@@ -1,12 +1,14 @@
 # Этап4: источники и загрузки —01.12.2026
 
 Этап начат по указанию пользователя. Требования не собирались повторно. Первый
-инкремент alpha2026.4.9.13 реализует сетевой адаптер; остальные части этапа открыты.
+инкремент alpha2026.4.9.13 реализовал сетевой адаптер. Alpha2026.4.9.14 подключает
+его к UI и удаляет демонстрационные данные из всех runtime-разделов.
 
 | Подэтап | Состав | Состояние |
 | --- | --- | --- |
 | 4.1a | AniLiberty public API: search/pagination/details/episodes/torrent options | Реализован и проверен |
-| 4.1b | Scoped service bridge и настоящие результаты в media.video | Предстоит |
+| 4.1b | Scoped service bridge и настоящие результаты в media.video | Реализован и проверен |
+| 4.1c | Удаление seeded данных и симуляционных команд из runtime | Реализован и проверен |
 | 4.2 | Встроенный browser и явная передача выбранной ссылки | Предстоит |
 | 4.3 | Torrent/direct HTTP engines, metainfo, качество/файлы/папка | Предстоит |
 | 4.4 | Durable queue, FIFO/limits/space/pause/cancel | Предстоит |
@@ -16,10 +18,13 @@
 
 [AniLibertySource](../../src/MediaHub.Infrastructure/Sources/AniLibertySource.cs)
 реализует существующий ISourceProvider и новый optional ISourceDetails service
-API1.2. Старые providers1.0/1.1 не получают новых обязательных методов. UI API
-остаётся1.2. Существующий Scope не получил сетевые права автоматически; адаптер
-пока не передан в extension context и не запускается при открытии оболочки.
-Следующий инкремент должен выдавать scoped broker и обновить SitesFeature.
+API1.2. Старые providers1.0/1.1 не получают новых обязательных методов. UI API1.3
+добавляет optional ISourceExtensionContext. Только media.video получает grant
+SourceHttp/aniliberty; остальные scope по умолчанию без прав. GetSource выдаёт
+lease на UI dispatcher; операции учитываются через Scope.RunAsync, связаны с
+отменой вызывающей стороны и Stopping. После остановки результат отбрасывается,
+затем scope освобождает provider после drain. Это broker policy для доверенного
+кода, не системная изоляция CLR. При открытии оболочки сеть не запускается.
 
 Search возвращает source identity/string int64 ID, заголовок, описание и summary
 version. Карточка возвращает детерминированную SHA256 version, год, упорядоченные
@@ -50,14 +55,14 @@ search limit1–50/query≤256символов. Duplicate properties/IDs и не
 отклоняются. Автоматического retry пока нет;429/5xx/network timeout имеют typed fault.
 Raw response/exception message не показывается пользователю.
 
-Источник IDisposable; caller владеет им. В будущем scope должен отменить/drain
-операции перед освобождением сервиса. Trusted .NET по-прежнему не OS sandbox;
+Источник IDisposable; host владеет им через ScopedSource/IAsyncDisposable.
+Scope отменяет/drain операции перед освобождением сервиса. Trusted .NET не OS sandbox;
 это не готовый Jint source runtime или установка стороннего source package.
 
 ## Проверки и следующий шаг
 
 16 offline source checks в [SourceChecks](../../tests/MediaHub.Runtime.Tests/SourceChecks.cs)
-входят в общий runtime suite: теперь36runtime/31foundation/32UI checks,
+входят в общий runtime suite: теперь36runtime/31foundation/33UI checks,
 304layout cases. CI не обращается к внешнему API. Живой smoke отдельно:
 
 ```powershell
@@ -72,11 +77,28 @@ torrent bodies. Сетевой результат может изменитьс�
 Raw OpenAPI/metadata сохранены локально в dev-tools/downloads/stage4-aniliberty;
 локальный отчёт validation/stage4-aniliberty-live.json. Source fixtures в C# синтетические.
 
-UI пока остаётся прежним демонстрационным: live adapter не выдавать за подключённый
-экран сайтов, browser, очередь или готовый download engine. Этап4 не завершён.
+UI: Видео → Сайты → явный поиск или каталог → карточка. Результаты поступают
+только от provider. SourceSession отменяет предыдущий запрос, отсеивает поздние
+ответы по serial и использует generation-guarded Post для изменений UI.
+Карточка отображает год, описание, серии (по25) и варианты/размеры источника.
+Повторная загрузка карточки запрашивает актуальную версию; первоначальное открытие
+поискового результата проверяет его summary version. Исходная metadata не сохраняется
+как локальная видеотека. Ошибки/ограничения/пустой ответ не заменяются примерами.
+
+100offline checks/304layouts PASS; native Windows live поиск/каталог/карточка
+проверены01.12.2026. UI test provider существует только в test assembly и вводится
+через internal test constructor; обычный запуск всегда использует AniLibertySource.
+Проверены отмена/latest-response, пустые/ошибочные ответы, запрет чужому модулю,
+игнорирование callbacks остановленного поколения и освобождение provider.
+
+Seeded фильмы, документы, позиции, загрузки, устройства, постеры и имитации
+успешных действий удалены из приложения. Образцы типографики содержат нейтральные
+названия ролей и алфавит. Исторический HTML D и тестовые fixtures остаются отдельно.
+Browser, медиакаталог, плеер, queue/download engines, чтение PDF и peer sync ещё
+не подключены; UI показывает это явно, создание задания отключено. Этап4 открыт.
 Доказательства закрытия этапа3 относятся к alpha.12: архив
 validation/history/stage3-complete-2026.4.9.12 и его remote/native/clean-OS reports.
-Новые сборки .13 не подменяют те hashes.
+Новые сборки .13/.14 не подменяют те hashes.
 
 Первичный источник: [официальная OpenAPI AniLiberty](https://aniliberty.top/api/docs/v1),
 перепроверена01.12.2026. Сторонний SDK не добавлялся.

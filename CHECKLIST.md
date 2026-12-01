@@ -242,18 +242,22 @@ SAF/IME/insets/TalkBack и полный Narrator/native media regression — э�
 
 ## 4. Подключить источники и загрузки — В работе01.12.2026
 
-Первый инкремент: сетевой AniLiberty adapter и нормализованные metadata contracts.
-Подключение к UI, browser и download engines — следующие подэтапы этого этапа.
+AniLiberty подключён к UI: настоящий поиск, каталог, карточки, серии и варианты.
+Демонстрационные данные и команды удалены из приложения. Browser и download
+engines остаются следующими подэтапами этого этапа.
 Закрытие этапа3 сохранено для alpha.12; его native/CI доказательства не заменять
 отчётом новой backend сборки.
 
 - [x] 4.1a: актуальная OpenAPI/live metadata, bounded HTTPS, search/pagination,
   карточка/серии/torrent options с version guard;16offline source tests и живой
   C# smoke без скачивания медиа PASS. [Границы](docs/architecture/STAGE4-SOURCES.md).
-- [ ] 4.1b: подключить source service к media.video через scoped API, заменить
-  демонстрационные поисковые результаты и карточку настоящими данными.
+- [x] 4.1b: scoped source service и реальный UI поиск/карточка; native live
+  metadata smoke PASS. UI API1.3, отмена/latest-query/generation guard.
+- [x] 4.1c: seeded материалы/загрузки/позиции/устройства/документы,
+  симуляционные команды и постеры удалены из runtime; честные пустые/недоступные
+  состояния. Alpha.14: 31foundation/36runtime/33UI checks и304layouts PASS.
 
-- [ ] Реализовать адаптер AniLiberty: поиск, карточка, серии и варианты загрузки.
+- [x] Реализовать адаптер AniLiberty: поиск, карточка, серии и варианты загрузки.
 - [ ] Встроить браузер и передачу выбранных загрузок приложению.
 - [ ] Реализовать торренты и прямые ссылки, выбор серий/качества/папки.
 - [ ] Добавить очередь, лимиты скорости, место на диске, паузу и отмену.

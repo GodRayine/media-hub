@@ -21,14 +21,16 @@ public sealed class ExtensionRegistry : IDisposable {
     readonly HashSet<string> disabled=new(StringComparer.Ordinal);
     readonly HashSet<string> active=new(StringComparer.Ordinal);
     readonly Func<string,IExtensionState> stateFactory;
+    readonly Func<string,IReadOnlyList<Grant>> grantFactory;
     readonly SemaphoreSlim transition=new(1,1);
     readonly CancellationTokenSource lifetime=new();
     readonly TimeSpan deadline;
     bool managed,disposed;
     public event Action? Changed;
     public event Action<string,Exception>? OperationalError;
-    public ExtensionRegistry(Func<string,IExtensionState>? stateFactory=null,TimeSpan? deadline=null){
+    public ExtensionRegistry(Func<string,IExtensionState>? stateFactory=null,TimeSpan? deadline=null,Func<string,IReadOnlyList<Grant>>? grantFactory=null){
         this.stateFactory=stateFactory??(_=>new MemoryExtensionState());this.deadline=deadline??TimeSpan.FromSeconds(10);
+        this.grantFactory=grantFactory??(_=>[]);
         if(this.deadline<=TimeSpan.Zero||this.deadline>TimeSpan.FromSeconds(10))throw new ArgumentOutOfRangeException(nameof(deadline));
     }
     public bool RestartRequired=>entries.Values.Any(e=>e.Phase==ExtensionPhase.RestartRequired);
@@ -38,7 +40,7 @@ public sealed class ExtensionRegistry : IDisposable {
     public bool IsCurrent(string id,long generation)=>entries.TryGetValue(id,out var e)&&e.Phase==ExtensionPhase.Active&&e.Generation==generation;
     void CreateScope(string id,Entry entry){
         var generation=++entry.Generation;
-        entry.Scope=new(id,generation,()=>entry.Generation==generation&&entry.Phase is ExtensionPhase.Starting or ExtensionPhase.Active,entry.StateStore,lifetime.Token,error=>OperationalError?.Invoke(id,error));
+        entry.Scope=new(id,generation,()=>entry.Generation==generation&&entry.Phase is ExtensionPhase.Starting or ExtensionPhase.Active,entry.StateStore,lifetime.Token,error=>OperationalError?.Invoke(id,error),grantFactory(id));
     }
     public void Register(ExtensionManifest manifest,IExtension extension){
         ObjectDisposedException.ThrowIf(disposed,this);ValidateManifest(manifest);

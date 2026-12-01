@@ -1,4 +1,4 @@
-# Extension UI API 1.2
+# Extension UI API 1.3
 
 Источник истины: [Contracts.cs](../../src/MediaHub.Extensibility/Contracts.cs),
 [ViewNode.cs](../../src/MediaHub.Extensibility/ViewNode.cs). Это начальная API1
@@ -35,9 +35,9 @@ Home раздела выбирается по первому внутренне�
 
 Отключение меняет реестр и навигацию, закрывает внутренний диалог и пересобирает
 экран. Оно сохраняет самостоятельный выбор dependent modules. Настройки лежат
-в `profile/extensions.json` рядом со сборкой, записываются через temp+replace.
-Повреждённый файл не перезаписывается молча. Это portable профиль текущей основы,
-не синхронизируемые настройки конечного приложения.
+в `extensions.json` текущего профиля, записываются через temp+replace.
+Повреждённый файл не перезаписывается молча. Основной профиль расположен в `%LOCALAPPDATA%/MediaHub`; `--profile` задаёт отдельный.
+Синхронизация настроек между устройствами пока не подключена.
 
 ## Представления и контекст
 
@@ -47,8 +47,8 @@ controls с общими tokens. Module не возвращает XAML/HTML ил
 Код DLL использует delegates: это **не** сериализуемый untrusted JSON view protocol.
 
 Text roles: body, muted, small, h1, h2, reading, error, status. Button styles: primary,
-secondary, flat, active. Image в этом срезе использует ключ общей локальной
-демонстрационной картинки; свободные пути через ViewNode не поддерживаются.
+secondary, flat, active. Image поддерживает ключ host asset; демо-постеры из runtime удалены.
+Свободные пути через ViewNode не поддерживаются.
 Per-module asset catalogs и полноценные typed media refs ещё предстоят.
 
 IExtensionContext:
@@ -59,39 +59,21 @@ IExtensionContext:
 - ShowDialog/CloseDialog: слой внутри основного окна, initial focus/Tab/Escape.
 - Notify: краткий результат действия.
 
-Context после отключения владельца отказывается выполнять команды. В текущих
-примерах arguments содержат демонстрационные metadata strings. Это не разрешение
-на filesystem/peer access и не окончательный domain contract. Реальные файлы
-должны проходить через opaque references и typed сервисы с проверками.
+Context после отключения владельца отказывается выполнять команды. Arguments —
+снимок навигации, не разрешение на filesystem/peer access. Встроенный source UI
+передаёт source ID/opaque release ID/version; произвольные пути и URL не считаются
+разрешением. Реальные файлы требуют typed ports с проверками.
 
 Колбэки UI вызываются на dispatcher. Не блокируйте их IO/декодированием/hashing.
-Async use cases, cancellation/quotas, scoped service ports и события ядра пока
-не введены в этот UI API. Для подключения настоящих движков сначала добавляется
-их lifecycle и typed port, а не Task.Run с бесконтрольным доступом из кнопки.
+Управляемые scopes и Start/Stop описаны ниже; сетевой bridge — в разделе1.3.
+Обычная ошибка Build страницы показывает сообщение в рабочей области; UI action
+обёрнут в обработку исключений. Это не изоляция от native crash или собственного
+необработанного потока доверенного DLL. Для обновления полностью закрыть процесс.
 
-## Lifecycle и ошибки
-
-В этой версии есть Register и необязательный IDisposable при завершении хоста.
-Включение/отключение управляет contributions; не обещает немедленную выгрузку DLL
-и не является Stop для произвольного фонового потока. До появления hosted
-capability lifecycle расширения этой базы не должны создавать долгоживущую работу.
-Для обновления пакета полностью закрыть приложение, собрать/заменить и запустить.
-
-Ошибки чтения catalog/manifest/загрузки/регистрации записываются в менеджер;
-остальные пакеты могут работать. Обычная ошибка Build страницы показывает её
-в рабочей области. UI action обёрнут в обработку исключений. Это не изоляция от
-native crash или кода, который запускает собственные необработанные потоки.
-
-Фоновые движки, Subscribe/Dispose scopes, безопасная отмена и тестируемое
-остановление при disable относятся к следующему инкременту основы.
-
-
-Application service ports/lifecycle спецификация отдельна от этого API:
-[PORTS](../architecture/PORTS.md). Она ещё не доступна через текущий Context.
-Portable JSON protocol и reference validator: [PORTABLE-UI](../architecture/PORTABLE-UI.md).
-Resize/textscale semantics и compact internal menus принадлежат host renderer;
-доверенный модуль задаёт semantic role, не raw Avalonia controls.
-
+Application service API версионируется отдельно: [PORTS](../architecture/PORTS.md).
+Portable JSON protocol: [PORTABLE-UI](../architecture/PORTABLE-UI.md).
+Resize/textscale и внутренние меню принадлежат host renderer; модуль задаёт
+semantic role, не raw Avalonia controls.
 
 ## Стиль и текстовые роли API1.1
 
@@ -127,3 +109,29 @@ Scope.RunAsync учитывает работу для отмены/drain, Own о
 включение запрещено до перезапуска процесса; принудительная выгрузка не обещается.
 Старые синхронные расширения без lifecycle получают управляемый scope автоматически.
 Более подробная семантика и пример — в STAGE3-FOUNDATION.
+
+## Scoped source context —1.3
+
+`ISourceExtensionContext : IScopedExtensionContext` добавляет:
+
+- `ISourceProvider GetSource(string sourceId)` — получить разрешённый lease на UI dispatcher.
+- `void Post(Action update)` — применить результат на UI dispatcher только для текущего поколения.
+
+Укажите `minApiMinor: 3`, если bridge обязателен. Optional `ISourceDetails` принадлежит
+service API1.2. Старые context1.0/1.1/1.2 не получили обязательных методов.
+Текущий host выдаёт только `aniliberty` и только встроенному `media.video`.
+Декларация manifest сама не выдаёт сетевое право; общего service locator нет.
+Другой source ID/модуль получает UnauthorizedAccessException.
+
+Получите provider в обработчике UI, затем вызывайте его async методы с токеном
+конкретного запроса. Broker связывает отмену со Scope.Stopping и учитывает операции
+в RunAsync. После disable результаты отклоняются; provider освобождается host
+после drain. Не вызывайте Dispose на заимствованном lease самостоятельно.
+Обновляйте состояние через Post, дополнительно проверяя serial запроса: generation
+защищает от отключённого модуля, serial — от старого ответа в том же поколении.
+Не выполняйте поздний Navigate из completion: переходите в loading page заранее.
+[Рабочий пример](../../src/Extensions/Video/SourceSession.cs).
+
+В production нет тестового provider/seed/fallback. Тестовые ответы вводятся только
+в tests через internal host constructor. Новый provider/право требует явного host
+broker и lifecycle-проверок; trusted .NET по-прежнему работает с правами процесса.

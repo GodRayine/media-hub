@@ -10,11 +10,11 @@ public sealed partial class ShellWindow {
         if(!options.Diagnostics)return;
         Directory.CreateDirectory(Profile);
         File.WriteAllText(Path.Combine(Profile,"runtime.json"),JsonSerializer.Serialize(new {
-            version="2026.4.9.13",api="1.2",serviceApi="1.2",schema=MediaHub.Infrastructure.SqliteProfile.SchemaVersion,lifecycle=Registry.Lifecycle,extensions=Registry.Statuses,failures=Registry.Failures,
+            version="2026.4.9.14",api="1.3",serviceApi="1.2",schema=MediaHub.Infrastructure.SqliteProfile.SchemaVersion,lifecycle=Registry.Lifecycle,extensions=Registry.Statuses,failures=Registry.Failures,
             sections=Registry.Sections.Select(s=>new{s.OwnerId,s.Contribution.Id,s.Contribution.Title}),
             navigation=Registry.Navigation.Select(n=>new{n.OwnerId,n.Contribution.SectionId,n.Contribution.Title}),
             hostReferences=typeof(ShellWindow).Assembly.GetReferencedAssemblies().Select(a=>a.Name),
-            scope="Windows foundation with SQLite profile and managed extension lifecycle. Media/network backends and Android runtime are not implemented."
+            scope="Windows shell with SQLite, scoped AniLiberty search/details. Library/download/player/document/peer services remain unavailable."
         },new JsonSerializerOptions{WriteIndented=true}));
     }
     void SaveSnapshot() {

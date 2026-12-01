@@ -14,7 +14,7 @@ using System.Text;
 using System.Text.Json;
 using System.Security.Cryptography;
 
-internal static class Program {
+internal static partial class Program {
     static readonly Dictionary<string,bool> checks=[];
     static readonly List<object> layouts=[];
     static void Check(string name,Action test){test();checks.Add(name,true);}
@@ -86,9 +86,10 @@ internal static class Program {
                 Assert(window.Registry.Pages.Count(p=>p.OwnerId=="media.video")==11&&window.Registry.Actions("video.playback",new Dictionary<string,string>{{"local","true"}}).Count==1);
                 window.Preview("media.video:library.home");Flush();
             });
-            Check("documents_library_opens_integrated_reader_and_one_toggle",()=>{
-                window.Preview("media.documents:home");Flush();Click(window,"Читать");
-                Assert(Controls<TextBlock>(window).Any(t=>t.Text=="Экспедиционный журнал"));
+            Check("documents_and_reader_are_empty_under_one_toggle",()=>{
+                window.Preview("media.documents:home");Flush();
+                Assert(Controls<TextBlock>(window).Any(t=>t.Text=="Документов пока нет"));
+                window.Preview("media.documents:reader.page");Flush();Assert(Controls<TextBlock>(window).Any(t=>t.Text=="Средство чтения ещё не подключено"));
                 window.Preview("@extensions");Flush();
                 Assert(Controls<CheckBox>(window).Count()==3&&!Controls<CheckBox>(window).Any(c=>AutomationProperties.GetName(c)=="Включить: Чтение документов"));
                 Controls<CheckBox>(window).Single(c=>AutomationProperties.GetName(c)=="Включить: Документы").IsChecked=false;Flush();
@@ -173,7 +174,7 @@ internal static class Program {
             foreach(var dark in new[]{true,false})foreach(var (width,height,scale) in sizes) {
                 window.Width=width;window.Height=height;window.Present(scale,dark);Flush();
                 foreach(var route in routes) {
-                    window.Preview(route,new Dictionary<string,string>{{"mediaId","spring"},{"title",route.Contains("documents")?"Экспедиционный журнал":"Spring"},{"image","spring"},{"local","true"},{"documentId","journal"}});Flush();
+                    window.Preview(route);Flush();
                     using var bitmap=window.CaptureRenderedFrame();Assert(bitmap!=null,"No rendered frame");
                     var overflow=new List<string>();
                     foreach(var c in Controls<Control>(window).Where(c=>c is TextBox or ComboBox or CheckBox or Slider or Button or TextBlock)) {
@@ -194,16 +195,25 @@ internal static class Program {
                     if((width==1440&&scale==1&&dark)||(width==375&&scale==1&&dark)||(width==320&&scale==2&&!dark))bitmap!.Save(Path.Combine(output,route.Replace(':','-').Replace('@','_')+$"-{width}-text{scale}-{(dark?"dark":"light")}.png"),PngBitmapEncoderOptions.Default);
                 }
             }
-            window.Width=1440;window.Height=980;window.Present(1,true);window.Preview("media.video:sites.home");Flush();
-            Check("source_search_empty_loading_offline_retry",()=>{Click(window,"Найти");Assert(Controls<TextBlock>(window).Any(t=>t.Text=="Ничего не найдено"));Click(window,"Показать ожидание");Click(window,"Отменить поиск");Click(window,"Показать офлайн");Click(window,"Повторить");Click(window,"Открыть релиз");Click(window,"Выбрать загрузку");});
-            Check("plan_blocks_space_and_zero_selection_then_enqueues",()=>{Assert(!FindButton(window,"Добавить в очередь").IsEffectivelyEnabled);Controls<ComboBox>(window).First(c=>AutomationProperties.GetName(c)=="Качество").SelectedItem="720p · 4,2 ГБ";Flush();Assert(FindButton(window,"Добавить в очередь").IsEffectivelyEnabled);var first=Controls<CheckBox>(window).First(c=>AutomationProperties.GetName(c)=="Основной фильм");first.IsChecked=false;Flush();Assert(!FindButton(window,"Добавить в очередь").IsEffectivelyEnabled);Controls<CheckBox>(window).First(c=>AutomationProperties.GetName(c)=="Основной фильм").IsChecked=true;Flush();Click(window,"Добавить в очередь");Click(window,"Пауза");Click(window,"Продолжить");});
-            Check("internal_modal_cycles_focus_escape_returns_opener",()=>{var opener=FindButton(window,"Лимиты скорости");opener.Focus();Click(window,"Лимиты скорости");Assert(window.HasOverlay);var card=Controls<Border>(window).Single(b=>AutomationProperties.GetName(b)=="Лимиты скорости");var buttons=card.GetVisualDescendants().OfType<Button>().ToArray();var last=buttons.Last();last.Focus();window.KeyPress(Key.Tab,RawInputModifiers.None,PhysicalKey.None,null);window.KeyRelease(Key.Tab,RawInputModifiers.None,PhysicalKey.None,null);Flush();Assert(window.FocusManager!.GetFocusedElement() is Control focus&&focus.GetVisualAncestors().Contains(card));window.KeyPress(Key.Escape,RawInputModifiers.None,PhysicalKey.None,null);window.KeyRelease(Key.Escape,RawInputModifiers.None,PhysicalKey.None,null);Flush();Assert(!window.HasOverlay&&window.FocusManager.GetFocusedElement()==opener);});
-            Check("file_plan_collision_requires_new_target_and_confirmation",()=>{window.Preview("media.video:organization.plan");Flush();Assert(!FindButton(window,"Применить план").IsEffectivelyEnabled);Controls<TextBox>(window).First(c=>AutomationProperties.GetName(c)=="Новая папка фильма").Text="Spring — новая копия";Flush();Click(window,"Проверить план");Click(window,"Применить план");Assert(window.HasOverlay);Click(window,"Подтвердить перенос");});
-            Check("reader_retains_both_conflict_versions_and_error_state",()=>{window.Preview("media.documents:reader.page");Flush();Click(window,"Добавить закладку");Click(window,"Версии");Assert(Controls<TextBlock>(window).Any(t=>t.Text=="Телефон")&&Controls<TextBlock>(window).Any(t=>t.Text=="Домашний ПК"));Click(window,"Открыть версию ПК");Click(window,"Показать ошибку сохранения");Assert(Controls<TextBlock>(window).Any(t=>t.Text?.Contains("Рабочая копия сохранена")==true));});
-            Check("pairing_rejects_short_code_and_grants_are_separate",()=>{window.Preview("media.devices:pair");Flush();Click(window,"Проверить приглашение");Assert(window.HasOverlay);Click(window,"Вернуться");Click(window,"Показать шаг подтверждения");Assert(Controls<CheckBox>(window).Count()==3);Click(window,"Подтвердить выбранные права");Click(window,"Показать офлайн");Click(window,"Копировать выбранное видео");Assert(!FindButton(window,"Копировать").IsEffectivelyEnabled);window.KeyPress(Key.Escape,RawInputModifiers.None,PhysicalKey.None,null);window.KeyRelease(Key.Escape,RawInputModifiers.None,PhysicalKey.None,null);Flush();});
-            Check("ctrl_k_and_back_navigation",()=>{window.Preview("media.video:sites.home");Flush();window.KeyPress(Key.K,RawInputModifiers.Control,PhysicalKey.None,null);window.KeyRelease(Key.K,RawInputModifiers.Control,PhysicalKey.None,null);Flush();Assert(window.FocusManager!.GetFocusedElement() is TextBox t&&AutomationProperties.GetName(t)=="Поиск в разделе","CtrlK focus: "+(window.FocusManager?.GetFocusedElement() is Control fc?AutomationProperties.GetName(fc):"none"));Click(window,"Открыть сайт");window.KeyPress(Key.Left,RawInputModifiers.Alt,PhysicalKey.None,null);window.KeyRelease(Key.Left,RawInputModifiers.Alt,PhysicalKey.None,null);Flush();Assert(Controls<TextBlock>(window).Any(t=>t.Text=="Сайты для видео"),"Back did not restore sites: "+string.Join("|",Controls<TextBlock>(window).Select(t=>t.Text)));});
-            Check("headings_named_controls_touch_targets_and_no_custom_motion",()=>{window.Preview("media.video:sites.home");Flush();Assert(Controls<TextBlock>(window).Any(t=>AutomationProperties.GetHeadingLevel(t)==1));foreach(var b in Controls<Button>(window).Where(b=>!string.IsNullOrEmpty(AutomationProperties.GetName(b))))Assert(b.Bounds.Height>=44);foreach(var i in Controls<TextBox>(window))Assert(!string.IsNullOrEmpty(AutomationProperties.GetName(i)));});
-            Check("compact_menus_and_text200_scroll_keep_actions_reachable",()=>{window.Width=320;window.Height=740;window.Present(2,false);Flush();Click(window,"Разделы");Click(window,"Видео");Click(window,"В разделе");Click(window,"Загрузки");Assert(Controls<TextBlock>(window).Any(t=>t.Text=="Загрузки"));window.Preview("media.video:downloads.plan");Flush();var commit=FindButton(window,"Добавить в очередь");commit.BringIntoView();Flush();var p=commit.TranslatePoint(default,window)!.Value;Assert(p.Y>=0&&p.Y+commit.Bounds.Height<=window.ClientSize.Height,"Commit not reachable by scrolling");});
+            RunSourceChecks(root,output,window);
+            window.Width=1440;window.Height=980;window.Present(1,true);window.Preview("@settings");Flush();
+            Check("internal_modal_cycles_focus_escape_returns_opener",()=>{
+                var opener=FindButton(window,"Авторы и лицензии");opener.Focus();Click(window,"Авторы и лицензии");Assert(window.HasOverlay);
+                var card=Controls<Border>(window).Single(b=>AutomationProperties.GetName(b)=="Авторы и лицензии");card.GetVisualDescendants().OfType<Button>().Last().Focus();
+                window.KeyPress(Key.Tab,RawInputModifiers.None,PhysicalKey.None,null);window.KeyRelease(Key.Tab,RawInputModifiers.None,PhysicalKey.None,null);Flush();
+                Assert(window.FocusManager!.GetFocusedElement() is Control focus&&focus.GetVisualAncestors().Contains(card));
+                Click(window,"Закрыть");Assert(!window.HasOverlay&&window.FocusManager.GetFocusedElement()==opener);
+            });
+            Check("ctrl_k_and_back_navigation",()=>{
+                window.Preview("media.video:library.home");Flush();Click(window,"Найти на AniLiberty");
+                window.KeyPress(Key.K,RawInputModifiers.Control,PhysicalKey.None,null);window.KeyRelease(Key.K,RawInputModifiers.Control,PhysicalKey.None,null);Flush();
+                Assert(window.FocusManager!.GetFocusedElement() is TextBox t&&AutomationProperties.GetName(t)=="Поиск в разделе");
+                window.KeyPress(Key.Left,RawInputModifiers.Alt,PhysicalKey.None,null);window.KeyRelease(Key.Left,RawInputModifiers.Alt,PhysicalKey.None,null);Flush();Assert(Controls<TextBlock>(window).Any(t=>t.Text=="Медиатека"));
+            });
+            Check("compact_menu_and_disabled_download_action_remain_reachable",()=>{
+                window.Width=320;window.Height=740;window.Present(2,false);window.Preview("media.video:library.home");Flush();Click(window,"Разделы");Click(window,"Видео");Click(window,"В разделе");Click(window,"Загрузки");
+                window.Preview("media.video:downloads.plan");Flush();var commit=FindButton(window,"Добавить в очередь");Assert(!commit.IsEnabled);commit.BringIntoView();Flush();var pos=commit.TranslatePoint(default,window)!.Value;Assert(pos.Y>=0&&pos.Y+commit.Bounds.Height<=window.ClientSize.Height);
+            });
             var report=new{passed=true,version=typeof(ShellWindow).Assembly.GetName().Version!.ToString(),count=checks.Count,checks,layoutCases=layouts,scope="Compiled API policies and real Avalonia/Skia headless layout/input. Android design sizes, not Android runtime or screen reader certification."};
             File.WriteAllText(Path.Combine(root,"validation/stage2-tests.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
             Console.WriteLine(JsonSerializer.Serialize(new{passed=true,checks=checks.Count,layoutCases=layouts.Count,screens=routes.Length}));return 0;

@@ -10,7 +10,6 @@
   <AvaloniaResource Include="Assets/Fonts/*.ttf" />
   <None Include="Assets/Fonts/*OFL.txt" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   <None Include="../../design-system/media-hub/typography.json" Link="assets/typography.json" CopyToOutputDirectory="PreserveNewest" />
-  <None Include="../../docs/design/direction-d/assets/*.webp" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   <None Include="../../docs/design/direction-d/assets/icons/*.svg" Link="assets/icons/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   <None Include="../../docs/design/direction-d/assets/*LICENSE*;../../docs/design/direction-d/assets/*OFL*;../../docs/design/direction-d/CREDITS.html" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   <None Include="../../design-system/media-hub/direction-d.json" Link="assets/design-tokens.json" CopyToOutputDirectory="PreserveNewest" />

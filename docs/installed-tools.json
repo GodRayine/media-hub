@@ -314,10 +314,10 @@
   },
   {
     "name": "Media Hub modular Avalonia foundation",
-    "version": "2026.4.9.13; UI API1.2; service API1.2; Avalonia12.1.6",
+    "version": "2026.4.9.14; UI API1.3; service API1.2; Avalonia12.1.6",
     "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\src\\MediaHub.Desktop\\bin\\Release\\net10.0",
     "source": "Own src,SQLite profile,managed lifecycle and three separately built extensions",
-    "status": "Stage3 qualified at alpha.12; stage4.1a source adapter offline/live PASS;31foundation/36runtime/32UI/304layouts PASS; source UI bridge pending",
+    "status": "Stage3 qualified at alpha.12; stage4.1a/b/c real source UI and no runtime seed;31foundation/36runtime/33UI/304layouts PASS; native live metadata PASS",
     "evidence": "docs/architecture/STAGE4-SOURCES.md",
     "profile": "%LOCALAPPDATA%/MediaHub (override --profile)",
     "uninstall": "Close only MediaHub.Desktop; preserve profile if needed; remove exact src/tests bin and obj build artifacts only. dev-tools/generated-extension-smoke is an owned test fixture. Do not remove shared tools or source/validation."

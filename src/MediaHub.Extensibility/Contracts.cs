@@ -1,6 +1,6 @@
 namespace MediaHub.Extensibility;
 
-public static class ExtensionApi { public const int Major = 1; public const int Minor = 2; }
+public static class ExtensionApi { public const int Major = 1; public const int Minor = 3; }
 public sealed record ExtensionManifest {
     public required string Id { get; init; }
     public required string Name { get; init; }
@@ -40,6 +40,12 @@ public interface IExtensionContext {
 // Optional UI API1.2, no OS handles or unscoped service locator.
 public interface IScopedExtensionContext : IExtensionContext {
     MediaHub.Application.Contracts.IManagedCapabilityScope Scope { get; }
+}
+// Optional UI API1.3. Updates run on the UI dispatcher only while this generation
+// is active. Source access is independently authorized by the scoped broker.
+public interface ISourceExtensionContext : IScopedExtensionContext {
+    MediaHub.Application.Contracts.ISourceProvider GetSource(string sourceId);
+    void Post(Action update);
 }
 public sealed record Registered<T>(string OwnerId, T Contribution);
 public sealed record ExtensionStatus(string Id, string Name, string Version, bool RequestedEnabled, bool Active, string? Reason);

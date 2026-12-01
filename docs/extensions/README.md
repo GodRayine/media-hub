@@ -1,6 +1,6 @@
 # Основа расширений Media Hub
 
-Версия основы: **2026.4.9.13**, UI API **1.2**, .NET10, Avalonia12.1.6.
+Версия основы: **2026.4.9.14**, UI API **1.3**, .NET10, Avalonia12.1.6.
 По последнему указанию пользователя30.11.2026 все прежние media.video.* объединены
 в **media.video**. Медиатека, просмотр, организация, сайты и загрузки — внутренние
 части этого расширения. Фильмы/сериалы остаются подкатегориями медиатеки.
@@ -26,8 +26,8 @@ pwsh -File scripts/run_foundation.ps1
 
 Сборка использует project-local SDK и NuGet cache; системный PATH не меняется.
 Приложение: src/MediaHub.Desktop/bin/Release/net10.0/MediaHub.Desktop.exe.
-F8 сохраняет visual tree в profile/snapshots рядом со сборкой. Закрытие окна
-завершает приложение; tray/background lifecycle ещё впереди.
+F8 сохраняет render в snapshots текущего профиля (`%LOCALAPPDATA%/MediaHub`
+или `--profile`). Крестик спрашивает о скрытии/выходе; выбор можно запомнить в Settings.
 
 ## Состав поставки
 
@@ -49,7 +49,7 @@ OrganizationFeature/SitesFeature/DownloadsFeature — internal классы в �
 Все их IDs имеют вид media.video:library.home, media.video:playback.player,
 media.video:sites.home, media.video:downloads.plan и media.video:organization.plan.
 Старые IDs media.video.<feature>:<page> заменены во всех внутренних переходах.
-Этот демонстрационный host не сохраняет page routes в профиле.
+Host сохраняет page route и arguments в SQLite профиле.
 Action slots video.playback/video.organization/video.download.plan сохранены:
 slot описывает возможность, а не пакет.
 
@@ -68,7 +68,7 @@ media.video управляет всеми видеофункциями вмес�
 
 31 foundation checks включают загрузку **одного** video пакета в отдельном каталоге
 без старых DLL, единый namespace/owner, enable cycle, независимость Reader и
-генератор стороннего раздела без изменения хоста.29 UI checks/304layout cases/
+генератор стороннего раздела без изменения хоста.33 UI checks/304layout cases/
 19routes/57PNG проверяют сохранённые страницы/действия и один Video toggle с
 сохранением настройки; старые disabled child flags не блокируют единый пакет.
 [Тесты](../../validation/foundation-tests.json),
@@ -76,9 +76,11 @@ media.video управляет всеми видеофункциями вмес�
 [Windows review](../../validation/video-consolidation-native-review.json).
 История.9 до объединения: validation/history/video-before-consolidation-2026.4.9.9.zip.
 
-Это UI fixtures без libVLC/torrent/WebView/PDF/peer backend. SQLite уже хранит настройки и scoped state, но не медиакаталог.
+AniLiberty предоставляет настоящие результаты поиска и карточки. Остальные
+бизнес-службы пока недоступны; seeded данные и имитации операций удалены. SQLite
+хранит настройки и scoped state, но не медиакаталог.
 Общие storage/queue/transport остаются сервисами платформы, подключение typed
-async lifecycle/services — этап3: [PORTS](../architecture/PORTS.md),
+async lifecycle/scopes уже реализованы на этапе3: [PORTS](../architecture/PORTS.md),
 [контракты](../../src/MediaHub.Application.Contracts/Ports.cs).
 Текущий trusted .NET delegate API не sandbox. Android/static builtins и
 [portable UI](../architecture/PORTABLE-UI.md) проверяются отдельно.
@@ -100,12 +102,13 @@ async lifecycle/services — этап3: [PORTS](../architecture/PORTS.md),
 [Жизненный цикл и профиль](../architecture/STAGE3-FOUNDATION.md) описывает Start/Stop,
 отмену и ожидание задач, ограничения scope, поколения, карантин до перезапуска,
 SQLite-профиль и штатный выход. Новое расширение с доступом к Scope должно указать
-minApiMinor2. Runtime service API имеет независимую версию1.1.
+minApiMinor2. Runtime service API имеет независимую версию1.2.
 Встроенный reader теперь internal ReaderFeature внутри Documents. Его маршруты:
 media.documents:reader.page, action media.documents:reader.open. Общий slot documents.read
 сохранён. Старого reader DLL/manifest/переключателя нет.
 
 
-Service API1.2 добавляет optional ISourceDetails; UI API1.2 не меняется.
-Сетевой adapter ещё не выдан в context; scoped source bridge — следующий шаг.
+Service API1.2 добавляет optional ISourceDetails. UI API1.3 предоставляет
+ISourceExtensionContext/GetSource/Post; встроенный Video требует minApiMinor3.
+Scoped bridge разрешает только media.video/aniliberty и отменяет запросы при Stop.
 [Точная семантика](../architecture/STAGE4-SOURCES.md).

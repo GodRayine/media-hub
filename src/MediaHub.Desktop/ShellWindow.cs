@@ -12,6 +12,8 @@ public sealed partial class ShellWindow : Window {
     readonly TrustedExtensionLoader loader=new();
     readonly ExtensionPreferences preferences;
     readonly ShellOptions options;
+    readonly Func<MediaHub.Application.Contracts.ISourceProvider> sourceFactory;
+    readonly Dictionary<(string Owner,long Generation),MediaHub.Hosting.ScopedSource> sources=[];
     readonly Stack<(string Page,IReadOnlyDictionary<string,string> Args)> history=new();
     public double BodyWidth=>Math.Max(240,(ClientSize.Width>0?ClientSize.Width:Width)-(compact?32:288));
     readonly ViewRenderer renderer;
@@ -19,15 +21,17 @@ public sealed partial class ShellWindow : Window {
     Control? screen;
     ContentControl? pageHost;
     TextBox? searchBox;
-    string pageId="",query="",notice="Основа приложения · пример данных";
+    string pageId="",query="",notice="";
     IReadOnlyDictionary<string,string> arguments=new Dictionary<string,string>();
     bool compact;
     int layoutColumns;
     public ShellWindow() : this(LaunchOptions.Current) {}
-    public ShellWindow(ShellOptions options) {
+    public ShellWindow(ShellOptions options) : this(options,()=>new MediaHub.Infrastructure.Sources.AniLibertySource()) {}
+    internal ShellWindow(ShellOptions options,Func<MediaHub.Application.Contracts.ISourceProvider> sourceFactory) {
         this.options=options;
+        this.sourceFactory=sourceFactory;
         InitializeProfile();
-        Registry=new(profileStore==null?null:profileStore.ForExtension);
+        Registry=new(profileStore==null?null:profileStore.ForExtension,grantFactory:owner=>owner=="media.video"?[new(MediaHub.Application.Contracts.Right.SourceHttp,"aniliberty")]:[]);
         preferences=new(Path.Combine(options.ProfileRoot,"extensions.json"));
         Title="Media Hub";Width=1440;Height=980;MinWidth=320;MinHeight=320;FontSize=Typography.Size("body");
         WindowDecorations=WindowDecorations.BorderOnly;ExtendClientAreaToDecorationsHint=true;
@@ -117,11 +121,22 @@ public sealed partial class ShellWindow : Window {
         if(!string.IsNullOrEmpty(focusedName))Avalonia.Threading.Dispatcher.UIThread.Post(()=>Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(pageHost).OfType<Control>().FirstOrDefault(c=>c.IsEnabled&&Avalonia.Automation.AutomationProperties.GetName(c)==focusedName)?.Focus());
     }
     void Notify(string message){notice=message;BuildShell();}
-    sealed class ExtensionContext(ShellWindow shell,string owner) : IScopedExtensionContext {
+    sealed class ExtensionContext(ShellWindow shell,string owner) : ISourceExtensionContext {
         readonly MediaHub.Application.Contracts.IManagedCapabilityScope scope=shell.Registry.Scope(owner);
         readonly IReadOnlyDictionary<string,string> capturedArguments=new System.Collections.ObjectModel.ReadOnlyDictionary<string,string>(new Dictionary<string,string>(shell.arguments));
         readonly string capturedSearch=shell.query;
         public MediaHub.Application.Contracts.IManagedCapabilityScope Scope {get{Active();return scope;}}
+        public MediaHub.Application.Contracts.ISourceProvider GetSource(string sourceId){
+            if(!Avalonia.Threading.Dispatcher.UIThread.CheckAccess())throw new InvalidOperationException("Acquire the source lease on the UI dispatcher");
+            Active();if(sourceId!="aniliberty"||!scope.Allows(new(MediaHub.Application.Contracts.Right.SourceHttp,sourceId)))throw new UnauthorizedAccessException("Source access denied");
+            var key=(owner,scope.Generation);
+            if(!shell.sources.TryGetValue(key,out var source)){
+                foreach(var old in shell.sources.Keys.Where(k=>k.Owner==owner).ToArray())shell.sources.Remove(old);
+                source=scope.Own(new ScopedSource(scope,sourceId,shell.sourceFactory()));shell.sources.Add(key,source);
+            }
+            return source;
+        }
+        public void Post(Action update){if(!scope.IsCurrent)return;Avalonia.Threading.Dispatcher.UIThread.Post(()=>{if(!scope.IsCurrent)return;try{update();}catch(InvalidOperationException)when(!scope.IsCurrent){}});}
         void Active(){if(!scope.IsCurrent)throw new InvalidOperationException("Extension generation is no longer active");}
         void Dispatch(Action action){
             Active();
