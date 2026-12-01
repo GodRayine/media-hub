@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using LibVLCSharp.Shared;
 using MediaHub.Application.Contracts;
@@ -10,6 +11,8 @@ namespace MediaHub.Desktop;
 
 // One host-owned player. All blocking native commands are serialized off the UI thread.
 internal sealed class LocalPlayer : ContentControl,IAsyncDisposable {
+    readonly double textScale=Ui.Scale;readonly bool dark=AppTheme.Dark;
+    internal bool MatchesStyle=>textScale==Ui.Scale&&dark==AppTheme.Dark;
     readonly Guid video;
     readonly VideoLibrary library;
     readonly PlaybackBookmarks bookmarks;
@@ -55,7 +58,7 @@ internal sealed class LocalPlayer : ContentControl,IAsyncDisposable {
         DetachedFromVisualTree+=(_,_)=>{timer.Stop();if(surface!=null)surface.MediaPlayer=null;};
         scope.Own(this);
     }
-    internal void Fit(double width,double height){if(surface!=null)surface.Height=Math.Clamp(Math.Min(width*9/16,height-720),160,480);}
+    internal void Fit(double width,double height){foreach(var button in this.GetLogicalDescendants().OfType<Button>())button.MaxWidth=width;if(surface!=null)surface.Height=Math.Clamp(Math.Min(width*9/16,height-720),160,480);}
     internal void SurfaceVisible(bool visible){if(surface!=null)surface.IsVisible=visible;}
     void Run(Func<Task> action){if(disposed||busy||!scope.IsCurrent)return;busy=true;play.IsEnabled=false;_ =scope.RunAsync(async _=>{
         try{await action();}catch(OperationCanceledException){}catch(Exception e)when(e is not OutOfMemoryException){await ErrorAsync("Не удалось воспроизвести видео. Проверьте файл и повторите попытку.",e);}

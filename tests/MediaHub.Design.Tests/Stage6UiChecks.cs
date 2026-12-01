@@ -21,7 +21,7 @@ internal static partial class Program {
         });
         Check("player_controls_fit_both_themes_compact_and_large_text",()=>{
             foreach(var dark in new[]{true,false})foreach(var (width,height,scale) in new[]{(320,740,1d),(375,812,1d),(768,1024,1d),(1024,768,1d),(1440,980,1d),(812,375,1d),(320,740,2d),(1440,980,2d)}){
-                w.Width=width;w.Height=height;w.Present(scale,dark);Flush();using var bitmap=w.CaptureRenderedFrame();Assert(bitmap!=null);foreach(var control in Controls<Control>(w).Where(c=>c is Button or Slider)){
+                w.Width=width;w.Height=height;w.Present(scale,dark);Flush();Assert(Controls<TextBlock>(w).First(t=>t.Classes.Contains("type-display")).FontSize==Typography.Size("display"),"Player typography did not follow text scale");using var bitmap=w.CaptureRenderedFrame();Assert(bitmap!=null);foreach(var control in Controls<Control>(w).Where(c=>c is Button or Slider)){
                     var point=control.TranslatePoint(default,w);if(point!=null&&control.Bounds.Width>0)Assert(point.Value.X>=-1&&point.Value.X+control.Bounds.Width<=w.ClientSize.Width+1,"Player control overflow");
                 }
                 layouts.Add(new{route="local-player",width,height,textScale=scale,dark,passed=true});if((width==1440&&scale==1&&dark)||(width==320&&scale==2&&!dark))bitmap!.Save(Path.Combine(output,$"player-{width}-text{scale}-{(dark?"dark":"light")}.png"),PngBitmapEncoderOptions.Default);
