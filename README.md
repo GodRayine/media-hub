@@ -1,8 +1,8 @@
 # Media Hub
 
 C#/.NET10 + Avalonia, SQLite, GPL-3.0-only. Windows → Linux → Android.
-Alpha **2026.4.9.12**, UI API1.2/service1.1. Этапы1/2 завершены; основа3
-реализована, удалённый CI ждёт репозитория.
+Alpha **2026.4.9.12**, UI API1.2/service1.1. **Этапы1–3 завершены.**
+Реальный Windows CI пройден: [GitHub Actions](https://github.com/GodRayine/media-hub/actions/runs/46596906591).
 
 Три расширения: media.video, media.documents (включая чтение), media.devices.
 Фильмы/сериалы и сайты внутри Видео. Media/source/download/PDF/peer backends

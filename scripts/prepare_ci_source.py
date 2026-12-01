@@ -4,7 +4,7 @@ import hashlib,json,shutil,subprocess,tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
 SCRIPTS=['ci.py','build_foundation.py','test_foundation.py','test_runtime.py','test_stage2.py',
-         'test_architecture_model.py','validate_design_d.py','publish_windows.py','new_extension.py','prepare_ci_source.py']
+         'test_architecture_model.py','validate_design_d.py','publish_windows.py','new_extension.py','prepare_ci_source.py','run_foundation.ps1']
 
 def prepare():
     base=ROOT/'dev-tools';base.mkdir(exist_ok=True)

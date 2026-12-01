@@ -410,3 +410,15 @@ app zoom удалён, новый close behavior. Повторная offline San
 без.NET прошла CLI/GUI/Exit/reopen, остановлена; список VM пуст. Актуальные hashes
 в validation/stage3-publish.json и stage3-clean-windows.json; .11 report сохранён
 в validation/history. Правила удаления и dependency cache неизменны.
+
+
+### Закрытие этапа3 —01.12.2026
+Имеющиеся Git2.56/GitHub CLI использованы без установки/смены глобального PATH.
+Приватный GodRayine/media-hub создан с разрешения пользователя. Изолированный
+source-only checkout dev-tools/ci-stage3-source-0855gq0w прошёл полную цепочку
+с project-local SDK10.0.401 и свежим NuGet cache уже зафиксированных зависимостей.
+Основной каталог подключён к origin; профили/аппаратные пробы не отправлены.
+CI artifacts скачаны CLI в dev-tools/downloads/stage3-ci/46596906591 и сверены.
+[Remote CI](https://github.com/GodRayine/media-hub/actions/runs/46596906591), validation/stage3-remote-ci.json.
+Временные ci-stage3-source-* каталоги можно удалить по одному после остановки
+проверок; основной source/.git и evidence сохранять. Новых глобальных установок нет.

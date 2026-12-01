@@ -18,3 +18,13 @@ __pycache__/
 !/validation/design-d-review.json
 !/validation/design-d-acceptance.json
 !/validation/design-d/
+
+# Machine-local recovery notes and historical hardware probes stay on this PC.
+/SESSION.md
+/HANDOFF.md
+/NEW_CHAT_PROMPT.md
+/PROGRESS.md
+/docs/session-history/
+/probes/
+/include/
+/CMakeLists.txt

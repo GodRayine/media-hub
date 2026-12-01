@@ -317,7 +317,7 @@
     "version": "2026.4.9.12; UI API1.2; service API1.1; Avalonia12.1.6",
     "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\src\\MediaHub.Desktop\\bin\\Release\\net10.0",
     "source": "Own src,SQLite profile,managed lifecycle and three separately built extensions",
-    "status": "Release0/0,31foundation+20runtime+32UI/304layouts PASS; native close/settings/user-reviewed tray and clean Windows Sandbox PASS; remote CI pending repository",
+    "status": "Release0/0,31foundation+20runtime+32UI/304layouts PASS; native close/settings/user-reviewed tray and clean Windows Sandbox PASS; remote GitHub-hosted Windows CI PASS 2026-12-01; stage3 complete",
     "evidence": "validation/close-choice-native-review.json",
     "profile": "%LOCALAPPDATA%/MediaHub (override --profile)",
     "uninstall": "Close only MediaHub.Desktop; preserve profile if needed; remove exact src/tests bin and obj build artifacts only. dev-tools/generated-extension-smoke is an owned test fixture. Do not remove shared tools or source/validation."
@@ -361,5 +361,15 @@
     "download_cache": "dev-tools/downloads/stage3-nuget/microsoft.netcore.app.runtime.win-x64/10.0.12",
     "status": "Bundled only in owned artifacts/MediaHub-2026.4.9.11-win-x64-*; no global runtime installation",
     "uninstall": "Close only this package instance; remove the exact owned artifact directory/archive and runtime pack cache if no longer needed. Preserve separate profile."
+  },
+  {
+    "name": "Stage3 isolated CI source snapshot",
+    "version": "2026.4.9.12; commit ac10a04bf0b056826fe233ae253e88d92784baa0",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\ci-stage3-source-0855gq0w",
+    "source": "Own source-only export; existing project-local SDK10.0.401; fresh NuGet cache of already pinned dependencies",
+    "status": "Isolated full pipeline PASS; source uploaded to user-approved private GodRayine/media-hub; primary project now tracks origin",
+    "evidence": "validation/stage3-ci-source.json",
+    "download_cache": "dev-tools/downloads/stage3-ci/46596906591",
+    "uninstall": "Remove only exact owned dev-tools/ci-stage3-source-* directories when idle to discard test checkouts/caches. Preserve primary source/.git and local validation/clean-OS/native evidence. Do not remove the GitHub repository without a separate explicit request."
   }
 ]

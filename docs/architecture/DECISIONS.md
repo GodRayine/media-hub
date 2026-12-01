@@ -77,5 +77,5 @@ API1.0, package ecosystem version и SQLite schema_version независимы.
 Общий runtime использует опциональный IFeatureLifecycle/IManagedCapabilityScope,
 UI API1.2/serviceAPI1.1. State изолирован owner namespace вSQLite; backend ports
 не получают fake implementations. Профиль внеустановки, offline self-contained
-Windows smoke отделён отзапуска насистеме разработки. RemoteCI ждётрепозитория.
+Windows smoke отделён отзапуска насистеме разработки. Remote CI прошёл01.12.2026 после создания приватного репозитория с разрешения пользователя.
 [Реализованная семантика](STAGE3-FOUNDATION.md).

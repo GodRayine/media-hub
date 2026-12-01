@@ -88,7 +88,8 @@ Self-contained .NET10.0.12 ZIP собирается publish_windows.py, пров
 CLI иGUI вчистой offlineWindows Sandbox безустановленного.NET. Этоalphaосновы,
 не MSIX илиготовыйmediaрелиз. [Пакет](../../validation/stage3-publish.json),
 [clean Windows](../../validation/stage3-clean-windows.json).
-CIworkflowиэквивалентныйлокальныйпрогонготовы;удалённыйзапускждётрепозитория.
+CI workflow и локальный прогон готовы; удалённый Windows job также прошёл
+01.12.2026 в приватном GodRayine/media-hub. Отчёт: validation/stage3-remote-ci.json.
 
 
 Alpha.12 повторно проверена в чистой offline Sandbox без.NET; новый пакет и

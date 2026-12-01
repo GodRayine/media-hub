@@ -42,5 +42,5 @@ Windows source/queue smoke.7 и source/evidence baseline сохранены в �
 Текущая alpha.12: [Windows foundation](STAGE3-FOUNDATION.md), SQLite schema1/backup/
 lifecycle/scopes/tray реализованы.31foundation/20runtime/32UI checks/304layouts,
 clean Windows Sandbox без.NET и native close/settings review PASS. Удалённый CI
-ждёт репозитория. [Gate](../../validation/stage3-check.json). App zoom удалён,
+пройден01.12.2026, этап3 закрыт. [Gate](../../validation/stage3-check.json). App zoom удалён,
 Settings хранит close behavior; новое оформление checkbox/search/tray в STYLE-GUIDE.
