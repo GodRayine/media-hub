@@ -10,11 +10,11 @@ public sealed partial class ShellWindow {
         if(!options.Diagnostics)return;
         Directory.CreateDirectory(Profile);
         File.WriteAllText(Path.Combine(Profile,"runtime.json"),JsonSerializer.Serialize(new {
-            version="2026.4.9.17",api="1.6",serviceApi="1.3",schema=MediaHub.Infrastructure.SqliteProfile.SchemaVersion,lifecycle=Registry.Lifecycle,extensions=Registry.Statuses,failures=Registry.Failures,
+            version="2026.4.9.18",api="1.7",serviceApi="1.4",schema=MediaHub.Infrastructure.SqliteProfile.SchemaVersion,lifecycle=Registry.Lifecycle,extensions=Registry.Statuses,failures=Registry.Failures,
             sections=Registry.Sections.Select(s=>new{s.OwnerId,s.Contribution.Id,s.Contribution.Title}),
             navigation=Registry.Navigation.Select(n=>new{n.OwnerId,n.Contribution.SectionId,n.Contribution.Title}),
             hostReferences=typeof(ShellWindow).Assembly.GetReferencedAssemblies().Select(a=>a.Name),
-            scope="Windows shell with SQLite, URL bookmarks, generic browser and HTTP/torrent/magnet queue. Library/player/document/peer services remain unavailable."
+            scope="Windows shell with SQLite, URL bookmarks, external links and HTTP/torrent/magnet queue. Library/player/document/peer services remain unavailable."
         },new JsonSerializerOptions{WriteIndented=true}));
     }
     void SaveSnapshot() {

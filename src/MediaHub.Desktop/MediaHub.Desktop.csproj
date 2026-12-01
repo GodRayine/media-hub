@@ -6,7 +6,6 @@
   <ProjectReference Include="../MediaHub.Infrastructure/MediaHub.Infrastructure.csproj" />
   <AvaloniaResource Include="Assets/tray.ico" />
   <PackageReference Include="Avalonia.Desktop" Version="12.1.6" /><PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
-  <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2" />
   <AvaloniaResource Include="../../docs/design/direction-d/assets/GolosText-wght.ttf" Link="Assets/GolosText-wght.ttf" />
   <AvaloniaResource Include="Assets/Fonts/*.ttf" />
   <None Include="Assets/Licenses/*.txt" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

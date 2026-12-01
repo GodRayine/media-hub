@@ -83,7 +83,7 @@ internal static partial class Program {
                 var prefs=JsonSerializer.Deserialize<Dictionary<string,bool>>(File.ReadAllText(Path.Combine(output,"profile/extensions.json")))!;
                 Assert(!prefs["media.video"]&&!prefs["media.video.playback"]); // Old child flag retained, no longer a package toggle.
                 Controls<CheckBox>(window).Single(c=>AutomationProperties.GetName(c)=="Включить: Видео").IsChecked=true;Flush();
-                Assert(window.Registry.Pages.Count(p=>p.OwnerId=="media.video")==10&&window.Registry.Actions("video.playback",new Dictionary<string,string>{{"local","true"}}).Count==1);
+                Assert(window.Registry.Pages.Count(p=>p.OwnerId=="media.video")==9&&window.Registry.Actions("video.playback",new Dictionary<string,string>{{"local","true"}}).Count==1);
                 window.Preview("media.video:library.home");Flush();
             });
             Check("documents_and_reader_are_empty_under_one_toggle",()=>{
@@ -196,7 +196,17 @@ internal static partial class Program {
                 }
             }
             RunSourceChecks(root,output,window);
-            RunBrowserChecks(window);
+            Check("runtime_has_no_browser_navigation_or_webview_reference",()=>{
+                Assert(!window.Registry.Pages.Any(p=>p.Contribution.Id=="media.video:sites.browser"));Assert(!window.Registry.Navigation.Any(n=>n.Contribution.Title=="Браузер"));
+                Assert(!typeof(ShellWindow).Assembly.GetReferencedAssemblies().Any(a=>a.Name!.Contains("WebView",StringComparison.OrdinalIgnoreCase)));
+            });
+            Check("removed_browser_primitives_fail_closed_without_native_surface",()=>{
+                var renderer=new ViewRenderer(window);foreach(var node in new[]{MediaHub.Extensibility.V.Browser("old",_=>{}),MediaHub.Extensibility.V.WebBrowser("https://example.org/",_=>{})})Assert(renderer.Render(node,window.Context("media.video")) is TextBlock t&&t.Text!.Contains("удалён"));
+            });
+            Check("download_and_library_routes_remain_available_without_browser_grant",()=>{
+                window.Preview("media.video:downloads.home");Flush();Assert(Controls<TextBox>(window).Any(t=>AutomationProperties.GetName(t)=="Ссылка: HTTPS, .torrent или magnet"));
+                window.Preview("media.video:library.home");Flush();Click(window,"Открыть загрузки");Assert(Controls<TextBox>(window).Any(t=>AutomationProperties.GetName(t)=="Ссылка: HTTPS, .torrent или magnet"));
+            });
             window.Width=1440;window.Height=980;window.Present(1,true);window.Preview("@settings");Flush();
             Check("internal_modal_cycles_focus_escape_returns_opener",()=>{
                 var opener=FindButton(window,"Авторы и лицензии");opener.Focus();Click(window,"Авторы и лицензии");Assert(window.HasOverlay);
@@ -206,7 +216,7 @@ internal static partial class Program {
                 Click(window,"Закрыть");Assert(!window.HasOverlay&&window.FocusManager.GetFocusedElement()==opener);
             });
             Check("ctrl_k_and_back_navigation",()=>{
-                window.Preview("media.video:library.home");Flush();Click(window,"Открыть сайты");
+                window.Preview("media.video:library.home");Flush();Click(window,"Открыть загрузки");
                 window.KeyPress(Key.K,RawInputModifiers.Control,PhysicalKey.None,null);window.KeyRelease(Key.K,RawInputModifiers.Control,PhysicalKey.None,null);Flush();
                 Assert(window.FocusManager!.GetFocusedElement() is TextBox t&&AutomationProperties.GetName(t)=="Поиск в разделе");
                 window.KeyPress(Key.Left,RawInputModifiers.Alt,PhysicalKey.None,null);window.KeyRelease(Key.Left,RawInputModifiers.Alt,PhysicalKey.None,null);Flush();Assert(Controls<TextBlock>(window).Any(t=>t.Text=="Медиатека"));

@@ -5,14 +5,12 @@ using MediaHub.Extensibility;
 using static MediaHub.Extensibility.V;
 namespace MediaHub.Extensions.Video;
 internal sealed class SitesFeature {
-    const string Home="media.video:sites.home",BrowserPage="media.video:sites.browser",Section="media.video:section",Storage="sites.v1";
+    const string Home="media.video:sites.home",Section="media.video:section",Storage="sites.v1";
     sealed record Site(Guid Id,string Name,string Url);
     List<Site> sites=[];string name="",address="",error="";Guid? editing;long generation=-1;bool loaded,busy;
     public void Register(IExtensionRegistrar r){
         r.AddNavigation(new("media.video:sites.nav",Section,Home,"Сайты",20));
-        r.AddNavigation(new("media.video:browser.nav",Section,BrowserPage,"Браузер",22));
         r.AddPage(new(Home,Section,"Мои сайты",Page));
-        r.AddPage(new(BrowserPage,Section,"Браузер",c=>V.WebBrowser(c.Arguments.GetValueOrDefault("url",""),url=>c.Navigate("media.video:downloads.plan",new Dictionary<string,string>{{"address",url}}))){Layout=PageLayout.Workspace});
     }
     static void RefreshSites(IExtensionContext c){if(c is not IDownloadExtensionContext location||location.CurrentPage==Home)c.Refresh();}
     void Bind(IExtensionContext c){
@@ -53,18 +51,18 @@ internal sealed class SitesFeature {
         var next=sites.ToList();var site=new Site(editing??Guid.NewGuid(),title,url);int index=next.FindIndex(s=>s.Id==editing);if(index>=0)next[index]=site;else next.Add(site);Save(c,next);
     }
     ViewNode Page(IExtensionContext c){
-        Bind(c);var rows=new List<ViewNode>{Text("Мои сайты","h1"),Text("Сохраните ссылку и открывайте сайт во встроенном браузере. Код и установка расширения не нужны.","muted"),
+        Bind(c);var rows=new List<ViewNode>{Text("Мои сайты","h1"),Text("Сохранённые ссылки открываются браузером системы.","muted"),
             Text(editing==null?"Добавить сайт":"Изменить сайт","h2"),Input("Ссылка на сайт",address,v=>address=v),Input("Название сайта (необязательно)",name,v=>name=v),
             Row(Button(editing==null?"Добавить сайт":"Сохранить сайт",()=>Submit(c),"primary",loaded&&!busy),Button("Отмена редактирования",()=>{editing=null;name="";address="";error="";c.Refresh();},"flat",!busy))};
         if(busy)rows.Add(Text("Сохраняем список сайтов…","status"));else if(!loaded&&error.Length==0)rows.Add(Text("Читаем список сайтов…","status"));
         if(error.Length>0)rows.Add(Text(error,"error"));
-        if(loaded&&sites.Count==0)rows.Add(Frame(Text("Сайтов пока нет","h2"),Text("Добавьте любой сайт по ссылке или откройте пустой браузер.","muted")));
+        if(loaded&&sites.Count==0)rows.Add(Frame(Text("Сайтов пока нет","h2"),Text("Добавьте нужный сайт обычной ссылкой.","muted")));
         foreach(var site in sites.Where(s=>string.IsNullOrWhiteSpace(c.Search)||(s.Name+" "+s.Url).Contains(c.Search,StringComparison.CurrentCultureIgnoreCase))){
             rows.Add(Frame(Text(site.Name,"title"),Text(site.Url,"small"),Row(
-                Button("Открыть "+site.Name,()=>c.Navigate(BrowserPage,new Dictionary<string,string>{{"url",site.Url}}),"primary",!busy),
+                Button("Открыть "+site.Name,()=>{if(c is IExternalLinkContext links)links.OpenExternal(site.Url);else c.Notify("Открытие внешних ссылок недоступно в этом хосте.");},"primary",!busy),
                 Button("Изменить "+site.Name,()=>{editing=site.Id;name=site.Name;address=site.Url;error="";c.Refresh();},enabled:!busy),
                 Button("Удалить "+site.Name,()=>c.ShowDialog("Удалить сайт?",Column(Text(site.Name,"title"),Text("Удалится только сохранённая ссылка. Файлы медиатеки и загрузки сохранятся.","muted"),Row(Button("Отмена",()=>c.CloseDialog(),"primary"),Button("Удалить ссылку",()=>{c.CloseDialog();Save(c,sites.Where(s=>s.Id!=site.Id).ToList());})))),enabled:!busy))));
         }
-        rows.Add(Button("Открыть пустой браузер",()=>c.Navigate(BrowserPage)));return Column(rows.ToArray());
+        return Column(rows.ToArray());
     }
 }

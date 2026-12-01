@@ -1,7 +1,7 @@
 namespace MediaHub.Application.Contracts;
 
 // API 1.0 application boundary. No OS paths, platform types or database handles.
-public static class ServiceApi { public const int Major=1, Minor=3; }
+public static class ServiceApi { public const int Major=1, Minor=4; }
 public sealed record Fault(string Code,string Message,bool Retryable,string? Field=null);
 public sealed record Result<T>(T? Value,Fault? Error) {
     public bool Success=>Error is null;
@@ -13,7 +13,7 @@ public sealed record RootRef(Guid Id);
 public sealed record AssetRef(Guid Id,string Sha256,long Bytes);
 public sealed record FileRef(RootRef Root,string OpaqueId,string Version);
 public sealed record Page<T>(IReadOnlyList<T> Items,string? NextCursor);
-public enum Right { LibraryRead,LibraryWrite,DownloadCreate,DownloadControl,FileRead,FilePlan,FileCommit,Playback,DocumentRead,DocumentWrite,PeerDiscover,PeerPair,PeerControl,SourceHttp,SourceBrowser }
+public enum Right { LibraryRead,LibraryWrite,DownloadCreate,DownloadControl,FileRead,FilePlan,FileCommit,Playback,DocumentRead,DocumentWrite,PeerDiscover,PeerPair,PeerControl,SourceHttp,SourceBrowser,OpenExternalLink }
 public sealed record Grant(Right Right,string Scope);
 public interface ICapabilityScope : IAsyncDisposable {
     string ExtensionId { get; }

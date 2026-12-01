@@ -33,7 +33,7 @@ internal sealed class DownloadsFeature {
     ViewNode Queue(IExtensionContext c){
         Bind(c);var rows=new List<ViewNode>{Text("Загрузки","h1"),Text("Торренты, magnet и прямые HTTPS-ссылки. Неполные файлы хранятся отдельно.","muted"),
             Input("Ссылка: HTTPS, .torrent или magnet",address,v=>address=v),Button("Разобрать ссылку",()=>{key="direct";c.Navigate(Plan);Prepare(c,new(Address:address));},"primary",!busy),Feedback(c)};
-        if(jobs.Count==0)rows.Add(Frame(Text("Заданий пока нет","h2"),Text("Вставьте magnet или HTTPS-ссылку на торрент/файл либо откройте свой сайт.","muted"),Button("Открыть сайты",()=>c.Navigate("media.video:sites.home"))));
+        if(jobs.Count==0)rows.Add(Frame(Text("Заданий пока нет","h2"),Text("Вставьте magnet или HTTPS-ссылку на торрент/файл.","muted"),Button("Открыть сайты",()=>c.Navigate("media.video:sites.home"))));
         foreach(var entry in jobs){var j=entry.Job;var actions=new List<ViewNode>();
             if(j.State is JobState.Queued or JobState.Downloading or JobState.Resolving)actions.Add(Button("Пауза",()=>Control(c,j,"pause"),enabled:!busy));
             if(j.State is JobState.Paused or JobState.Failed or JobState.WaitingNetwork or JobState.WaitingStorage)actions.Add(Button("Продолжить",()=>Control(c,j,"resume"),enabled:!busy));

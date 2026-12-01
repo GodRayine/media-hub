@@ -1,9 +1,9 @@
-# Service API 1.3: выполнение, ресурсы и ошибки
+# Service API 1.4: выполнение, ресурсы и ошибки
 
 Нормативная граница этапа2: компилируемый
 [MediaHub.Application.Contracts](../../src/MediaHub.Application.Contracts/Ports.cs).
 Это проект контрактов, не набор работающих backend implementations.
-`MediaHub.Extensibility` имеет независимый UI registration API1.5.
+`MediaHub.Extensibility` имеет независимый UI registration API1.7.
 
 ## Семантика общих типов
 
@@ -119,3 +119,8 @@ UI1.4 предоставляет scoped доступ и picker. Подробно
 Alpha.16: встроенные site providers удалены; source interfaces остаются optional
 контрактами без зарегистрированного adapter. DownloadRequest принимает Address
 и не создаёт provider. WebAddress нормализует HTTP/HTTPS для закладок/браузера.
+
+
+Alpha.18: Right.OpenExternalLink и host IExternalLinkContext; встроенного
+браузера больше нет. Адрес проверяется и открывается системным launcher,
+browser engine/объекты платформы не выдаются расширению.

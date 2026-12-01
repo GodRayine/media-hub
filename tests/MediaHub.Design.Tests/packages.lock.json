@@ -33,14 +33,6 @@
         "resolved": "11.3.2",
         "contentHash": "qHDToxto1e3hci5YqbG9n0Ty8mlp3zBUN5wT66wKqaDVzXyQ0do3EnRILd4Ke9jpvsktaPpgE0YjEk7hornryQ=="
       },
-      "Avalonia.Controls.WebView": {
-        "type": "Transitive",
-        "resolved": "12.1.2",
-        "contentHash": "vMP8KLA0avtchWxqP/NAhU6MyTbJcExPGvkj8sW73cn7XvcCSW68XOWG6OEv/G34MAQIBlLChxbhKPJ1C6LWPw==",
-        "dependencies": {
-          "Avalonia": "12.0.0"
-        }
-      },
       "Avalonia.Desktop": {
         "type": "Transitive",
         "resolved": "12.1.6",
@@ -283,30 +275,29 @@
       "mediahub.desktop": {
         "type": "Project",
         "dependencies": {
-          "Avalonia.Controls.WebView": "[12.1.2, )",
           "Avalonia.Desktop": "[12.1.6, )",
           "Avalonia.Themes.Fluent": "[12.1.6, )",
-          "MediaHub.Extensibility": "[2026.4.9.17, )",
-          "MediaHub.Hosting": "[2026.4.9.17, )",
-          "MediaHub.Infrastructure": "[2026.4.9.17, )"
+          "MediaHub.Extensibility": "[2026.4.9.18, )",
+          "MediaHub.Hosting": "[2026.4.9.18, )",
+          "MediaHub.Infrastructure": "[2026.4.9.18, )"
         }
       },
       "mediahub.extensibility": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Application.Contracts": "[2026.4.9.17, )"
+          "MediaHub.Application.Contracts": "[2026.4.9.18, )"
         }
       },
       "mediahub.hosting": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Extensibility": "[2026.4.9.17, )"
+          "MediaHub.Extensibility": "[2026.4.9.18, )"
         }
       },
       "mediahub.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Application.Contracts": "[2026.4.9.17, )",
+          "MediaHub.Application.Contracts": "[2026.4.9.18, )",
           "Microsoft.Data.Sqlite": "[10.0.12, )",
           "MonoTorrent": "[3.0.2, )"
         }

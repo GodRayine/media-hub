@@ -19,7 +19,6 @@ public sealed partial class ShellWindow {
     ShellState savedState=new();
     DispatcherTimer? saveTimer;
     TrayIcon? tray;
-    bool servicesReady,browserOpened;
     bool shuttingDown,allowClose,extensionBusy,closePromptOpen,resolvingClose,servicesInitialized;
     Task? shutdownTask;
     internal bool HasTray=>tray!=null;
@@ -57,7 +56,7 @@ public sealed partial class ShellWindow {
         await Registry.StartAsync();
         if(options.EnableTray&&OperatingSystem.IsWindows())CreateTray();
         if(profileStore!=null)await profileStore.RecordAsync(profileStore.RecoveredUncleanShutdown?"host.recovered":"host.started");
-        servicesReady=true;BuildShell();WriteRuntimeReport();
+        BuildShell();WriteRuntimeReport();
         if(LaunchOptions.ExitAfterStartup){await Dispatcher.UIThread.InvokeAsync(SaveSnapshot,DispatcherPriority.Background);await ShutdownAsync();}
     }
     void CreateTray(){
@@ -112,10 +111,10 @@ public sealed partial class ShellWindow {
             if(Registry.RestartRequired)exitCode=2;
         }catch(Exception error)when(error is not OutOfMemoryException){exitCode=1;}
         finally{
-            browserWorkspace?.Dispose();browserWorkspace=null;tray?.Dispose();tray=null;Registry.Dispose();if(!Registry.RestartRequired)loader.Dispose();
+            tray?.Dispose();tray=null;Registry.Dispose();if(!Registry.RestartRequired)loader.Dispose();
             if(profileStore!=null)try{await profileStore.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10));}catch(Exception){exitCode=2;}
             if(LaunchOptions.ReportPath!=null){
-                var report=new{passed=exitCode==0,version="2026.4.9.17",ui=true,exitCode,profile=options.ProfileRoot,restored=savedState,runtimeDirectory=System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory()};
+                var report=new{passed=exitCode==0,version="2026.4.9.18",ui=true,exitCode,profile=options.ProfileRoot,restored=savedState,runtimeDirectory=System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory()};
                 try{Directory.CreateDirectory(Path.GetDirectoryName(LaunchOptions.ReportPath)!);await File.WriteAllTextAsync(LaunchOptions.ReportPath,JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));}catch(Exception){exitCode=2;}
             }
             allowClose=true;Close();
@@ -150,7 +149,7 @@ public sealed partial class ShellWindow {
     }
     async Task ShowDiagnosticsAsync(){
         var entries=profileStore==null?[]:await profileStore.DiagnosticsAsync();
-        ShowOverlay("Диагностика",Ui.Column(12,Ui.Text("Версия2026.4.9.17 · профиль SQLite · схема2","label"),
+        ShowOverlay("Диагностика",Ui.Column(12,Ui.Text("Версия2026.4.9.18 · профиль SQLite · схема2","label"),
             Ui.Text("Состояние расширений","h2"),Ui.Column(8,Registry.Lifecycle.Select(s=>(Control)Ui.Text(s.Id+" · "+s.Phase+" · "+s.Generation,"small")).ToArray()),
             Ui.Text("Последние события","h2"),Ui.Column(8,entries.Select(e=>(Control)Ui.Text(e.Time+" · "+e.Code+" · "+e.Correlation,"small")).ToArray())));
     }

@@ -464,3 +464,11 @@ Upstream source/header для API-аудита загружены CLI в dev-too
 обновлений не было. Public NativeWebView reparent API проверен по pinned source
 Avalonia WebView12.1.2; accelerator ABI — по ранее загруженному официальному
 WebView2.h1.0.4191.47. Никаких private reflection/OS hooks/глобальных hotkeys.
+
+
+### Alpha.18 — удаление встроенного браузера
+Из Desktop удалён PackageReference Avalonia.Controls.WebView12.1.2 и его locked
+транзитивные зависимости; новые сборки не содержат WebView DLL/лицензию. OS
+WebView2, NuGet cache и исторические пакеты не удалялись. Старые пользовательские
+browser data сохраняются без использования. Новых установок нет.
+UIUX skill перед применением проверен: upstream a45cc57 совпадает с локальным.

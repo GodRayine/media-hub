@@ -1,4 +1,4 @@
-# Extension UI API 1.6
+# Extension UI API 1.7
 
 Источник истины: [Contracts.cs](../../src/MediaHub.Extensibility/Contracts.cs),
 [ViewNode.cs](../../src/MediaHub.Extensibility/ViewNode.cs). Это начальная API1
@@ -155,7 +155,9 @@ ListAsync должен обновлять UI через Post только при
 ControlAsync использует текущую Job.Version; conflict требует свежего снимка.
 Пути, HTTP-клиент, metainfo bytes, engine state и SQLite handle в API не выдаются.
 
-## Универсальный браузер —1.5
+## История: универсальный браузер —1.5 (удалён в alpha.18)
+
+Следующий абзац описывает alpha.16–.17, не текущее поведение API1.7.
 
 `V.WebBrowser(url, candidate => ...)` — host-controlled native browser с адресной
 строкой и обычной HTTP/HTTPS-навигацией. Укажите minApiMinor5; host проверяет
@@ -170,7 +172,7 @@ source grants для него нет. Portable JSON не получает HTML/J
 старые Release/OptionId возвращают unsupported, обязательные методы не изменены.
 
 
-## Рабочие области —1.6
+## История: рабочие области —1.6 (браузер удалён в alpha.18)
 
 `PageContribution.Layout = PageLayout.Workspace` — optional init property;
 прежний конструктор не изменён. minApiMinor6 обязателен при использовании.
@@ -180,3 +182,18 @@ Workspace получает ограниченную область Grid с ра�
 остаются у хоста. Browser page возвращает напрямую V.WebBrowser.
 Не задавайте высоту browser primitive и не вкладывайте его в текстовую колонку.
 Host владеет12native tabs; модуль получает только download candidates.
+
+
+## Внешние ссылки вместо встроенного браузера —1.7
+
+`IExternalLinkContext.OpenExternal(string address)` запускает только HTTP/HTTPS
+через Avalonia TopLevel.Launcher по явному действию пользователя. minApiMinor7.
+Grant OpenExternalLink/web (service API1.4) выдаётся встроенному Video. URI
+проверяется хостом повторно; file/data/javascript/userinfo отклоняются.
+Сама запись закладки не обращается к сети.
+
+Browser/WebBrowser/SourceBrowser и PageLayout поля остаются legacy символами
+для бинарной совместимости, но браузерные primitive возвращают unsupported
+представление, grants SourceBrowser не выдаются, native backend отсутствует.
+Не используйте прежние browser примеры для новых расширений. Scoped downloads
+и bookmarks state сохранены без изменения schema2.

@@ -314,10 +314,10 @@
   },
   {
     "name": "Media Hub modular Avalonia foundation",
-    "version": "2026.4.9.17; UI API1.6; service API1.3; Avalonia12.1.6",
+    "version": "2026.4.9.18; UI API1.7; service API1.4; Avalonia12.1.6",
     "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\src\\MediaHub.Desktop\\bin\\Release\\net10.0",
     "source": "Own src,SQLite profile,managed lifecycle and three separately built extensions",
-    "status": "Browser workspace complete:31foundation/46runtime/36UI and288layouts PASS; native tabs, HWND Ctrl+L, module roundtrip and maximise/restore PASS",
+    "status": "Embedded browser removed; torrent/local-file priorities; local113checks/272layouts/build/publish PASS; remote CI evidence stored separately",
     "evidence": "docs/architecture/STAGE4-TRANSFERS.md",
     "profile": "%LOCALAPPDATA%/MediaHub (override --profile)",
     "uninstall": "Close only MediaHub.Desktop; preserve profile if needed; remove exact src/tests bin and obj build artifacts only. dev-tools/generated-extension-smoke is an owned test fixture. Do not remove shared tools or source/validation."
@@ -374,10 +374,10 @@
   },
   {
     "name": "Media Hub stage4 runtime dependencies",
-    "version": "MonoTorrent3.0.2; Mono.Nat3.0.0; ReusableTasks4.0.0; Avalonia.Controls.WebView12.1.2",
+    "version": "MonoTorrent3.0.2; Mono.Nat3.0.0; ReusableTasks4.0.0",
     "path": "C:/Users/nub99/Documents/pet-projects/media-hub/build-dotnet/packages",
     "source": "Pinned official NuGet packages, already cached during preparation; now referenced by src/Infrastructure and Desktop",
-    "status": "Project-local managed references; no OS installation or global settings changed",
+    "status": "Project-local managed references; WebView removed in alpha18, cached historical files retained; no OS changes",
     "uninstall": "Close only owned MediaHub processes; remove references/restore locks to revert code; delete only exact project package subdirectories when unused. Preserve separate user profile/downloads.",
     "licenses": "src/MediaHub.Desktop/Assets/Licenses"
   }

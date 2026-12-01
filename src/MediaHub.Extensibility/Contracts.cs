@@ -1,6 +1,6 @@
 namespace MediaHub.Extensibility;
 
-public static class ExtensionApi { public const int Major = 1; public const int Minor = 6; }
+public static class ExtensionApi { public const int Major = 1; public const int Minor = 7; }
 public sealed record ExtensionManifest {
     public required string Id { get; init; }
     public required string Name { get; init; }
@@ -56,5 +56,7 @@ public interface IDownloadExtensionContext : ISourceExtensionContext {
     string CurrentPage { get; }
     ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.RootInfo>> PickDownloadRootAsync(CancellationToken cancellation);
 }
+// Optional UI API1.7: explicit HTTP/HTTPS launch in the user's system browser.
+public interface IExternalLinkContext : IExtensionContext { void OpenExternal(string address); }
 public sealed record Registered<T>(string OwnerId, T Contribution);
 public sealed record ExtensionStatus(string Id, string Name, string Version, bool RequestedEnabled, bool Active, string? Reason);

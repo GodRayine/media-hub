@@ -8,7 +8,7 @@ internal static partial class Program {
     static bool Has(ShellWindow window,string text)=>Controls<TextBlock>(window).Any(t=>t.Text==text);
     static void SiteInput(ShellWindow w,string label,string value){Controls<TextBox>(w).Single(t=>AutomationProperties.GetName(t)==label).Text=value;Flush();}
     static void RunSourceChecks(string root,string output,ShellWindow original){
-        var profile=Path.Combine(output,"sites-profile-"+Guid.NewGuid().ToString("N"));var opts=new ShellOptions(Path.Combine(root,"src/MediaHub.Desktop/bin/Release/net10.0/extensions"),profile,false,true,false,false);
+        var profile=Path.Combine(output,"sites-profile-"+Guid.NewGuid().ToString("N"));var opts=new ShellOptions(Path.Combine(root,"src/MediaHub.Desktop/bin/Release/net10.0/extensions"),profile,false,true,false);
         var w=new ShellWindow(opts);w.Show();Flush();Until(()=>w.Registry.Lifecycle.All(l=>l.Phase==MediaHub.Hosting.ExtensionPhase.Active));w.Preview("media.video:sites.home");Until(()=>Controls<Button>(w).Any(b=>AutomationProperties.GetName(b)=="Добавить сайт"&&b.IsEnabled));
         Check("sites_start_empty_without_a_bundled_provider",()=>{Assert(Has(w,"Сайтов пока нет"));Assert(!Controls<TextBlock>(w).Any(t=>(t.Text??"").Contains("AniLiberty",StringComparison.OrdinalIgnoreCase)));});
         Check("site_validation_preserves_input_and_adds_normalized_url_without_code",()=>{
@@ -16,15 +16,17 @@ internal static partial class Program {
             SiteInput(w,"Ссылка на сайт","example.org/collection");SiteInput(w,"Название сайта (необязательно)","Мой каталог");Click(w,"Добавить сайт");Until(()=>Has(w,"Мой каталог"));Assert(Has(w,"https://example.org/collection"));
             SiteInput(w,"Ссылка на сайт","https://example.org/collection");Click(w,"Добавить сайт");Assert(Has(w,"Этот адрес уже есть в списке сайтов."));
         });
-        Check("saved_site_can_be_edited_and_browser_accepts_any_domain",()=>{
+        Check("saved_site_edit_and_validated_external_launch_preserve_site_list",()=>{
             Click(w,"Изменить Мой каталог");SiteInput(w,"Ссылка на сайт","https://second.invalid/videos");SiteInput(w,"Название сайта (необязательно)","Другой сайт");Click(w,"Сохранить сайт");Until(()=>Has(w,"Другой сайт"));Assert(!Has(w,"Мой каталог"));
-            Click(w,"Открыть Другой сайт");Assert(Has(w,"Встроенный браузер · https://second.invalid/videos"));w.Preview("media.video:sites.home");Flush();
+            Uri? launched=null;w.ExternalUriLaunch=uri=>{launched=uri;return Task.FromResult(true);};Click(w,"Открыть Другой сайт");Until(()=>launched!=null);Assert(launched!.AbsoluteUri=="https://second.invalid/videos"&&Has(w,"Мои сайты"));
+            try{((IExternalLinkContext)w.Context("media.video")).OpenExternal("file:///C:/test");throw new Exception("Unexpected scheme");}catch(ArgumentException){}
+            try{((IExternalLinkContext)w.Context("media.documents")).OpenExternal("https://example.org");throw new Exception("Unexpected grant");}catch(UnauthorizedAccessException){}
         });
         Check("bookmark_storage_survives_real_profile_reopen",()=>{
             Await(w.ShutdownAsync());w=new ShellWindow(opts);w.Show();Flush();Until(()=>w.Registry.Lifecycle.All(l=>l.Phase==MediaHub.Hosting.ExtensionPhase.Active));w.Preview("media.video:sites.home");Until(()=>Has(w,"Другой сайт"));Assert(Has(w,"https://second.invalid/videos"));
         });
         Check("source_access_is_not_implicitly_granted_and_stale_generation_cannot_post",()=>{
-            var context=(ISourceExtensionContext)w.Context("media.video");Assert(context.Scope.Allows(new(Right.SourceBrowser,"web")));Assert(!context.Scope.Allows(new(Right.SourceHttp,"aniliberty")));
+            var context=(ISourceExtensionContext)w.Context("media.video");Assert(!context.Scope.Allows(new(Right.SourceBrowser,"web"))) ;Assert(context.Scope.Allows(new(Right.OpenExternalLink,"web")));Assert(!context.Scope.Allows(new(Right.SourceHttp,"aniliberty")));
             foreach(var owner in new[]{"media.video","media.documents"})try{((ISourceExtensionContext)w.Context(owner)).GetSource("arbitrary");throw new Exception("Unexpected provider");}catch(UnauthorizedAccessException){}
             bool changed=false;Await(w.Registry.SetEnabledAsync("media.video",false));context.Post(()=>changed=true);Flush();Assert(!changed);Await(w.Registry.SetEnabledAsync("media.video",true));w.Preview("media.video:sites.home");Until(()=>Has(w,"Другой сайт"));
         });
