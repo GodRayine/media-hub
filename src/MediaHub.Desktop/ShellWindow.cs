@@ -30,7 +30,7 @@ public sealed partial class ShellWindow : Window {
     public ShellWindow(ShellOptions options) {
         this.options=options;
         InitializeProfile();
-        Registry=new(profileStore==null?null:profileStore.ForExtension,grantFactory:owner=>owner=="media.video"?[new(MediaHub.Application.Contracts.Right.DownloadCreate,"local"),new(MediaHub.Application.Contracts.Right.DownloadControl,"local"),new(MediaHub.Application.Contracts.Right.OpenExternalLink,"web"),new(MediaHub.Application.Contracts.Right.LibraryRead,"media"),new(MediaHub.Application.Contracts.Right.LibraryWrite,"media")]:[]);
+        Registry=new(profileStore==null?null:profileStore.ForExtension,grantFactory:owner=>owner=="media.video"?[new(MediaHub.Application.Contracts.Right.DownloadCreate,"local"),new(MediaHub.Application.Contracts.Right.DownloadControl,"local"),new(MediaHub.Application.Contracts.Right.OpenExternalLink,"web"),new(MediaHub.Application.Contracts.Right.FileRead,"import"),new(MediaHub.Application.Contracts.Right.LibraryRead,"media"),new(MediaHub.Application.Contracts.Right.LibraryWrite,"media")]:[]);
         preferences=new(Path.Combine(options.ProfileRoot,"extensions.json"));
         Title="Media Hub";Width=1440;Height=980;MinWidth=320;MinHeight=320;FontSize=Typography.Size("body");
         WindowDecorations=WindowDecorations.BorderOnly;ExtendClientAreaToDecorationsHint=true;
@@ -121,13 +121,15 @@ public sealed partial class ShellWindow : Window {
         if(!string.IsNullOrEmpty(focusedName))Avalonia.Threading.Dispatcher.UIThread.Post(()=>{var target=Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(pageHost).OfType<Control>().FirstOrDefault(c=>c.IsEnabled&&Avalonia.Automation.AutomationProperties.GetName(c)==focusedName);target?.Focus();if(target is TextBox box&&caret!=null){int size=box.Text?.Length??0;box.CaretIndex=Math.Clamp(caret.Value,0,size);box.SelectionStart=Math.Clamp(selectionStart??0,0,size);box.SelectionEnd=Math.Clamp(selectionEnd??0,0,size);}});
     }
     void Notify(string message){notice=message;BuildShell();}
-    sealed class ExtensionContext(ShellWindow shell,string owner) : IMediaDirectoryContext,IExternalLinkContext {
+    sealed class ExtensionContext(ShellWindow shell,string owner) : IMediaImportContext,IExternalLinkContext {
         readonly MediaHub.Application.Contracts.IManagedCapabilityScope scope=shell.Registry.Scope(owner);
         readonly IReadOnlyDictionary<string,string> capturedArguments=new System.Collections.ObjectModel.ReadOnlyDictionary<string,string>(new Dictionary<string,string>(shell.arguments));
         readonly string capturedSearch=shell.query;
         public string CurrentPage=>shell.pageId;
         public MediaHub.Application.Contracts.IDownloadWorkspace? Downloads {get{Active();return shell.downloads==null?null:new ScopedDownloads(scope,shell.downloads);}}
         public MediaHub.Application.Contracts.IMediaDirectory? MediaDirectory {get{Active();return shell.mediaDirectory==null?null:new ScopedMediaDirectory(scope,shell.mediaDirectory);}}
+        public MediaHub.Application.Contracts.ILocalMediaImport? Imports {get{Active();return shell.mediaImports==null?null:new ScopedMediaImport(scope,shell.mediaImports);}}
+        public ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.ImportSource>> PickImportSourceAsync(CancellationToken cancellation){Active();if(!scope.Allows(new(MediaHub.Application.Contracts.Right.FileRead,"import")))throw new UnauthorizedAccessException();return shell.PickImportSourceAsync(scope,cancellation);}
         public ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.RootInfo>> PickDownloadRootAsync(CancellationToken cancellation){Active();if(!scope.Allows(new(MediaHub.Application.Contracts.Right.DownloadCreate,"local")))throw new UnauthorizedAccessException();return shell.PickDownloadRootAsync(scope,cancellation);}
         public MediaHub.Application.Contracts.IManagedCapabilityScope Scope {get{Active();return scope;}}
         public MediaHub.Application.Contracts.ISourceProvider GetSource(string sourceId){

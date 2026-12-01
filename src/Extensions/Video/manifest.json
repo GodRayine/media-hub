@@ -1,9 +1,9 @@
 {
   "id": "media.video",
   "name": "Видео",
-  "version": "2026.4.9.19",
+  "version": "2026.4.9.20",
   "apiMajor": 1,
-  "minApiMinor": 8,
+  "minApiMinor": 9,
   "assembly": "MediaHub.Extensions.Video.dll",
   "entryType": "MediaHub.Extensions.Video.Extension",
   "dependencies": [],

@@ -4,7 +4,7 @@ using static MediaHub.Extensibility.V;
 namespace MediaHub.Extensions.Video;
 internal sealed class LibraryFeature {
     const string Home="media.video:library.home";
-    MediaDirectorySnapshot? snapshot;string? folder;string newFolder="",notice="";Fault? readError,createError;
+    MediaDirectorySnapshot? snapshot;string? folder;string newFolder="",notice="",openRequest="";Fault? readError,createError;
     long generation=-1,request;bool loading,busy,presentedLoading;int filePage;
     public void Register(IExtensionRegistrar r){
         r.AddNavigation(new("media.video:library.nav","media.video:section",Home,"Медиатека",10));
@@ -14,7 +14,7 @@ internal sealed class LibraryFeature {
     static void Refresh(IMediaDirectoryContext c){if(c.CurrentPage==Home)c.Refresh();}
     void Bind(IExtensionContext c){
         if(c is not IMediaDirectoryContext bridge||bridge.MediaDirectory is not {} service||generation==bridge.Scope.Generation)return;
-        generation=bridge.Scope.Generation;request++;snapshot=null;folder=null;filePage=0;loading=false;busy=false;readError=null;createError=null;
+        generation=bridge.Scope.Generation;request++;snapshot=null;folder=null;openRequest="";filePage=0;loading=false;busy=false;readError=null;createError=null;
         Read(bridge,service);
         _=bridge.Scope.RunAsync(async ct=>{while(!ct.IsCancellationRequested){await Task.Delay(2000,ct);bridge.Post(()=>{if(bridge.CurrentPage==Home&&!loading&&!busy)Read(bridge,service);});}});
     }
@@ -39,7 +39,9 @@ internal sealed class LibraryFeature {
         _=bridge.Scope.RunAsync(async ct=>{var result=await service.CreateFolderAsync(name,ct);bridge.Post(()=>{busy=false;if(result.Success){newFolder="";folder=result.Value!.Name;filePage=0;Read(bridge,service,true);}else createError=result.Error;Refresh(bridge);});});
     }
     ViewNode Page(IExtensionContext c){
-        Bind(c);presentedLoading=loading;bool available=c is IMediaDirectoryContext bridge&&bridge.MediaDirectory!=null;
+        Bind(c);
+        if(c.Arguments.TryGetValue("request",out var open)&&open!=openRequest&&c is IMediaDirectoryContext target&&target.MediaDirectory is {} directory){openRequest=open;folder=c.Arguments.GetValueOrDefault("folder");filePage=0;Read(target,directory,true);}
+        presentedLoading=loading;bool available=c is IMediaDirectoryContext bridge&&bridge.MediaDirectory!=null;
         var rows=new List<ViewNode>{Text("Медиатека","h1"),Text("Папки и видео из отдельного медиакаталога Media рядом с программой.","muted")};
         if(snapshot!=null)rows.Add(Text(snapshot.DisplayPath,"small"));
         rows.Add(Row(Button("Обновить папки",()=>{if(c is IMediaDirectoryContext b&&b.MediaDirectory is {} s)Read(b,s,true);c.Refresh();},enabled:available&&!loading&&!busy),Button("Открыть загрузки",()=>c.Navigate("media.video:downloads.home"),"primary")));

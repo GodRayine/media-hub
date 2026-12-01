@@ -1,4 +1,4 @@
-# Service API 1.5: выполнение, ресурсы и ошибки
+# Service API 1.6: выполнение, ресурсы и ошибки
 
 Нормативная граница этапа2: компилируемый
 [MediaHub.Application.Contracts](../../src/MediaHub.Application.Contracts/Ports.cs).
@@ -134,3 +134,16 @@ ReadAsync(folder|null), CreateFolderAsync(name), DownloadTargetAsync(folder|null
 к чтению, созданию и destination проверяется отдельно (LibraryRead/media,
 LibraryWrite/media, DownloadCreate/local). Методы связываются со Stopping токеном
 поколения; UI обновляется через Post. [Семантика/лимиты](MEDIA-DIRECTORY.md).
+
+
+## Локальный импорт — UI1.9/service1.6, alpha.20
+`IMediaImportContext.Imports` — optional `ILocalMediaImport`,
+`PickImportSourceAsync(ct)` открывает внутренний host picker и выдаёт ImportSource
+с opaque Id (без source path). minApiMinor9. PreviewAsync(source,folder,name,ct)
+возвращает immutable ImportPlan, digest, список видео и blockers. CommitAsync
+проверяет plan/digest/source hashes и публикует только проверенную копию без
+overwrite. ProgressAsync возвращает состояние/bytes/files. FileRead/import и
+LibraryWrite/media обязательны для preview/commit; callbacks — Post и generation
+cancellation. План/receipt живут в текущем host процессе; после restart нужен
+новый preview, identical destination пропускается. Подробности/лимиты/открытые
+границы: [LOCAL-IMPORT](LOCAL-IMPORT.md).

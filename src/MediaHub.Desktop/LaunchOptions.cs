@@ -29,7 +29,7 @@ static class LaunchOptions {
         await registry.StartAsync();var statuses=registry.Statuses;var count=registry.Pages.Count;await profile.WriteAsync("host","startup-check","true");await profile.BackupAsync();await registry.StopAllAsync();
         var passed=statuses.Count>0&&statuses.All(s=>s.Active)&&registry.Failures.Count==0&&!registry.RestartRequired;
         var shell=await profile.ReadAsync("host","shell");
-        if(ReportPath!=null){Directory.CreateDirectory(Path.GetDirectoryName(ReportPath)!);await File.WriteAllTextAsync(ReportPath,JsonSerializer.Serialize(new{passed,version="2026.4.9.19",packages=statuses,pages=count,schema=SqliteProfile.SchemaVersion,runtime=RuntimeInformation.FrameworkDescription,runtimeDirectory=RuntimeEnvironment.GetRuntimeDirectory(),profile=Current.ProfileRoot,recoveredUnclean=profile.RecoveredUncleanShutdown,shell,lifecycle=registry.Lifecycle},new JsonSerializerOptions{WriteIndented=true}));}
+        if(ReportPath!=null){Directory.CreateDirectory(Path.GetDirectoryName(ReportPath)!);await File.WriteAllTextAsync(ReportPath,JsonSerializer.Serialize(new{passed,version="2026.4.9.20",packages=statuses,pages=count,schema=SqliteProfile.SchemaVersion,runtime=RuntimeInformation.FrameworkDescription,runtimeDirectory=RuntimeEnvironment.GetRuntimeDirectory(),profile=Current.ProfileRoot,recoveredUnclean=profile.RecoveredUncleanShutdown,shell,lifecycle=registry.Lifecycle},new JsonSerializerOptions{WriteIndented=true}));}
         return passed?0:2;
     }
 }

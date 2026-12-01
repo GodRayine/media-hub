@@ -1,6 +1,6 @@
 namespace MediaHub.Extensibility;
 
-public static class ExtensionApi { public const int Major = 1; public const int Minor = 8; }
+public static class ExtensionApi { public const int Major = 1; public const int Minor = 9; }
 public sealed record ExtensionManifest {
     public required string Id { get; init; }
     public required string Name { get; init; }
@@ -61,6 +61,11 @@ public interface IExternalLinkContext : IExtensionContext { void OpenExternal(st
 // Optional UI API1.8: host-owned physical media directory, separate from OS Downloads.
 public interface IMediaDirectoryContext : IDownloadExtensionContext {
     MediaHub.Application.Contracts.IMediaDirectory? MediaDirectory { get; }
+}
+// Optional UI API1.9. The host mints the opaque source only after an in-app choice.
+public interface IMediaImportContext : IMediaDirectoryContext {
+    MediaHub.Application.Contracts.ILocalMediaImport? Imports { get; }
+    ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.ImportSource>> PickImportSourceAsync(CancellationToken cancellation);
 }
 public sealed record Registered<T>(string OwnerId, T Contribution);
 public sealed record ExtensionStatus(string Id, string Name, string Version, bool RequestedEnabled, bool Active, string? Reason);

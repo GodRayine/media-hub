@@ -8,6 +8,8 @@ public sealed class MediaDirectory(string path,DownloadManager downloads) : IMed
     static readonly HashSet<string> VideoExtensions=new(StringComparer.OrdinalIgnoreCase){".mp4",".mkv",".avi",".webm",".mov",".m4v",".mpg",".mpeg",".ts",".m2ts",".wmv",".flv",".ogv"};
     readonly string root=Path.GetFullPath(path);
     internal string RootPath=>root;
+    internal string FolderPath(string? folder)=>Resolve(folder);
+    internal static bool IsVideo(string path)=>VideoExtensions.Contains(Path.GetExtension(path));
     string EnsureRoot(){DownloadPaths.CheckLinks(root);Directory.CreateDirectory(root);DownloadPaths.CheckLinks(root);return root;}
     string Resolve(string? folder){var at=EnsureRoot();if(folder==null)return at;ValidateName(folder);at=DownloadPaths.Safe(at,folder);if(!Directory.Exists(at))throw new DirectoryNotFoundException();return at;}
     void ValidateName(string name){

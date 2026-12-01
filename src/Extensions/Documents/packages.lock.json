@@ -8,7 +8,7 @@
       "mediahub.extensibility": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Application.Contracts": "[2026.4.9.19, )"
+          "MediaHub.Application.Contracts": "[2026.4.9.20, )"
         }
       }
     }

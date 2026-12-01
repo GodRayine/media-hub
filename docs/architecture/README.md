@@ -63,3 +63,6 @@ Alpha.16: [независимость от сайтов](UNIVERSAL-SITES.md). Н
 
 Alpha.19: [физический медиакаталог](MEDIA-DIRECTORY.md) — начало этапа5; реальные
 подпапки вместо жанровых разделов и default destination Media рядом с программой.
+
+Alpha.20: [закрытие4](STAGE4-COMPLETION.md), [локальный импорт5.1b](LOCAL-IMPORT.md).
+Физическое копирование не закрывает metadata/catalog, rename и весь этап5.

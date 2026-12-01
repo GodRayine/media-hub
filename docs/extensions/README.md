@@ -1,6 +1,6 @@
 # Основа расширений Media Hub
 
-Версия основы: **2026.4.9.19**, UI API **1.8**, .NET10, Avalonia12.1.6.
+Версия основы: **2026.4.9.20**, UI API **1.9**, .NET10, Avalonia12.1.6.
 По последнему указанию пользователя30.11.2026 все прежние media.video.* объединены
 в **media.video**. Медиатека, просмотр, организация, сайты и загрузки — внутренние
 части этого расширения. Фильмы/сериалы остаются подкатегориями медиатеки.
@@ -142,3 +142,16 @@ ReadAsync(folder|null), CreateFolderAsync(name), DownloadTargetAsync(folder|null
 к чтению, созданию и destination проверяется отдельно (LibraryRead/media,
 LibraryWrite/media, DownloadCreate/local). Методы связываются со Stopping токеном
 поколения; UI обновляется через Post. [Семантика/лимиты](../architecture/MEDIA-DIRECTORY.md).
+
+
+## Локальный импорт — UI1.9/service1.6, alpha.20
+`IMediaImportContext.Imports` — optional `ILocalMediaImport`,
+`PickImportSourceAsync(ct)` открывает внутренний host picker и выдаёт ImportSource
+с opaque Id (без source path). minApiMinor9. PreviewAsync(source,folder,name,ct)
+возвращает immutable ImportPlan, digest, список видео и blockers. CommitAsync
+проверяет plan/digest/source hashes и публикует только проверенную копию без
+overwrite. ProgressAsync возвращает состояние/bytes/files. FileRead/import и
+LibraryWrite/media обязательны для preview/commit; callbacks — Post и generation
+cancellation. План/receipt живут в текущем host процессе; после restart нужен
+новый preview, identical destination пропускается. Подробности/лимиты/открытые
+границы: [LOCAL-IMPORT](../architecture/LOCAL-IMPORT.md).
