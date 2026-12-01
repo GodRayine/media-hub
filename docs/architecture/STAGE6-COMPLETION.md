@@ -1,8 +1,9 @@
 # Этап6 — первый полный Windows-сценарий
 
-Alpha2026.4.9.23, Windows x64, UI1.11/service1.8/schema3. Реализация и локальная
-квалификация завершены; закрытие этапа требует зелёного CI точных исходников.
-Актуальное состояние — CHECKLIST и validation/stage6-completion.json.
+Alpha2026.4.9.23, Windows x64, UI1.11/service1.8/schema3. Этап закрыт01.12.2026:
+реализация, локальная квалификация и [CI точных исходников](https://github.com/GodRayine/media-hub/actions/runs/46719785760)
+f0a8d52 прошли.213 source inputs и скачанные отчёты/ZIP/setup проверены по SHA-256
+и GitHub artifact digest. Итог — CHECKLIST и validation/stage6-completion.json.
 
 ## Что проверено
 31 foundation +82 runtime +57 UI =170 проверок,352 компоновки; SQL26/design6 отдельно.

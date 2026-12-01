@@ -2,8 +2,8 @@
 
 C#/.NET10 + Avalonia, SQLite, GPL-3.0-only. Windows → Linux → Android.
 Alpha **2026.4.9.23**, UI API1.11/service1.8, SQLite schema3.
-**Этап6: реализован первый полный Windows-сценарий, завершается финальная проверка CI.**
-Проверки Windows:170 проверок/352 варианта интерфейса; [GitHub Actions](https://github.com/GodRayine/media-hub/actions).
+**Этапы1–6 завершены: первая рабочая Windows-версия с установщиком.**
+Проверки Windows:170 проверок/352 варианта интерфейса; [финальный CI](https://github.com/GodRayine/media-hub/actions/runs/46719785760).
 
 Три расширения: media.video, media.documents (включая будущее чтение), media.devices.
 Основной сценарий — свои уже скачанные файлы и торрент/magnet-загрузки.
