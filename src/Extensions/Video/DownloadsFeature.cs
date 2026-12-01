@@ -33,7 +33,7 @@ internal sealed class DownloadsFeature {
     ViewNode Queue(IExtensionContext c){
         Bind(c);var rows=new List<ViewNode>{Text("Загрузки","h1"),Text("Торренты, magnet и прямые HTTPS-ссылки. Неполные файлы хранятся отдельно.","muted"),
             Input("Ссылка: HTTPS, .torrent или magnet",address,v=>address=v),Button("Разобрать ссылку",()=>{key="direct";c.Navigate(Plan);Prepare(c,new(Address:address));},"primary",!busy),Feedback(c)};
-        if(jobs.Count==0)rows.Add(Frame(Text("Заданий пока нет","h2"),Text("Найдите релиз на AniLiberty или вставьте прямую ссылку.","muted"),Button("К источникам",()=>c.Navigate("media.video:sites.home"))));
+        if(jobs.Count==0)rows.Add(Frame(Text("Заданий пока нет","h2"),Text("Вставьте magnet или HTTPS-ссылку на торрент/файл либо откройте свой сайт.","muted"),Button("Открыть сайты",()=>c.Navigate("media.video:sites.home"))));
         foreach(var entry in jobs){var j=entry.Job;var actions=new List<ViewNode>();
             if(j.State is JobState.Queued or JobState.Downloading or JobState.Resolving)actions.Add(Button("Пауза",()=>Control(c,j,"pause"),enabled:!busy));
             if(j.State is JobState.Paused or JobState.Failed or JobState.WaitingNetwork or JobState.WaitingStorage)actions.Add(Button("Продолжить",()=>Control(c,j,"resume"),enabled:!busy));
@@ -51,8 +51,7 @@ internal sealed class DownloadsFeature {
         if(incoming!="/"&&key!=incoming){key=incoming;draft=null;plan=null;selected.Clear();}
         var rows=new List<ViewNode>{Text("Выбор загрузки","h1"),Button("К очереди",()=>c.Navigate(Home),"flat"),Feedback(c)};
         if(draft==null){rows.Add(Text("Сначала получите настоящий список файлов. Это не запускает скачивание.","muted"));
-            if(args.TryGetValue("releaseId",out var id))rows.Add(Button("Получить файлы",()=>Prepare(c,new(new("aniliberty",id,args.GetValueOrDefault("releaseVersion","")),args.GetValueOrDefault("optionId",""))),"primary",!busy));
-            else if(args.TryGetValue("address",out var url))rows.Add(Button("Получить файлы",()=>Prepare(c,new(Address:url)),"primary",!busy));
+            if(args.TryGetValue("address",out var url))rows.Add(Button("Получить файлы",()=>Prepare(c,new(Address:url)),"primary",!busy));
             else rows.Add(Button("Ввести ссылку",()=>c.Navigate(Home)));
         }else{
             rows.Add(Text(draft.Title,"title"));rows.Add(Text("Файлы: "+draft.Files.Count+" · выбрано: "+selected.Count,"label"));rows.Add(Row(Button("Выбрать все",()=>{foreach(var f in draft.Files)selected.Add(f.Id);plan=null;c.Refresh();}),Button("Снять выбор",()=>{selected.Clear();plan=null;c.Refresh();})));foreach(var file in draft.Files.Skip(filePage*25).Take(25))rows.Add(Check(file.Name+" · "+Size(file.Bytes),selected.Contains(file.Id),value=>{if(value)selected.Add(file.Id);else selected.Remove(file.Id);plan=null;c.Refresh();}));

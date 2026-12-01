@@ -6,14 +6,12 @@ using MediaHub.Extensibility;
 using MediaHub.Hosting;
 namespace MediaHub.Desktop;
 
-public sealed record ShellOptions(string CatalogRoot,string ProfileRoot,bool Diagnostics=true,bool ManagedLifetime=true,bool EnableTray=true);
+public sealed record ShellOptions(string CatalogRoot,string ProfileRoot,bool Diagnostics=true,bool ManagedLifetime=true,bool EnableTray=true,bool EnableNativeBrowser=true);
 public sealed partial class ShellWindow : Window {
     public ExtensionRegistry Registry { get; }
     readonly TrustedExtensionLoader loader=new();
     readonly ExtensionPreferences preferences;
     readonly ShellOptions options;
-    readonly Func<MediaHub.Application.Contracts.ISourceProvider> sourceFactory;
-    readonly Dictionary<(string Owner,long Generation),MediaHub.Hosting.ScopedSource> sources=[];
     readonly Stack<(string Page,IReadOnlyDictionary<string,string> Args)> history=new();
     public double BodyWidth=>Math.Max(240,(ClientSize.Width>0?ClientSize.Width:Width)-(compact?32:288));
     readonly ViewRenderer renderer;
@@ -26,12 +24,10 @@ public sealed partial class ShellWindow : Window {
     bool compact;
     int layoutColumns;
     public ShellWindow() : this(LaunchOptions.Current) {}
-    public ShellWindow(ShellOptions options) : this(options,()=>new MediaHub.Infrastructure.Sources.AniLibertySource()) {}
-    internal ShellWindow(ShellOptions options,Func<MediaHub.Application.Contracts.ISourceProvider> sourceFactory) {
+    public ShellWindow(ShellOptions options) {
         this.options=options;
-        this.sourceFactory=sourceFactory;
         InitializeProfile();
-        Registry=new(profileStore==null?null:profileStore.ForExtension,grantFactory:owner=>owner=="media.video"?[new(MediaHub.Application.Contracts.Right.SourceHttp,"aniliberty"),new(MediaHub.Application.Contracts.Right.DownloadCreate,"local"),new(MediaHub.Application.Contracts.Right.DownloadControl,"local"),new(MediaHub.Application.Contracts.Right.SourceBrowser,"aniliberty")]:[]);
+        Registry=new(profileStore==null?null:profileStore.ForExtension,grantFactory:owner=>owner=="media.video"?[new(MediaHub.Application.Contracts.Right.DownloadCreate,"local"),new(MediaHub.Application.Contracts.Right.DownloadControl,"local"),new(MediaHub.Application.Contracts.Right.SourceBrowser,"web")]:[]);
         preferences=new(Path.Combine(options.ProfileRoot,"extensions.json"));
         Title="Media Hub";Width=1440;Height=980;MinWidth=320;MinHeight=320;FontSize=Typography.Size("body");
         WindowDecorations=WindowDecorations.BorderOnly;ExtendClientAreaToDecorationsHint=true;
@@ -132,14 +128,7 @@ public sealed partial class ShellWindow : Window {
         public ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.RootInfo>> PickDownloadRootAsync(CancellationToken cancellation){Active();if(!scope.Allows(new(MediaHub.Application.Contracts.Right.DownloadCreate,"local")))throw new UnauthorizedAccessException();return shell.PickDownloadRootAsync(scope,cancellation);}
         public MediaHub.Application.Contracts.IManagedCapabilityScope Scope {get{Active();return scope;}}
         public MediaHub.Application.Contracts.ISourceProvider GetSource(string sourceId){
-            if(!Avalonia.Threading.Dispatcher.UIThread.CheckAccess())throw new InvalidOperationException("Acquire the source lease on the UI dispatcher");
-            Active();if(sourceId!="aniliberty"||!scope.Allows(new(MediaHub.Application.Contracts.Right.SourceHttp,sourceId)))throw new UnauthorizedAccessException("Source access denied");
-            var key=(owner,scope.Generation);
-            if(!shell.sources.TryGetValue(key,out var source)){
-                foreach(var old in shell.sources.Keys.Where(k=>k.Owner==owner).ToArray())shell.sources.Remove(old);
-                source=scope.Own(new ScopedSource(scope,sourceId,shell.sourceFactory()));shell.sources.Add(key,source);
-            }
-            return source;
+            Active();throw new UnauthorizedAccessException("No source adapter is registered. Open a saved URL in the browser.");
         }
         public void Post(Action update){if(!scope.IsCurrent)return;Avalonia.Threading.Dispatcher.UIThread.Post(()=>{if(!scope.IsCurrent)return;try{update();}catch(InvalidOperationException)when(!scope.IsCurrent){}});}
         void Active(){if(!scope.IsCurrent)throw new InvalidOperationException("Extension generation is no longer active");}

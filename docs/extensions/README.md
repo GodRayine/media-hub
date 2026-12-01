@@ -1,6 +1,6 @@
 # Основа расширений Media Hub
 
-Версия основы: **2026.4.9.15**, UI API **1.4**, .NET10, Avalonia12.1.6.
+Версия основы: **2026.4.9.16**, UI API **1.5**, .NET10, Avalonia12.1.6.
 По последнему указанию пользователя30.11.2026 все прежние media.video.* объединены
 в **media.video**. Медиатека, просмотр, организация, сайты и загрузки — внутренние
 части этого расширения. Фильмы/сериалы остаются подкатегориями медиатеки.
@@ -117,3 +117,8 @@ Scoped bridge разрешает только media.video/aniliberty и отме
 Alpha.15: UI1.4/service1.3. DownloadsFeature использует host-owned очередь, Native
 browser surface и scoped requests. Дополнения API1.4 и границы источников/загрузок
 описаны в API.md и STAGE4-TRANSFERS. Создание/подтверждение плана не имитируется.
+
+
+Alpha.16: свои сайты — URL-закладки, без кода и source packages. UI API1.5
+добавляет V.WebBrowser; встроенный site adapter удалён. Исторический API source
+раздел выше не описывает текущий runtime. См. архитектуру UNIVERSAL-SITES.md.

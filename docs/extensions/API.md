@@ -1,4 +1,4 @@
-# Extension UI API 1.4
+# Extension UI API 1.5
 
 Источник истины: [Contracts.cs](../../src/MediaHub.Extensibility/Contracts.cs),
 [ViewNode.cs](../../src/MediaHub.Extensibility/ViewNode.cs). Это начальная API1
@@ -119,7 +119,8 @@ Scope.RunAsync учитывает работу для отмены/drain, Own о
 
 Укажите `minApiMinor: 3`, если bridge обязателен. Optional `ISourceDetails` принадлежит
 service API1.2. Старые context1.0/1.1/1.2 не получили обязательных методов.
-Текущий host выдаёт только `aniliberty` и только встроенному `media.video`.
+В alpha.16 встроенных source providers и SourceHttp grants нет: GetSource
+отклоняется. Для обычного сайта используйте URL-закладку и WebBrowser1.5.
 Декларация manifest сама не выдаёт сетевое право; общего service locator нет.
 Другой source ID/модуль получает UnauthorizedAccessException.
 
@@ -130,10 +131,10 @@ service API1.2. Старые context1.0/1.1/1.2 не получили обяза
 Обновляйте состояние через Post, дополнительно проверяя serial запроса: generation
 защищает от отключённого модуля, serial — от старого ответа в том же поколении.
 Не выполняйте поздний Navigate из completion: переходите в loading page заранее.
-[Рабочий пример](../../src/Extensions/Video/SourceSession.cs).
+Исторический site adapter сохранён только в tests/MediaHub.Runtime.Tests/Fixtures.
 
-В production нет тестового provider/seed/fallback. Тестовые ответы вводятся только
-в tests через internal host constructor. Новый provider/право требует явного host
+В production нет тестового provider/seed/fallback. Исторические ответы используются только
+в tests; в обычном host нет source factory. Новый provider/право требует явного host
 broker и lifecycle-проверок; trusted .NET по-прежнему работает с правами процесса.
 
 
@@ -154,9 +155,16 @@ ListAsync должен обновлять UI через Post только при
 ControlAsync использует текущую Job.Version; conflict требует свежего снимка.
 Пути, HTTP-клиент, metainfo bytes, engine state и SQLite handle в API не выдаются.
 
-`V.Browser("aniliberty", candidate => ...)` создаёт host-controlled browser primitive,
-без raw HTML/JS/URL конфигурации модуля. Хост проверяет SourceBrowser grant и
-передаёт только candidate для последующего явного подтверждения. Не воспринимайте
-candidate как разрешение записи. `magnet:` и HTTPS проходят обычный Prepare/Plan.
-Это trusted native view API, не добавление произвольного web-примитива в untrusted
-portable JSON protocol. [Реализация/ограничения](../architecture/STAGE4-TRANSFERS.md).
+## Универсальный браузер —1.5
+
+`V.WebBrowser(url, candidate => ...)` — host-controlled native browser с адресной
+строкой и обычной HTTP/HTTPS-навигацией. Укажите minApiMinor5; host проверяет
+SourceBrowser/web. Candidate из браузера не разрешает запись: используйте
+обычные Prepare/Plan/Enqueue. Legacy V.Browser1.4 сохранён как символ, встроенных
+source grants для него нет. Portable JSON не получает HTML/JS/WebView.
+
+Сайты сохраняйте как данные в Scope.State через Post/generation guard; не
+требуйте код/manifest на каждую ссылку. [Пример](../../src/Extensions/Video/SitesFeature.cs),
+[границы](../architecture/UNIVERSAL-SITES.md). Добавленный URL — закладка,
+не универсальный парсер каталога. DownloadRequest теперь получает Address;
+старые Release/OptionId возвращают unsupported, обязательные методы не изменены.

@@ -282,14 +282,14 @@
   },
   {
     "name": "Workspace-local UI UX Pro Max skill",
-    "version": "commit 8dcc92c1970fa40d204dcdcce42bda9862371501",
+    "version": "commit a45cc5703bdfaa7899fa09143892b563eb1c7ccc",
     "path": "C:/Users/nub99/Documents/pet-projects/ui-ux-pro-max-skill",
-    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/8dcc92c1970fa40d204dcdcce42bda9862371501",
-    "archive": "dev-tools\\downloads\\ui-ux-pro-max-8dcc92c1970fa40d204dcdcce42bda9862371501.zip",
-    "archive_sha256": "3290332295ff6734311751f1432c63df83f0c4c21bb438987776dd1eed1f7740",
-    "status": "updated-20261130-search-smoke-pass",
-    "previous_commit": "968fb3156775cd86f2b2be8652fa25971b9ecacd",
-    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261130-968fb3156775",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/a45cc5703bdfaa7899fa09143892b563eb1c7ccc",
+    "archive": "dev-tools/downloads/ui-skill-20261201/a45cc5703bdfaa7899fa09143892b563eb1c7ccc.zip",
+    "archive_sha256": "2981d08ee85d9fec110053d9c5f67a68f6415da2f7abd088f6c67834122237a7",
+    "status": "updated-20261201-local-form-validation-search-pass",
+    "previous_commit": "8dcc92c1970fa40d204dcdcce42bda9862371501",
+    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261201-8dcc92c",
     "uninstall": "Remove only the workspace ui-ux-pro-max-skill directory when no project uses it; rollback by moving current aside and restoring the recorded backup. Do not remove other projects/tools."
   },
   {
@@ -314,10 +314,10 @@
   },
   {
     "name": "Media Hub modular Avalonia foundation",
-    "version": "2026.4.9.15; UI API1.4; service API1.3; Avalonia12.1.6",
+    "version": "2026.4.9.16; UI API1.5; service API1.3; Avalonia12.1.6",
     "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\src\\MediaHub.Desktop\\bin\\Release\\net10.0",
     "source": "Own src,SQLite profile,managed lifecycle and three separately built extensions",
-    "status": "Stage4 complete;31foundation/45runtime/33UI and304layouts PASS; native browser/files/internal root/plan and live metainfo/HTTPS SHA PASS",
+    "status": "Generic sites/browser complete;31foundation/46runtime/33UI and288layouts PASS; native multi-domain review and public HTTPS SHA PASS",
     "evidence": "docs/architecture/STAGE4-TRANSFERS.md",
     "profile": "%LOCALAPPDATA%/MediaHub (override --profile)",
     "uninstall": "Close only MediaHub.Desktop; preserve profile if needed; remove exact src/tests bin and obj build artifacts only. dev-tools/generated-extension-smoke is an owned test fixture. Do not remove shared tools or source/validation."

@@ -450,3 +450,10 @@ Upstream source/header для API-аудита загружены CLI в dev-too
 не используются как исполняемые зависимости. Удаление: закрыть свой MediaHub,
 убрать точные project cache/build artifacts при необходимости; профиль и скачанные
 пользовательские файлы сохранять отдельно. Полные границы — STAGE4-TRANSFERS.md.
+
+
+### Alpha.16 — универсальные сайты
+Локальный UI skill обновлён CLI из pinned upstream a45cc5703bdfaa7899fa09143892b563eb1c7ccc
+перед применением. Backup: dev-tools/skill-backups/ui-ux-pro-max-20261201-8dcc92c.
+Новые SDK/NuGet/глобальные установки не добавлялись; прежнее удаление/rollback
+локального skill через INSTALLATION.md и реестр. Runtime site adapter удалён.

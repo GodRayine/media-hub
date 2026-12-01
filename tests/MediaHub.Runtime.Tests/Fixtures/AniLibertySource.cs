@@ -102,7 +102,7 @@ public sealed class AniLibertySource : ISourceProvider,ISourceDetails,IDisposabl
             if(Volatile.Read(ref disposed)!=0)return Result<T>.Fail("module-unavailable","Источник отключён.");
             await requests.WaitAsync(deadline.Token);entered=true;
             using var request=new HttpRequestMessage(HttpMethod.Get,new Uri(Origin+relative));
-            request.Headers.Accept.ParseAdd("application/json");request.Headers.UserAgent.ParseAdd("MediaHub/2026.4.9.15");
+            request.Headers.Accept.ParseAdd("application/json");request.Headers.UserAgent.ParseAdd("MediaHub/2026.4.9.16");
             using var response=await client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,deadline.Token);
             var status=(int)response.StatusCode;
             if(status!=200){

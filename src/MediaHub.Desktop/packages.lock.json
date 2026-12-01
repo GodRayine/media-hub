@@ -267,19 +267,19 @@
       "mediahub.extensibility": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Application.Contracts": "[2026.4.9.15, )"
+          "MediaHub.Application.Contracts": "[2026.4.9.16, )"
         }
       },
       "mediahub.hosting": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Extensibility": "[2026.4.9.15, )"
+          "MediaHub.Extensibility": "[2026.4.9.16, )"
         }
       },
       "mediahub.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Application.Contracts": "[2026.4.9.15, )",
+          "MediaHub.Application.Contracts": "[2026.4.9.16, )",
           "Microsoft.Data.Sqlite": "[10.0.12, )",
           "MonoTorrent": "[3.0.2, )"
         }

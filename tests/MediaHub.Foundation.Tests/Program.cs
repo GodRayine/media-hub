@@ -76,7 +76,7 @@ try {
         foreach(var file in Directory.GetFiles(Path.Combine(source,"media.video")))File.Copy(file,Path.Combine(folder,"media.video",Path.GetFileName(file)));
         File.WriteAllText(Path.Combine(folder,"catalog.json"),JsonSerializer.Serialize(new[]{entry}));
         using var onlyVideo=new ExtensionRegistry();using var loader=new TrustedExtensionLoader();loader.LoadCatalog(folder,onlyVideo,"windows");
-        Assert(onlyVideo.Statuses.Count==1&&onlyVideo.IsActive("media.video")&&onlyVideo.Failures.Count==0&&onlyVideo.Pages.Count==11&&onlyVideo.Navigation.Count==4&&onlyVideo.Actions("video.playback",ready).Count==1);
+        Assert(onlyVideo.Statuses.Count==1&&onlyVideo.IsActive("media.video")&&onlyVideo.Failures.Count==0&&onlyVideo.Pages.Count==10&&onlyVideo.Navigation.Count==5&&onlyVideo.Actions("video.playback",ready).Count==1);
         Assert(!Directory.GetDirectories(source).Any(p=>Path.GetFileName(p).StartsWith("media.video.",StringComparison.Ordinal)));
     });
     Check("documents_and_reader_are_one_package_and_toggle",()=>{
@@ -89,13 +89,13 @@ try {
     Check("sites_navigation_belongs_to_video",()=>Assert(registry.Navigation.Any(n=>n.Contribution.Title=="Сайты"&&n.Contribution.SectionId=="media.video:section")&&!registry.Sections.Any(s=>s.Contribution.Title is "Фильмы" or "Сериалы" or "Сайты")));
     Check("all_video_features_have_one_owner_and_namespace",()=>{
         var pages=registry.Pages.Where(p=>p.Contribution.SectionId=="media.video:section").ToArray();
-        Assert(pages.Length==11&&pages.All(p=>p.OwnerId=="media.video"&&p.Contribution.Id.StartsWith("media.video:",StringComparison.Ordinal)));
+        Assert(pages.Length==10&&pages.All(p=>p.OwnerId=="media.video"&&p.Contribution.Id.StartsWith("media.video:",StringComparison.Ordinal)));
         Assert(registry.Statuses.Count(s=>s.Id.StartsWith("media.video",StringComparison.Ordinal))==1);
         foreach(var slot in new[]{"video.playback","video.organization","video.download.plan","media.video:section:add"})Assert(registry.Actions(slot,ready).Single().OwnerId=="media.video");
     });
     Check("disable_parent_cascades_pages_actions_navigation",()=>{registry.SetEnabled("media.video",false);Assert(registry.Sections.Count==2&&registry.Pages.All(p=>p.Contribution.SectionId!="media.video:section")&&registry.Navigation.All(n=>n.Contribution.SectionId!="media.video:section")&&registry.Actions("video.playback",ready).Count==0);});
     Check("reenable_restores_dependency_graph",()=>{registry.SetEnabled("media.video",true);Assert(registry.Statuses.All(s=>s.Active)&&registry.Actions("video.playback",ready).Count==1);});
-    Check("device_intent_is_independent_of_unified_video",()=>{registry.SetEnabled("media.devices",false);registry.SetEnabled("media.video",false);registry.SetEnabled("media.video",true);Assert(!registry.IsActive("media.devices")&&registry.IsActive("media.video")&&registry.Pages.Count(p=>p.OwnerId=="media.video")==11);registry.SetEnabled("media.devices",true);});
+    Check("device_intent_is_independent_of_unified_video",()=>{registry.SetEnabled("media.devices",false);registry.SetEnabled("media.video",false);registry.SetEnabled("media.video",true);Assert(!registry.IsActive("media.devices")&&registry.IsActive("media.video")&&registry.Pages.Count(p=>p.OwnerId=="media.video")==10);registry.SetEnabled("media.devices",true);});
     Check("playback_not_offered_for_remote_incomplete_fixture",()=>Assert(registry.Actions("video.playback",new Dictionary<string,string>{{"local","false"}}).Count==0));
     Check("all_module_pages_build_without_avalonia_dependency",()=>{
         foreach(var page in registry.Pages){var node=page.Contribution.Build(new FakeContext());Assert(node!=null);}

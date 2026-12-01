@@ -21,7 +21,7 @@ public sealed partial class DownloadManager : IDownloadWorkspace,IAsyncDisposabl
     internal Func<MonoTorrent.Client.TorrentManager,Task>? TorrentStarted;
     public event Action? Changed;
     internal event Action<Exception>? TransferFailed;
-    sealed record Prepared(DownloadDraft Draft,DownloadRequest Request,string Address,string? Torrent,string? Validator,long Total,DateTimeOffset Expires);
+    sealed record Prepared(DownloadDraft Draft,string Address,string? Torrent,string? Validator,long Total,DateTimeOffset Expires);
     sealed record Planned(DownloadPlan Plan,Prepared Prepared,string[] Selected,Guid Root);
     internal sealed record Stored(Guid Id,string Title,string Address,string? Torrent,string? Validator,long Total,string[] Selected,DownloadFile[] Files,Guid Root,JobState Status=JobState.Queued,long Received=0,long Revision=1,Fault? Error=null,string? Sha256=null);
     sealed record CommandReceipt(Guid Job,Guid Plan,string Digest);
@@ -56,35 +56,28 @@ public sealed partial class DownloadManager : IDownloadWorkspace,IAsyncDisposabl
         using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(cancellation,stopping.Token);cancellation=lifetime.Token;bool entered=false;
         try{
             await preparing.WaitAsync(cancellation);entered=true;
-            request=request with{Address=request.Address?.Trim()};string address,title;long? expected=null;
-            if(request.Release is {} release){
-                if(release.SourceId!="aniliberty")return Result<DownloadDraft>.Fail("unsupported","Источник не поддерживает загрузку.");
-                using var source=new Sources.AniLibertySource();var result=await source.GetReleaseAsync(release,cancellation);
-                if(!result.Success)return new(null,result.Error);var detail=result.Value!;
-                if(detail.Availability!=null)return new(null,detail.Availability);
-                var option=detail.Options.SingleOrDefault(o=>o.Id==request.OptionId);
-                if(option==null||!long.TryParse(option.Id.Replace("torrent:",""),out var torrentId)||torrentId<=0)return Result<DownloadDraft>.Fail("stale-plan","Выберите актуальный вариант источника.");
-                address="https://aniliberty.top/api/v1/anime/torrents/"+torrentId+"/file";title=detail.Title;expected=option.Bytes;
-            }else if(request.Address?.StartsWith("magnet:",StringComparison.OrdinalIgnoreCase)==true){MagnetResolver.Parse(request.Address);address=request.Address;title="Magnet";}else{address=DownloadHttp.Address(request.Address??"").AbsoluteUri;title=Uri.UnescapeDataString(new Uri(address).Segments.Last());}
-            bool magnet=address.StartsWith("magnet:",StringComparison.OrdinalIgnoreCase);var uri=magnet?new Uri(address):DownloadHttp.Address(address);bool torrent=magnet||request.Release!=null||uri.AbsolutePath.EndsWith(".torrent",StringComparison.OrdinalIgnoreCase)||System.Text.RegularExpressions.Regex.IsMatch(uri.AbsolutePath,@"^/api/v1/anime/torrents/(?:[1-9][0-9]*|[0-9a-fA-F]{40})/file$");
+            if(request.Release!=null||request.OptionId!=null)return Result<DownloadDraft>.Fail("unsupported","Передайте прямую ссылку на торрент/файл или magnet. Встроенных адаптеров сайтов нет.");
+            string address=request.Address?.Trim()??"";bool magnet=address.StartsWith("magnet:",StringComparison.OrdinalIgnoreCase);string title="Magnet";
+            if(magnet)MagnetResolver.Parse(address);else{address=DownloadHttp.Address(address).AbsoluteUri;title=Uri.UnescapeDataString(new Uri(address).Segments.Last());}
+            var uri=new Uri(address);bool torrent=magnet||uri.AbsolutePath.EndsWith(".torrent",StringComparison.OrdinalIgnoreCase);
+            using var descriptor=!magnet&&!torrent?await http.SendAsync(uri,HttpMethod.Head,0,null,cancellation):null;
+            if(descriptor!=null){descriptor.EnsureSuccessStatusCode();torrent=DownloadHttp.IsTorrent(descriptor);title=DownloadHttp.FileName(descriptor,title);}
             string? meta=null,validator=null;DownloadFile[] files;long total;
             if(torrent){
                 var bytes=magnet?await MagnetResolver.ResolveAsync(address,DownloadPaths.Safe(profile.DirectoryPath,"downloads/magnet/"+Guid.NewGuid().ToString("N")),cancellation):await http.TorrentAsync(uri,cancellation);TorrentEnvelope.Validate(bytes);var parsed=await Torrent.LoadAsync(bytes);ValidateTorrent(parsed);
                 files=parsed.Files.Select((f,i)=>new DownloadFile(i.ToString(),f.Path,f.Length)).ToArray();total=files.Sum(f=>f.Bytes);
-                if(expected!=null&&expected!=total)return Result<DownloadDraft>.Fail("stale-plan","Размер торрента изменился. Откройте карточку заново.");
                 meta=Convert.ToHexString(SHA256.HashData(bytes))+".torrent";var path=DownloadPaths.Safe(profile.DirectoryPath,"downloads/metainfo/"+meta);Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 if(!File.Exists(path))await File.WriteAllBytesAsync(path,bytes,cancellation);
-                if(request.Release==null)title=parsed.Name;
+                title=parsed.Name;
             }else{
-                using var r=await http.SendAsync(uri,HttpMethod.Head,0,null,cancellation);r.EnsureSuccessStatusCode();
+                var r=descriptor!;
                 total=r.Content.Headers.ContentLength??throw new InvalidDataException("Unknown size");validator=DownloadHttp.Validator(r);
-                if(r.Content.Headers.ContentType?.MediaType=="application/x-bittorrent")return Result<DownloadDraft>.Fail("invalid-input","Используйте ссылку с расширением .torrent или вариант AniLiberty.");
                 DownloadPaths.Safe(profile.DirectoryPath,title);files=[new("0",title,total)];
             }
             if(total<=0||total>2L*1024*1024*1024*1024||files.Length is 0 or >4096)throw new InvalidDataException("Download size quota");
             var draft=new DownloadDraft(Guid.NewGuid(),title,Array.AsReadOnly(files));await gate.WaitAsync(cancellation);try{
                 foreach(var expired in drafts.Where(p=>p.Value.Expires<DateTimeOffset.UtcNow).Select(p=>p.Key).ToArray())drafts.Remove(expired);
-                if(drafts.Count>=64)throw new InvalidDataException("Draft quota");drafts[draft.Id]=new(draft,request,address,meta,validator,total,DateTimeOffset.UtcNow.AddMinutes(5));
+                if(drafts.Count>=64)throw new InvalidDataException("Draft quota");drafts[draft.Id]=new(draft,address,meta,validator,total,DateTimeOffset.UtcNow.AddMinutes(5));
             }finally{gate.Release();}return Result<DownloadDraft>.Ok(draft);
         }catch(Exception e)when(e is not OutOfMemoryException){TransferFailed?.Invoke(e);return Failure<DownloadDraft>(e);}
         finally{if(entered)preparing.Release();}
@@ -114,8 +107,7 @@ public sealed partial class DownloadManager : IDownloadWorkspace,IAsyncDisposabl
         Planned? check;await gate.WaitAsync(cancellation);try{check=state.Receipts.ContainsKey(command.Id)?null:plans.GetValueOrDefault(planId);}finally{gate.Release();}
         if(check!=null){
             try{
-                if(check.Prepared.Request.Release is {} release){using var source=new Sources.AniLibertySource();var latest=await source.OptionsAsync(release,cancellation);if(!latest.Success)return new(null,latest.Error);if(!latest.Value!.Any(o=>o.Id==check.Prepared.Request.OptionId))return Result<Job>.Fail("stale-plan","Вариант источника изменился.");}
-                else if(check.Prepared.Torrent==null){using var response=await http.SendAsync(new(check.Prepared.Address),HttpMethod.Head,0,null,cancellation);response.EnsureSuccessStatusCode();if(response.Content.Headers.ContentLength!=check.Prepared.Total||DownloadHttp.Validator(response)!=check.Prepared.Validator)return Result<Job>.Fail("stale-plan","Файл на сервере изменился. Получите список заново.");}
+                if(check.Prepared.Torrent==null){using var response=await http.SendAsync(new(check.Prepared.Address),HttpMethod.Head,0,null,cancellation);response.EnsureSuccessStatusCode();if(response.Content.Headers.ContentLength!=check.Prepared.Total||DownloadHttp.Validator(response)!=check.Prepared.Validator)return Result<Job>.Fail("stale-plan","Файл на сервере изменился. Получите список заново.");}
             }catch(Exception e)when(e is not OutOfMemoryException){return Failure<Job>(e);}
         }
         await gate.WaitAsync(cancellation);try{

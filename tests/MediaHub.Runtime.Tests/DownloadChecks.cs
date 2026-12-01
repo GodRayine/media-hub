@@ -65,11 +65,12 @@ static partial class DownloadChecks {
         });
     }
     sealed class HttpFixture(byte[] payload):HttpMessageHandler {
-        public readonly List<long> Ranges=[];public bool BadBody,TimeoutGet;
+        public readonly List<long> Ranges=[];public bool BadBody,TimeoutGet;public string? MediaType,Disposition;
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken ct){
             if(TimeoutGet&&request.Method==HttpMethod.Get)throw new OperationCanceledException("Fixture network deadline");
             long start=request.Headers.Range?.Ranges.First().From??0;Ranges.Add(start);var body=request.Method==HttpMethod.Head?[]:payload[(int)start..];if(BadBody&&body.Length>0)body=body[..(body.Length/2)];
             var response=new HttpResponseMessage(start>0?HttpStatusCode.PartialContent:HttpStatusCode.OK){Content=new ByteArrayContent(body)};response.Headers.ETag=new EntityTagHeaderValue("\"owned-fixture\"");response.Content.Headers.ContentLength=payload.Length-start;
+            if(MediaType!=null)response.Content.Headers.ContentType=new MediaTypeHeaderValue(MediaType);if(Disposition!=null)response.Content.Headers.ContentDisposition=new ContentDispositionHeaderValue("attachment"){FileName=Disposition};
             if(start>0)response.Content.Headers.ContentRange=new ContentRangeHeaderValue(start,payload.Length-1,payload.Length);return Task.FromResult(response);
         }
     }

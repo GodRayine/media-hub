@@ -50,3 +50,7 @@ Settings хранит close behavior; новое оформление checkbox/s
 Сетевой AniLiberty adapter и16offline tests/live metadata smoke готовы;
 UI service bridge и скачивание остаются открытыми. Stage3 gates выше относятся
 к закрытой alpha.12, их hashes не заменять новой сборкой.
+
+
+Alpha.16: [независимость от сайтов](UNIVERSAL-SITES.md). Нет встроенного
+провайдера; свои сайты сохраняются ссылкой, torrent/browser/library независимы.
