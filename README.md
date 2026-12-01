@@ -1,8 +1,8 @@
 # Media Hub
 
 C#/.NET10 + Avalonia, SQLite, GPL-3.0-only. Windows → Linux → Android.
-Alpha **2026.4.9.16**, UI API1.5/service1.3. **Этапы1–4 завершены.**
-Проверки Windows:110checks/288layouts локально; [GitHub Actions](https://github.com/GodRayine/media-hub/actions).
+Alpha **2026.4.9.17**, UI API1.6/service1.3. **Этапы1–4 завершены.**
+Проверки Windows:113checks/288layouts локально; [GitHub Actions](https://github.com/GodRayine/media-hub/actions).
 
 Три расширения: media.video, media.documents (включая чтение), media.devices.
 В Видео — независимые медиатека, встроенные браузер и torrent/HTTP/magnet клиент.
@@ -26,7 +26,7 @@ Settings Hide/Exit и настройка app zoom удалены; системн
 Чистая offline Windows Sandbox без.NET: CLI/GUI/render/exit/reopen PASS.
 [Границы доказательств](docs/architecture/STAGE3-FOUNDATION.md),
 [исторический native review](validation/close-choice-native-review.json).
-Текущий self-contained ZIP alpha.15: artifacts/MediaHub-2026.4.9.16-win-x64.zip.
+Текущий self-contained ZIP alpha.15: artifacts/MediaHub-2026.4.9.17-win-x64.zip.
 Пакет проверен на этом ПК; это не повторная квалификация чистой Windows для alpha.15.
 
 ```powershell
@@ -56,3 +56,8 @@ Content-Disposition. Затем файлы → внутренняя папка �
 Browser cookie-auth, webseeds/HLS и произвольные blob downloads пока не поддержаны.
 WebView2 нужен для браузера Windows. Видеотека/просмотр — этапы5–6; первый
 технический ZIP доступен с этапа3.
+
+Браузер alpha.17: компактные вкладки и адресная панель; сайт занимает всю
+рабочую область. До12вкладок, собственная история каждой, Ctrl+L/T/W/Tab,
+F5 и Alt+стрелки; меню содержит сайты и загрузки. Вкладки сохраняются в памяти
+при смене раздела/размера окна, не являются отдельными окнами приложения.

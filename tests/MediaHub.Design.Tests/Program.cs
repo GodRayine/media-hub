@@ -196,6 +196,7 @@ internal static partial class Program {
                 }
             }
             RunSourceChecks(root,output,window);
+            RunBrowserChecks(window);
             window.Width=1440;window.Height=980;window.Present(1,true);window.Preview("@settings");Flush();
             Check("internal_modal_cycles_focus_escape_returns_opener",()=>{
                 var opener=FindButton(window,"Авторы и лицензии");opener.Focus();Click(window,"Авторы и лицензии");Assert(window.HasOverlay);

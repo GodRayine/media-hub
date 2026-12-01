@@ -41,6 +41,7 @@ public sealed partial class ShellWindow : Window {
         SizeChanged+=(_,_)=>{var next=ClientSize.Width<1040||Ui.Scale>1.5;var cols=(int)(BodyWidth/(240*Ui.Scale));if(next!=compact||cols!=layoutColumns){compact=next;layoutColumns=cols;CloseOverlay(false);BuildShell();}UpdateOverlaySize();};
         AddHandler(KeyDownEvent,(_,e)=>{
             if(e.Key==Key.Escape&&overlay!=null){CloseOverlay();e.Handled=true;}
+            else if(overlay==null&&IsWorkspace&&browserWorkspace?.HandleKey(e)==true){e.Handled=true;}
             else if(e.Key==Key.K&&e.KeyModifiers.HasFlag(KeyModifiers.Control)&&overlay==null){searchBox?.Focus();e.Handled=true;}
             else if(e.Key==Key.F8){SaveSnapshot();e.Handled=true;}
             else if((e.Key==Key.BrowserBack||e.Key==Key.Left&&e.KeyModifiers.HasFlag(KeyModifiers.Alt))&&overlay==null){Back();e.Handled=true;}
@@ -64,15 +65,16 @@ public sealed partial class ShellWindow : Window {
     internal void Present(double scale,bool dark){Ui.Scale=Math.Clamp(scale,1,2);FontSize=Typography.Size("body");AppTheme.Apply(dark);compact=ClientSize.Width<1040||Ui.Scale>1.5;BuildShell();}
     internal bool HasOverlay=>overlay!=null;
     void BuildShell() {
+        using var browserMove=browserWorkspace?.BeginMove();DetachBrowser();
         if(pageId.Length==0||(!pageId.StartsWith('@')&&!Registry.Pages.Any(p=>p.Contribution.Id==pageId)))
             pageId=Registry.Sections.Select(s=>Registry.Home(s.Contribution.Id)).FirstOrDefault(p=>p!=null)??"@extensions";
         var root=new Grid{ColumnDefinitions=new ColumnDefinitions(compact?"*":"208,*"),Background=AppTheme.Brush("bg")};
         if(!compact)root.Children.Add(Sidebar());
         var work=new Grid{RowDefinitions=new RowDefinitions("Auto,Auto,*,Auto")};if(!compact)Grid.SetColumn(work,1);root.Children.Add(work);
         work.Children.Add(Header());
-        var subnav=Subnavigation();Grid.SetRow(subnav,1);work.Children.Add(subnav);
-        pageHost=new ContentControl{HorizontalContentAlignment=HorizontalAlignment.Stretch};Grid.SetRow(pageHost,2);work.Children.Add(pageHost);
-        var footer=Ui.Text(notice,"small");footer.Margin=new Thickness(compact?16:40,8);Grid.SetRow(footer,3);work.Children.Add(footer);
+        var subnav=IsWorkspace?new Border():Subnavigation();Grid.SetRow(subnav,1);work.Children.Add(subnav);
+        pageHost=new ContentControl{HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch};Grid.SetRow(pageHost,2);work.Children.Add(pageHost);
+        var footer=Ui.Text(IsWorkspace?"":notice,"small");footer.IsVisible=!IsWorkspace;footer.Margin=IsWorkspace?new Thickness(0):new Thickness(compact?16:40,8);Grid.SetRow(footer,3);work.Children.Add(footer);
         layers=new Grid{Margin=OffScreenMargin};screen=root;layers.Children.Add(root);
         layers.Children.Add(WindowControls());layers.Children.Add(ResizeGrips());Content=layers;RenderPage();ScheduleSave();
     }
@@ -104,6 +106,7 @@ public sealed partial class ShellWindow : Window {
     }
     void RenderPage() {
         if(pageHost==null)return;
+        using var browserMove=browserWorkspace?.BeginMove();DetachBrowser();
         var focused=FocusManager?.GetFocusedElement() as Control;
         var caret=(focused as TextBox)?.CaretIndex;var selectionStart=(focused as TextBox)?.SelectionStart;var selectionEnd=(focused as TextBox)?.SelectionEnd;
         var focusedName=focused==null?null:Avalonia.Automation.AutomationProperties.GetName(focused);
@@ -115,8 +118,9 @@ public sealed partial class ShellWindow : Window {
             else if(Registry.Pages.FirstOrDefault(p=>p.Contribution.Id==pageId) is {} page)body=renderer.Render(page.Contribution.Build(Context(page.OwnerId)),Context(page.OwnerId));
             else body=Ui.Text("Включите расширение, чтобы открыть его раздел.");
         }catch(Exception e)when(e is not OutOfMemoryException){_ = ReportErrorAsync("ui.page-failed",e);body=Ui.Column(16,Ui.Text("Расширение не смогло открыть страницу","h2"),Ui.Text("Повторите попытку. Событие записано в Диагностику в Настройках.","muted"));}
-        pageHost.Content=new ScrollViewer{Content=new Border{Child=body,Padding=new Thickness(compact?16:40,24,compact?16:40,32)},HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled};
-        if(!string.IsNullOrEmpty(focusedName))Avalonia.Threading.Dispatcher.UIThread.Post(()=>{var target=Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(pageHost).OfType<Control>().FirstOrDefault(c=>c.IsEnabled&&Avalonia.Automation.AutomationProperties.GetName(c)==focusedName);target?.Focus();if(target is TextBox box&&caret!=null){int size=box.Text?.Length??0;box.CaretIndex=Math.Clamp(caret.Value,0,size);box.SelectionStart=Math.Clamp(selectionStart??0,0,size);box.SelectionEnd=Math.Clamp(selectionEnd??0,0,size);}});
+        pageHost.Content=IsWorkspace?body:new ScrollViewer{Content=new Border{Child=body,Padding=new Thickness(compact?16:40,24,compact?16:40,32)},HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled};
+        ParkBrowser();
+        if(!IsWorkspace&&!string.IsNullOrEmpty(focusedName))Avalonia.Threading.Dispatcher.UIThread.Post(()=>{var target=Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(pageHost).OfType<Control>().FirstOrDefault(c=>c.IsEnabled&&Avalonia.Automation.AutomationProperties.GetName(c)==focusedName);target?.Focus();if(target is TextBox box&&caret!=null){int size=box.Text?.Length??0;box.CaretIndex=Math.Clamp(caret.Value,0,size);box.SelectionStart=Math.Clamp(selectionStart??0,0,size);box.SelectionEnd=Math.Clamp(selectionEnd??0,0,size);}});
     }
     void Notify(string message){notice=message;BuildShell();}
     sealed class ExtensionContext(ShellWindow shell,string owner) : IDownloadExtensionContext {

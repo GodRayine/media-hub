@@ -286,27 +286,27 @@
           "Avalonia.Controls.WebView": "[12.1.2, )",
           "Avalonia.Desktop": "[12.1.6, )",
           "Avalonia.Themes.Fluent": "[12.1.6, )",
-          "MediaHub.Extensibility": "[2026.4.9.16, )",
-          "MediaHub.Hosting": "[2026.4.9.16, )",
-          "MediaHub.Infrastructure": "[2026.4.9.16, )"
+          "MediaHub.Extensibility": "[2026.4.9.17, )",
+          "MediaHub.Hosting": "[2026.4.9.17, )",
+          "MediaHub.Infrastructure": "[2026.4.9.17, )"
         }
       },
       "mediahub.extensibility": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Application.Contracts": "[2026.4.9.16, )"
+          "MediaHub.Application.Contracts": "[2026.4.9.17, )"
         }
       },
       "mediahub.hosting": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Extensibility": "[2026.4.9.16, )"
+          "MediaHub.Extensibility": "[2026.4.9.17, )"
         }
       },
       "mediahub.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Application.Contracts": "[2026.4.9.16, )",
+          "MediaHub.Application.Contracts": "[2026.4.9.17, )",
           "Microsoft.Data.Sqlite": "[10.0.12, )",
           "MonoTorrent": "[3.0.2, )"
         }

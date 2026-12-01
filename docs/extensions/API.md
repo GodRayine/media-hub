@@ -1,4 +1,4 @@
-# Extension UI API 1.5
+# Extension UI API 1.6
 
 Источник истины: [Contracts.cs](../../src/MediaHub.Extensibility/Contracts.cs),
 [ViewNode.cs](../../src/MediaHub.Extensibility/ViewNode.cs). Это начальная API1
@@ -168,3 +168,15 @@ source grants для него нет. Portable JSON не получает HTML/J
 [границы](../architecture/UNIVERSAL-SITES.md). Добавленный URL — закладка,
 не универсальный парсер каталога. DownloadRequest теперь получает Address;
 старые Release/OptionId возвращают unsupported, обязательные методы не изменены.
+
+
+## Рабочие области —1.6
+
+`PageContribution.Layout = PageLayout.Workspace` — optional init property;
+прежний конструктор не изменён. minApiMinor6 обязателен при использовании.
+Document остаётся default: внешний ScrollViewer, поля и обычная шапка.
+Workspace получает ограниченную область Grid с растяжением, без outer scroll,
+полей, общего поиска и subnavigation. Chrome компактный; оконные controls
+остаются у хоста. Browser page возвращает напрямую V.WebBrowser.
+Не задавайте высоту browser primitive и не вкладывайте его в текстовую колонку.
+Host владеет12native tabs; модуль получает только download candidates.

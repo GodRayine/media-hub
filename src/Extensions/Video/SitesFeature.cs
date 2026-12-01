@@ -12,7 +12,7 @@ internal sealed class SitesFeature {
         r.AddNavigation(new("media.video:sites.nav",Section,Home,"Сайты",20));
         r.AddNavigation(new("media.video:browser.nav",Section,BrowserPage,"Браузер",22));
         r.AddPage(new(Home,Section,"Мои сайты",Page));
-        r.AddPage(new(BrowserPage,Section,"Браузер",c=>Column(Text("Браузер","h1"),Button("К моим сайтам",()=>c.Navigate(Home),"flat"),V.WebBrowser(c.Arguments.GetValueOrDefault("url",""),url=>c.Navigate("media.video:downloads.plan",new Dictionary<string,string>{{"address",url}})))));
+        r.AddPage(new(BrowserPage,Section,"Браузер",c=>V.WebBrowser(c.Arguments.GetValueOrDefault("url",""),url=>c.Navigate("media.video:downloads.plan",new Dictionary<string,string>{{"address",url}}))){Layout=PageLayout.Workspace});
     }
     static void RefreshSites(IExtensionContext c){if(c is not IDownloadExtensionContext location||location.CurrentPage==Home)c.Refresh();}
     void Bind(IExtensionContext c){

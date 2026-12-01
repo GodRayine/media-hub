@@ -1,6 +1,6 @@
 namespace MediaHub.Extensibility;
 
-public static class ExtensionApi { public const int Major = 1; public const int Minor = 5; }
+public static class ExtensionApi { public const int Major = 1; public const int Minor = 6; }
 public sealed record ExtensionManifest {
     public required string Id { get; init; }
     public required string Name { get; init; }
@@ -23,7 +23,10 @@ public interface IExtensionRegistrar {
 }
 public sealed record SectionContribution(string Id, string Title, string Icon, int Order = 100);
 public sealed record NavigationContribution(string Id, string SectionId, string PageId, string Title, int Order = 100);
-public sealed record PageContribution(string Id, string SectionId, string Title, Func<IExtensionContext, ViewNode> Build);
+public enum PageLayout { Document, Workspace }
+public sealed record PageContribution(string Id, string SectionId, string Title, Func<IExtensionContext, ViewNode> Build) {
+    public PageLayout Layout { get; init; } = PageLayout.Document;
+}
 public sealed record ActionContribution(string Id, string Slot, string Title,
     Action<IExtensionContext, IReadOnlyDictionary<string,string>> Execute,
     Func<IReadOnlyDictionary<string,string>, bool>? IsAvailable = null, string Style = "secondary", int Order = 100);

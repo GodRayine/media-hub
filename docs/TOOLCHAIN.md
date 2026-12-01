@@ -457,3 +457,10 @@ Upstream source/header для API-аудита загружены CLI в dev-too
 перед применением. Backup: dev-tools/skill-backups/ui-ux-pro-max-20261201-8dcc92c.
 Новые SDK/NuGet/глобальные установки не добавлялись; прежнее удаление/rollback
 локального skill через INSTALLATION.md и реестр. Runtime site adapter удалён.
+
+
+### Alpha.17 — browser workspace
+Новых установок нет. UIUX skill проверен по upstream a45cc57 перед применением,
+обновлений не было. Public NativeWebView reparent API проверен по pinned source
+Avalonia WebView12.1.2; accelerator ABI — по ранее загруженному официальному
+WebView2.h1.0.4191.47. Никаких private reflection/OS hooks/глобальных hotkeys.

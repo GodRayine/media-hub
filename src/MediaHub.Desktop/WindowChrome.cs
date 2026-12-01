@@ -50,10 +50,19 @@ public sealed partial class ShellWindow {
         maximizeButton=Caption("Развернуть окно","M0,0 H12 V12 H0 Z",WindowDecorationsElementRole.MaximizeButton,()=>WindowState=WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized);
         var close=Caption("Закрыть окно","M0,0 L12,12 M12,0 L0,12",WindowDecorationsElementRole.CloseButton,Close);
         UpdateWindowControls();
-        var row=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Top,Margin=new Thickness(0,compact?8:16,8,0),ZIndex=10};
+        var row=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Top,Margin=new Thickness(0,IsWorkspace?0:compact?8:16,8,0),ZIndex=10};
         row.Children.Add(minimize);row.Children.Add(maximizeButton);row.Children.Add(close);return row;
     }
+    Control WorkspaceHeader(){
+        searchBox=null;
+        var menu=Ui.Button("Разделы",()=>ShowOverlay("Разделы",Ui.Column(8,Registry.Sections.Select(s=>(Control)Ui.Button(s.Contribution.Title,()=>{var home=Registry.Home(s.Contribution.Id);if(home!=null)Navigate(home);},"flat")).ToArray())),"flat");
+        menu.Width=44;menu.Padding=new Thickness(0);menu.Content=Ui.Icon(compact?"menu-2":"movie");
+        var label=Ui.Text("Видео / Браузер","label");label.VerticalAlignment=VerticalAlignment.Center;label.TextWrapping=TextWrapping.NoWrap;label.TextTrimming=TextTrimming.CharacterEllipsis;
+        var row=new Grid{ColumnDefinitions=new("44,*,132"),Height=44,Margin=new Thickness(8,0)};row.Children.Add(menu);Grid.SetColumn(label,1);row.Children.Add(label);
+        var header=new Border{Child=row,Background=AppTheme.Brush("sidebar")};WindowDecorationProperties.SetElementRole(header,WindowDecorationsElementRole.TitleBar);return header;
+    }
     Control Header(){
+        if(IsWorkspace)return WorkspaceHeader();
         var selected=Registry.Pages.FirstOrDefault(p=>p.Contribution.Id==pageId);
         var section=Registry.Sections.FirstOrDefault(s=>s.Contribution.Id==selected?.Contribution.SectionId);
         searchBox=new TextBox{Text=query,FontSize=Typography.Size("input"),PlaceholderText=compact?"Поиск":"Поиск в разделе · Ctrl K",MinWidth=0,MaxWidth=380,HorizontalAlignment=HorizontalAlignment.Stretch};

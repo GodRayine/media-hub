@@ -22,7 +22,7 @@ internal sealed class DownloadHttp : IDisposable {
     internal static Uri Address(string address){if(address.Length>4096||!Uri.TryCreate(address,UriKind.Absolute,out var uri)||uri.Scheme!="https"||uri.UserInfo.Length!=0||uri.Fragment.Length!=0||uri.Port!=443)throw new InvalidDataException("Use a public HTTPS URL without user info");return uri;}
     public async Task<HttpResponseMessage> SendAsync(Uri uri,HttpMethod method,long offset,string? validator,CancellationToken ct){
         for(int i=0;i<6;i++){
-            Address(uri.AbsoluteUri);using var request=new HttpRequestMessage(method,uri);request.Headers.UserAgent.ParseAdd("MediaHub/2026.4.9.16");
+            Address(uri.AbsoluteUri);using var request=new HttpRequestMessage(method,uri);request.Headers.UserAgent.ParseAdd("MediaHub/2026.4.9.17");
             request.Headers.AcceptEncoding.ParseAdd("identity");
             if(offset>0){request.Headers.Range=new RangeHeaderValue(offset,null);request.Headers.TryAddWithoutValidation("If-Range",validator);}
             using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(TimeSpan.FromSeconds(30));

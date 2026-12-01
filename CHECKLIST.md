@@ -279,6 +279,12 @@ SAF/IME/insets/TalkBack и полный Narrator/native media regression — э�
 **Готово, когда:** выбранные серии полностью скачиваются в выбранное место;
 состояние загрузок понятно пользователю и не теряется после перезапуска.
 
+- [x] 4.7: браузер как отдельная рабочая область: компактные вкладки/omnibox,
+  full-size viewport, история/горячие клавиши и сохранение native views при
+  смене раздела/размера. Alpha.17:31foundation/46runtime/36UI,288layouts PASS;
+  real native вкладки/Ctrl+L/section roundtrip/maximise-restore проверены.
+  [Семантика](docs/architecture/BROWSER-WORKSPACE.md).
+
 ## 5. Создать видеотеку и организовать файлы
 
 - [ ] Добавлять завершённые загрузки и импортировать существующие файлы/папки.
