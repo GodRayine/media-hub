@@ -46,7 +46,7 @@ internal sealed class LocalPlayer : ContentControl,IAsyncDisposable {
         var volume=new Slider{Minimum=0,Maximum=100,Value=80,MinHeight=44,Width=160};AutomationProperties.SetName(volume,"Громкость");
         volume.ValueChanged+=(_,_)=>desiredVolume=(int)volume.Value;
         position.AddHandler(PointerPressedEvent,(_,_)=>dragging=true,Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        position.AddHandler(PointerReleasedEvent,(_,_)=>{dragging=false;Run(()=>SeekAsync((long)position.Value));},Avalonia.Interactivity.RoutingStrategies.Bubble);
+        position.AddHandler(PointerReleasedEvent,(_,_)=>{dragging=false;Run(()=>SeekAsync((long)position.Value));},Avalonia.Interactivity.RoutingStrategies.Bubble,handledEventsToo:true);
         position.KeyUp+=(_,e)=>{if(e.Key is Key.Left or Key.Right or Key.Home or Key.End)Run(()=>SeekAsync((long)position.Value));};
         var placeholder=Ui.Text("Видеоповерхность доступна в Windows-приложении.","muted");
         var viewport=new Border{Child=(Control?)surface??placeholder,Background=Avalonia.Media.Brushes.Black,MinHeight=160};
