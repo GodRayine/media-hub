@@ -112,6 +112,8 @@ public sealed partial class ShellWindow {
         if(shuttingDown)return;shuttingDown=true;saveTimer?.Stop();int exitCode=0;
         try{
             await Registry.StopAllAsync();
+            if(localPlayer!=null){await localPlayer.DisposeAsync();localPlayer=null;}
+            await playerRelease;
             if(videoLibrary!=null){await videoLibrary.DisposeAsync();videoLibrary=null;}
             if(downloads!=null){await downloads.DisposeAsync();downloads=null;}
             if(profileStore!=null){await SaveStateAsync().WaitAsync(TimeSpan.FromSeconds(10));await profileStore.RecordAsync(Registry.RestartRequired?"host.exit.restart-required":"host.exit");}
@@ -121,7 +123,7 @@ public sealed partial class ShellWindow {
             tray?.Dispose();tray=null;Registry.Dispose();if(!Registry.RestartRequired)loader.Dispose();
             if(profileStore!=null)try{await profileStore.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10));}catch(Exception){exitCode=2;}
             if(LaunchOptions.ReportPath!=null){
-                var report=new{passed=exitCode==0,version="2026.4.9.21",ui=true,exitCode,profile=options.ProfileRoot,restored=savedState,runtimeDirectory=System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory()};
+                var report=new{passed=exitCode==0,version="2026.4.9.22",ui=true,exitCode,profile=options.ProfileRoot,restored=savedState,runtimeDirectory=System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory()};
                 try{Directory.CreateDirectory(Path.GetDirectoryName(LaunchOptions.ReportPath)!);await File.WriteAllTextAsync(LaunchOptions.ReportPath,JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));}catch(Exception){exitCode=2;}
             }
             allowClose=true;Close();
@@ -156,7 +158,7 @@ public sealed partial class ShellWindow {
     }
     async Task ShowDiagnosticsAsync(){
         var entries=profileStore==null?[]:await profileStore.DiagnosticsAsync();
-        ShowOverlay("Диагностика",Ui.Column(12,Ui.Text("Версия2026.4.9.21 · профиль SQLite · схема3","label"),
+        ShowOverlay("Диагностика",Ui.Column(12,Ui.Text("Версия2026.4.9.22 · профиль SQLite · схема3","label"),
             Ui.Text("Состояние расширений","h2"),Ui.Column(8,Registry.Lifecycle.Select(s=>(Control)Ui.Text(s.Id+" · "+s.Phase+" · "+s.Generation,"small")).ToArray()),
             Ui.Text("Последние события","h2"),Ui.Column(8,entries.Select(e=>(Control)Ui.Text(e.Time+" · "+e.Code+" · "+e.Correlation,"small")).ToArray())));
     }

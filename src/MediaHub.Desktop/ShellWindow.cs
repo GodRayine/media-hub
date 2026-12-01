@@ -7,6 +7,7 @@ using MediaHub.Hosting;
 namespace MediaHub.Desktop;
 
 public sealed record ShellOptions(string CatalogRoot,string ProfileRoot,bool Diagnostics=true,bool ManagedLifetime=true,bool EnableTray=true) {
+    internal bool NativePlayback { get; init; } = true;
     internal string? MediaRoot { get; init; }
 }
 public sealed partial class ShellWindow : Window {
@@ -30,7 +31,7 @@ public sealed partial class ShellWindow : Window {
     public ShellWindow(ShellOptions options) {
         this.options=options;
         InitializeProfile();
-        Registry=new(profileStore==null?null:profileStore.ForExtension,grantFactory:owner=>owner=="media.video"?[new(MediaHub.Application.Contracts.Right.DownloadCreate,"local"),new(MediaHub.Application.Contracts.Right.DownloadControl,"local"),new(MediaHub.Application.Contracts.Right.OpenExternalLink,"web"),new(MediaHub.Application.Contracts.Right.FileRead,"import"),new(MediaHub.Application.Contracts.Right.FilePlan,"media"),new(MediaHub.Application.Contracts.Right.FileCommit,"media"),new(MediaHub.Application.Contracts.Right.LibraryRead,"media"),new(MediaHub.Application.Contracts.Right.LibraryWrite,"media")]:[]);
+        Registry=new(profileStore==null?null:profileStore.ForExtension,grantFactory:owner=>owner=="media.video"?[new(MediaHub.Application.Contracts.Right.DownloadCreate,"local"),new(MediaHub.Application.Contracts.Right.DownloadControl,"local"),new(MediaHub.Application.Contracts.Right.OpenExternalLink,"web"),new(MediaHub.Application.Contracts.Right.Playback,"media"),new(MediaHub.Application.Contracts.Right.FileRead,"import"),new(MediaHub.Application.Contracts.Right.FilePlan,"media"),new(MediaHub.Application.Contracts.Right.FileCommit,"media"),new(MediaHub.Application.Contracts.Right.LibraryRead,"media"),new(MediaHub.Application.Contracts.Right.LibraryWrite,"media")]:[]);
         preferences=new(Path.Combine(options.ProfileRoot,"extensions.json"));
         Title="Media Hub";Width=1440;Height=980;MinWidth=320;MinHeight=320;FontSize=Typography.Size("body");
         WindowDecorations=WindowDecorations.BorderOnly;ExtendClientAreaToDecorationsHint=true;
@@ -66,6 +67,7 @@ public sealed partial class ShellWindow : Window {
     internal void Present(double scale,bool dark){Ui.Scale=Math.Clamp(scale,1,2);FontSize=Typography.Size("body");AppTheme.Apply(dark);compact=ClientSize.Width<1040||Ui.Scale>1.5;BuildShell();}
     internal bool HasOverlay=>overlay!=null;
     void BuildShell() {
+        DetachPlayerForRender();
         CaptureScrollOffset();scrollRestorePending=true;
         if(pageId.Length==0||(!pageId.StartsWith('@')&&!Registry.Pages.Any(p=>p.Contribution.Id==pageId)))
             pageId=Registry.Sections.Select(s=>Registry.Home(s.Contribution.Id)).FirstOrDefault(p=>p!=null)??"@extensions";
@@ -117,6 +119,7 @@ public sealed partial class ShellWindow : Window {
     }
     void RenderPage() {
         if(pageHost==null)return;
+        DetachPlayerForRender();
         var viewKey=pageId+"|"+System.Text.Json.JsonSerializer.Serialize(arguments.OrderBy(p=>p.Key));
         CaptureScrollOffset();if(scrollKey!=viewKey)pageOffset=default;scrollKey=viewKey;scrollRestorePending=true;
         var focused=FocusManager?.GetFocusedElement() as Control;
@@ -132,6 +135,7 @@ public sealed partial class ShellWindow : Window {
         }catch(Exception e)when(e is not OutOfMemoryException){_ = ReportErrorAsync("ui.page-failed",e);body=Ui.Column(16,Ui.Text("Расширение не смогло открыть страницу","h2"),Ui.Text("Повторите попытку. Событие записано в Диагностику в Настройках.","muted"));}
         // Content replacement temporarily coerces Offset to zero. Retain the requested
         // position through consecutive refreshes, then restore after the new layout.
+        if(localPlayer!=null&&!ReferenceEquals(body,localPlayer)){playerRelease=localPlayer.DisposeAsync().AsTask();_ =GuardAsync(()=>playerRelease);}
         var scroll=pageScroll=CreatePageScroll();
         scroll.Content=new Border{Child=body,Padding=new Thickness(compact?16:40,24,compact?16:40,32)};
         if(!ReferenceEquals(pageHost.Content,scroll))pageHost.Content=scroll;

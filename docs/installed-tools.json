@@ -391,5 +391,15 @@
     "status": "Installed83files match pinned archive; upstream rechecked unchanged before alpha21 UI work; search Progress/Recovery PASS; no global installation",
     "evidence": "validation/media-directory-skill-update.json",
     "uninstall": "Remove only the exact workspace skill directory when no project uses it; preserve backup for rollback."
+  },
+  {
+    "name": "Stage6 packaged Windows playback",
+    "version": "LibVLCSharp/LibVLCSharp.Avalonia3.10.2; VideoLAN.LibVLC.Windows3.0.24",
+    "path": "C:/Users/nub99/Documents/pet-projects/media-hub/build-dotnet/packages",
+    "source": "Official NuGet; native package SHA2563da3f37ee2b2b10e5c788d830a3b513658c36521ea1b0f966ed86eb69f41ef3c",
+    "download_cache": "dev-tools/downloads/stage6",
+    "licenses": "LGPL-2.1-or-later; Assets/Licenses/LibVLC-LGPL-2.1.txt and LibVLC-SOURCES.txt",
+    "status": "Project-local x64 runtime; system VLC unchanged. Native playback/resume/seek/pause/error/maximize/restore PASS in alpha22; validation/stage6-qualification.json",
+    "uninstall": "Close only owned Media Hub instances; remove exact retired package/artifact directories if unused, preserve profiles/covers/Media/downloads. Remove package references and restore locks to revert source."
   }
 ]

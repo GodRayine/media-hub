@@ -503,3 +503,15 @@ computer-use/Sky из существующего Codex plugin, без OS hooks �
 SQLite schema3 добавляет каталог и журнал; profile/covers и before-migration-v2-*.db
 сохранять вместе с профилем. Сохранять Media/внешние media destinations и
 .mediahub-backup-* originals при обновлении/удалении бинарных файлов.
+
+
+### Alpha.22 — первый блок плеера
+Подключены LibVLCSharp.Avalonia/LibVLCSharp3.10.2 и VideoLAN.LibVLC.Windows3.0.24
+из официального NuGet. Только win-x64, private native runtime в libvlc/win-x64.
+Системный VLC не изменяется и не нужен поставляемому приложению. NuGet locks
+зафиксированы; native nupkg/cache в dev-tools/downloads/stage6, SHA в installed-tools.
+Для собственной тестовой MP4 использован существующий system VLC transcode:
+validation/stage6/fixture, без загрузки стороннего видео. Удаление только точных
+project cache/artifacts после закрытия собственных процессов, с сохранением данных.
+UIUX skill перед применением проверен: upstreamb9 совпадает, локальный поиск
+keyboard controls выполнен. Native проверка через существующий computer-use/Sky.

@@ -11,7 +11,9 @@ public sealed partial class ShellWindow {
     Action? overlayClosed;
     Grid? overlay;Border? overlayCard;IInputElement? returnFocus;
     void ShowOverlay(string title,Control body,string closeLabel="Закрыть",string closeStyle="flat") {
-        CloseOverlay(false);returnFocus=FocusManager?.GetFocusedElement();
+        CloseOverlay(false);
+        if(localPlayer!=null){_ =GuardAsync(localPlayer.PauseAsync);localPlayer.SurfaceVisible(false);}
+        returnFocus=FocusManager?.GetFocusedElement();
         var close=Ui.Button(closeLabel,()=>CloseOverlay(),closeStyle);
         Control header;
         if(compact||Ui.Scale>1){header=Ui.Column(12,Ui.Text(title,"h2"),close);}
@@ -24,5 +26,5 @@ public sealed partial class ShellWindow {
         Dispatcher.UIThread.Post(()=>overlayCard?.GetVisualDescendants().OfType<Control>().FirstOrDefault(c=>c.IsEnabled&&c is ComboBox or TextBox or Button)?.Focus());
     }
     void UpdateOverlaySize(){if(overlayCard==null)return;overlayCard.Width=Math.Max(280,Math.Min(560,ClientSize.Width-32));overlayCard.MaxHeight=Math.Max(240,ClientSize.Height-48);}
-    void CloseOverlay(bool restore=true){var callback=overlayClosed;overlayClosed=null;callback?.Invoke();closePromptOpen=false;if(overlay!=null)layers?.Children.Remove(overlay);overlay=null;overlayCard=null;if(screen!=null){screen.IsEnabled=true;}if(restore)returnFocus?.Focus();returnFocus=null;}
+    void CloseOverlay(bool restore=true){localPlayer?.SurfaceVisible(true);var callback=overlayClosed;overlayClosed=null;callback?.Invoke();closePromptOpen=false;if(overlay!=null)layers?.Children.Remove(overlay);overlay=null;overlayCard=null;if(screen!=null){screen.IsEnabled=true;}if(restore)returnFocus?.Focus();returnFocus=null;}
 }

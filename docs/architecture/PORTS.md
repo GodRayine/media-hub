@@ -164,3 +164,11 @@ operation history и scan status. Update отклоняет stale revision. Reli
 V.MediaCover(key,alt) — host primitive для owned cover, не arbitrary file/URL.
 Callbacks через Post/generation, IO offUI, cancellation scoped. Schema3 и точные
 границы: [VIDEO-LIBRARY](VIDEO-LIBRARY.md).
+
+
+### Этап6.1 — host-owned локальный просмотр
+UI1.11 LocalPlayer принимает только UUID каталога, Playback/media+LibraryRead/media.
+Native HWND/libVLC/path остаются у Windows host. Полный hash check при первом
+открытии; bookmark UUID+hash в SQLite settings ownerplayback, schema3 прежняя.
+Это первый host adapter, не полная реализация portable IPlayback будущего service API.
+Детали и ограничения: [PLAYBACK](PLAYBACK.md).

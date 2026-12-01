@@ -18,6 +18,7 @@ sealed class ViewRenderer(ShellWindow shell) {
             ViewKind.Browser or ViewKind.WebBrowser=>Ui.Text("Встроенный браузер удалён. Ссылки открываются браузером системы.","muted"),
             ViewKind.Image=>Ui.Image(node.Value,node.Text,node.Number),
             ViewKind.MediaCover=>Cover(node,context),
+            ViewKind.LocalPlayer=>shell.Player(node,context),
             ViewKind.Button=>Ui.Button(node.Text,()=>shell.Guard(()=>node.Click?.Invoke()),node.Style,node.Role=="title"?"title":"control"),
             ViewKind.Input=>Input(node),
             ViewKind.Select=>Select(node),

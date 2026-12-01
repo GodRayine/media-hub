@@ -38,7 +38,7 @@ static partial class DownloadChecks {
         });
         yield return ("media_broker_requires_separate_rights_and_rejects_old_generation",async()=>{
             var path=Path.Combine(temp,"media-scope");await using var db=new SqliteProfile(Path.Combine(path,"profile"));await using var downloads=await DownloadManager.OpenAsync(db,new DownloadHttp(new HttpFixture([1])));var directory=new MediaDirectory(Path.Combine(path,"Media"),downloads);
-            using var registry=new ExtensionRegistry(db.ForExtension,grantFactory:_=>[new(Right.LibraryRead,"media")]);registry.Register(new ExtensionManifest{Id="test.media",Name="Test",Version="2026.4.9.21",Assembly="unused.dll",EntryType="Unused"},new Fixture("test.media"));await registry.StartAsync();
+            using var registry=new ExtensionRegistry(db.ForExtension,grantFactory:_=>[new(Right.LibraryRead,"media")]);registry.Register(new ExtensionManifest{Id="test.media",Name="Test",Version="2026.4.9.22",Assembly="unused.dll",EntryType="Unused"},new Fixture("test.media"));await registry.StartAsync();
             var service=new ScopedMediaDirectory(registry.Scope("test.media"),directory);Assert((await service.ReadAsync(null,default)).Success);Assert((await service.CreateFolderAsync("No",default)).Error?.Code=="permission-denied");Assert((await service.DownloadTargetAsync(null,default)).Error?.Code=="permission-denied");await registry.SetEnabledAsync("test.media",false);Assert(!(await service.ReadAsync(null,default)).Success);await registry.StopAllAsync();
         });
     }

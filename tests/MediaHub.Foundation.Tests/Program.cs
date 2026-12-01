@@ -8,7 +8,7 @@ void Check(string name,Action test){test();results[name]=true;}
 void Assert(bool value){if(!value)throw new Exception("Assertion failed");}
 void Reject(Action operation){try{operation();}catch(Exception){return;}throw new Exception("Expected rejection");}
 ExtensionManifest Manifest(string id,params string[] deps)=>new(){Id=id,Name=id,Version="2026.4.9.6",Assembly="unused.dll",EntryType="Unused",Dependencies=deps};
-IReadOnlyDictionary<string,string> ready=new Dictionary<string,string>{{"local","true"}};
+IReadOnlyDictionary<string,string> ready=new Dictionary<string,string>{{"local","true"},{"id",Guid.NewGuid().ToString()}};
 
 Check("registration_failure_is_atomic",()=>{
     using var r=new ExtensionRegistry();

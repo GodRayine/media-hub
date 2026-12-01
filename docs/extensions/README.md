@@ -172,3 +172,11 @@ operation history и scan status. Update отклоняет stale revision. Reli
 V.MediaCover(key,alt) — host primitive для owned cover, не arbitrary file/URL.
 Callbacks через Post/generation, IO offUI, cancellation scoped. Schema3 и точные
 границы: [VIDEO-LIBRARY](../architecture/VIDEO-LIBRARY.md).
+
+
+### UI1.11 — локальный просмотр
+V.LocalPlayer(videoUuid) — host-owned корневой экран просмотра; minApiMinor11.
+Нужны Playback/media и LibraryRead/media. Передаётся только UUID доступной записи
+каталога, не путь/URL/handle. Lifecycle, native UI и private libVLC принадлежат хосту.
+Это не реализация всего будущего IPlayback portable service; текущие service1.7
+контракты не менялись. Подробности: ../architecture/PLAYBACK.md.

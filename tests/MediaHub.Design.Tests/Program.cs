@@ -83,7 +83,7 @@ internal static partial class Program {
                 var prefs=JsonSerializer.Deserialize<Dictionary<string,bool>>(File.ReadAllText(Path.Combine(output,"profile/extensions.json")))!;
                 Assert(!prefs["media.video"]&&!prefs["media.video.playback"]); // Old child flag retained, no longer a package toggle.
                 Controls<CheckBox>(window).Single(c=>AutomationProperties.GetName(c)=="Включить: Видео").IsChecked=true;Flush();
-                Assert(window.Registry.Pages.Count(p=>p.OwnerId=="media.video")==9&&window.Registry.Actions("video.playback",new Dictionary<string,string>{{"local","true"}}).Count==1);
+                Assert(window.Registry.Pages.Count(p=>p.OwnerId=="media.video")==9&&window.Registry.Actions("video.playback",new Dictionary<string,string>{{"local","true"},{"id",Guid.NewGuid().ToString()}}).Count==1);
                 window.Preview("media.video:library.home");Flush();
             });
             Check("documents_and_reader_are_empty_under_one_toggle",()=>{
@@ -199,6 +199,7 @@ internal static partial class Program {
             RunMediaDirectoryChecks(root,output);
             RunMediaImportChecks(root,output);
             RunStage5Checks(root,output);
+            RunStage6Checks(root,output);
             Check("runtime_has_no_browser_navigation_or_webview_reference",()=>{
                 Assert(!window.Registry.Pages.Any(p=>p.Contribution.Id=="media.video:sites.browser"));Assert(!window.Registry.Navigation.Any(n=>n.Contribution.Title=="Браузер"));
                 Assert(!typeof(ShellWindow).Assembly.GetReferencedAssemblies().Any(a=>a.Name!.Contains("WebView",StringComparison.OrdinalIgnoreCase)));
