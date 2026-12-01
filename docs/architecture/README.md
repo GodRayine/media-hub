@@ -44,3 +44,9 @@ lifecycle/scopes/tray реализованы.31foundation/20runtime/32UI checks/
 clean Windows Sandbox без.NET и native close/settings review PASS. Удалённый CI
 пройден01.12.2026, этап3 закрыт. [Gate](../../validation/stage3-check.json). App zoom удалён,
 Settings хранит close behavior; новое оформление checkbox/search/tray в STYLE-GUIDE.
+
+
+Этап4 начат01.12.2026: alpha.13/service1.2, [STAGE4-SOURCES](STAGE4-SOURCES.md).
+Сетевой AniLiberty adapter и16offline tests/live metadata smoke готовы;
+UI service bridge и скачивание остаются открытыми. Stage3 gates выше относятся
+к закрытой alpha.12, их hashes не заменять новой сборкой.

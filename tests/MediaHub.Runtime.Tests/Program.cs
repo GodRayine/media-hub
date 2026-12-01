@@ -7,6 +7,10 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Security.Cryptography;
 
+if(args.FirstOrDefault()=="--aniliberty-live"){
+    try{await SourceChecks.LiveAsync(Path.GetFullPath(args[1]));}catch(Exception error){Console.Error.WriteLine(error.GetType().Name+": "+error.Message);Environment.ExitCode=1;}
+    return;
+}
 if(args.FirstOrDefault()=="--crash-profile"){
     var crashed=new SqliteProfile(args[1]);await crashed.WriteAsync("host","committed","\"данные до crash\"");Environment.Exit(17);
 }
@@ -16,7 +20,7 @@ void Assert(bool value,string message="Assertion failed"){if(!value)throw new In
 async Task Check(string name,Func<Task> test){await test();checks.Add(name,true);}
 async Task Reject(Func<Task> action){try{await action();}catch(Exception){return;}throw new Exception("Expected rejection");}
 string Folder(string id)=>Path.Combine(temp,id);
-ExtensionManifest Manifest(string id,params string[] deps)=>new(){Id=id,Name=id,Version="2026.4.9.12",Assembly="unused.dll",EntryType="Unused",Dependencies=deps};
+ExtensionManifest Manifest(string id,params string[] deps)=>new(){Id=id,Name=id,Version="2026.4.9.13",Assembly="unused.dll",EntryType="Unused",Dependencies=deps};
 try{
     await Check("sqlite_migration_settings_unicode_int64_and_reopen",async()=>{
         await using(var db=new SqliteProfile(Folder("durable"))){await db.WriteAsync("host","setting","{\"текст\":\"Ёж №1\",\"counter\":\"9223372036854775807\"}");await db.ForExtension("sample.one").WriteAsync("key","\"first\"");await db.ForExtension("sample.two").WriteAsync("key","\"second\"");}
@@ -101,7 +105,8 @@ try{
         var tasks=Enumerable.Range(0,128).Select(_=>module.Scope!.RunAsync(c=>Task.Delay(Timeout.Infinite,c))).ToArray();
         await Reject(()=>module.Scope!.RunAsync(_=>Task.CompletedTask));await registry.StopAllAsync();Assert(tasks.All(t=>t.IsCompleted)&&!registry.RestartRequired);
     });
-    await Check("registration_namespace_and_service_api_compatibility_retained",()=>{Assert(ServiceApi.Major==1&&ServiceApi.Minor==1&&ExtensionApi.Major==1&&ExtensionApi.Minor==2);return Task.CompletedTask;});
+    await Check("registration_namespace_and_service_api_compatibility_retained",()=>{Assert(ServiceApi.Major==1&&ServiceApi.Minor==2&&ExtensionApi.Major==1&&ExtensionApi.Minor==2);return Task.CompletedTask;});
+    foreach(var (name,check) in SourceChecks.All())await Check(name,check);
     var report=new{passed=true,version=typeof(SqliteProfile).Assembly.GetName().Version!.ToString(),count=checks.Count,checks};File.WriteAllText(Path.Combine(root,"validation/runtime-tests.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));Console.WriteLine(JsonSerializer.Serialize(new{passed=true,checks=checks.Count}));
 }catch(Exception error){Console.Error.WriteLine(error);Environment.ExitCode=1;}
 finally{

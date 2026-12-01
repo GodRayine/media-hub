@@ -1,7 +1,7 @@
 namespace MediaHub.Application.Contracts;
 
 // API 1.0 application boundary. No OS paths, platform types or database handles.
-public static class ServiceApi { public const int Major=1, Minor=1; }
+public static class ServiceApi { public const int Major=1, Minor=2; }
 public sealed record Fault(string Code,string Message,bool Retryable,string? Field=null);
 public sealed record Result<T>(T? Value,Fault? Error) {
     public bool Success=>Error is null;
@@ -56,6 +56,14 @@ public sealed record DownloadOption(string Id,string Label,long? Bytes,IReadOnly
 public interface ISourceProvider {
     ValueTask<Result<Page<SearchItem>>> SearchAsync(SourceQuery query,CancellationToken cancellation);
     ValueTask<Result<IReadOnlyList<DownloadOption>>> OptionsAsync(ReleaseRef release,CancellationToken cancellation);
+}
+// Optional service API1.2: old providers stay compatible. Details return a
+// versioned manifest before options may be used for a download plan.
+public sealed record SourceEpisode(string ExternalId,decimal Number,string? Title);
+public sealed record SourceReleaseDetails(ReleaseRef Release,string Title,string? Description,int? Year,
+    IReadOnlyList<SourceEpisode> Episodes,IReadOnlyList<DownloadOption> Options,Fault? Availability);
+public interface ISourceDetails {
+    ValueTask<Result<SourceReleaseDetails>> GetReleaseAsync(ReleaseRef release,CancellationToken cancellation);
 }
 public sealed record DownloadSelection(ReleaseRef Release,string OptionId,IReadOnlyList<string> FileIds,RootRef Target);
 public sealed record DownloadPlan(Guid Id,string Digest,DateTimeOffset Expires,long? Bytes,IReadOnlyList<Fault> Blockers);

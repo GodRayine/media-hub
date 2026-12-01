@@ -422,3 +422,12 @@ CI artifacts скачаны CLI в dev-tools/downloads/stage3-ci/46596906591 и 
 [Remote CI](https://github.com/GodRayine/media-hub/actions/runs/46596906591), validation/stage3-remote-ci.json.
 Временные ci-stage3-source-* каталоги можно удалить по одному после остановки
 проверок; основной source/.git и evidence сохранять. Новых глобальных установок нет.
+
+
+### Начало этапа4 —01.12.2026,alpha2026.4.9.13
+AniLiberty adapter использует BCL HttpClient/System.Text.Json; новых NuGet
+или глобальных установок нет. Service API1.2, UI API1.2. Raw публичная OpenAPI/
+metadata: dev-tools/downloads/stage4-aniliberty, без видео/torrent bodies.
+Живой C# smoke validation/stage4-aniliberty-live.json; synthetic offline fixtures
+в tests/MediaHub.Runtime.Tests/SourceChecks.cs. Raw metadata cache можно удалить
+при отсутствии чтения; сохранить source/docs и локальные отчёты.

@@ -1,4 +1,4 @@
-# Service API 1.1: выполнение, ресурсы и ошибки
+# Service API 1.2: выполнение, ресурсы и ошибки
 
 Нормативная граница этапа2: компилируемый
 [MediaHub.Application.Contracts](../../src/MediaHub.Application.Contracts/Ports.cs).
@@ -6,6 +6,12 @@
 `MediaHub.Extensibility` имеет независимый UI registration API1.2.
 
 ## Семантика общих типов
+
+Alpha.13, этап4.1a: optional ISourceDetails/GetReleaseAsync и SourceReleaseDetails/
+SourceEpisode дополняют ISourceProvider без изменения прежнего interface.
+Описание metadata version и границ первого адаптера — [STAGE4-SOURCES](STAGE4-SOURCES.md).
+Сервисы источника ещё не переданы в extension context; сетевые grants по умолчанию
+не включены. UI API1.2 и service API1.2 версионируются независимо.
 
 Result имеет либо Value, либо Fault (для nullable результатов отсутствие
 значения задаётся отдельным DTO, не двусмысленным null). Ошибки:

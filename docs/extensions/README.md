@@ -1,6 +1,6 @@
 # Основа расширений Media Hub
 
-Версия основы: **2026.4.9.12**, UI API **1.2**, .NET10, Avalonia12.1.6.
+Версия основы: **2026.4.9.13**, UI API **1.2**, .NET10, Avalonia12.1.6.
 По последнему указанию пользователя30.11.2026 все прежние media.video.* объединены
 в **media.video**. Медиатека, просмотр, организация, сайты и загрузки — внутренние
 части этого расширения. Фильмы/сериалы остаются подкатегориями медиатеки.
@@ -104,3 +104,8 @@ minApiMinor2. Runtime service API имеет независимую версию
 Встроенный reader теперь internal ReaderFeature внутри Documents. Его маршруты:
 media.documents:reader.page, action media.documents:reader.open. Общий slot documents.read
 сохранён. Старого reader DLL/manifest/переключателя нет.
+
+
+Service API1.2 добавляет optional ISourceDetails; UI API1.2 не меняется.
+Сетевой adapter ещё не выдан в context; scoped source bridge — следующий шаг.
+[Точная семантика](../architecture/STAGE4-SOURCES.md).

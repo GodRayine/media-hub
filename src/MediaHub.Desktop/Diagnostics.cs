@@ -10,7 +10,7 @@ public sealed partial class ShellWindow {
         if(!options.Diagnostics)return;
         Directory.CreateDirectory(Profile);
         File.WriteAllText(Path.Combine(Profile,"runtime.json"),JsonSerializer.Serialize(new {
-            version="2026.4.9.12",api="1.2",serviceApi="1.1",schema=MediaHub.Infrastructure.SqliteProfile.SchemaVersion,lifecycle=Registry.Lifecycle,extensions=Registry.Statuses,failures=Registry.Failures,
+            version="2026.4.9.13",api="1.2",serviceApi="1.2",schema=MediaHub.Infrastructure.SqliteProfile.SchemaVersion,lifecycle=Registry.Lifecycle,extensions=Registry.Statuses,failures=Registry.Failures,
             sections=Registry.Sections.Select(s=>new{s.OwnerId,s.Contribution.Id,s.Contribution.Title}),
             navigation=Registry.Navigation.Select(n=>new{n.OwnerId,n.Contribution.SectionId,n.Contribution.Title}),
             hostReferences=typeof(ShellWindow).Assembly.GetReferencedAssemblies().Select(a=>a.Name),

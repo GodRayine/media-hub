@@ -1,7 +1,7 @@
 # Media Hub
 
 C#/.NET10 + Avalonia, SQLite, GPL-3.0-only. Windows → Linux → Android.
-Alpha **2026.4.9.12**, UI API1.2/service1.1. **Этапы1–3 завершены.**
+Alpha **2026.4.9.13**, UI API1.2/service1.2. **Этапы1–3 завершены.**
 Реальный Windows CI пройден: [GitHub Actions](https://github.com/GodRayine/media-hub/actions/runs/46596906591).
 
 Три расширения: media.video, media.documents (включая чтение), media.devices.
@@ -16,7 +16,8 @@ Escape отменяет закрытие. Без трея скрытие отк�
 Settings Hide/Exit и настройка app zoom удалены; системный DPI Windows штатный.
 Подписи checkbox/поиска выровнены.
 
-Release0/0,31foundation+20runtime+32UI checks,304layouts/19routes PASS.
+Квалификация этапа3 (alpha.12): Release0/0,31foundation+20runtime+32UI checks,
+304layouts/19routes PASS.
 Чистая offline Windows Sandbox без.NET: CLI/GUI/render/exit/reopen PASS.
 [Границы доказательств](docs/architecture/STAGE3-FOUNDATION.md),
 [native review](validation/close-choice-native-review.json), [пакет](validation/stage3-publish.json).
@@ -37,3 +38,9 @@ pwsh -File scripts/run_foundation.ps1
 Headless phone sizes — дизайн, не Android runtime. Полные accessibility/security/
 performance/install/update проверки остаются по своим этапам. Состояние своего
 окна сверять с SESSION.md; не запускать дубликат.
+
+
+Этап4 начат: [AniLiberty adapter](docs/architecture/STAGE4-SOURCES.md) выполняет
+живой metadata search/details/episodes/torrent options.16новых offline tests
+(всего99 checks/304layouts) и отдельный C# live smoke PASS. Подключение source
+service к UI, browser и download engines ещё предстоит; этап4 не закрыт.

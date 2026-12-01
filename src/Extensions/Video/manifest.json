@@ -1,7 +1,7 @@
 {
   "id": "media.video",
   "name": "Видео",
-  "version": "2026.4.9.12",
+  "version": "2026.4.9.13",
   "apiMajor": 1,
   "minApiMinor": 1,
   "assembly": "MediaHub.Extensions.Video.dll",
