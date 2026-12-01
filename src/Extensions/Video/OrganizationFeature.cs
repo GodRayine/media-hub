@@ -10,7 +10,7 @@ internal sealed class OrganizationFeature {
         r.AddNavigation(new("media.video:organization.nav",Section,Home,"Организация",30));
         r.AddPage(new(Home,Section,"Организация файлов",c=>Column(Text("Организация видеофайлов","h1"),
             Text("Скопируйте локальные видео в медиакаталог. Исходные файлы сохранятся.","muted"),Button("Импортировать видео",()=>c.Navigate(Import),"primary"),
-            Text("Распознавание, ручные метаданные и переименование появятся следующим блоком.","muted"),Button("В медиатеку",()=>c.Navigate("media.video:library.home")))));
+            Text("Названия, серии, обложки и размещение настраиваются в сведениях о видео в медиатеке.","muted"),Button("В медиатеку",()=>c.Navigate("media.video:library.home")))));
         r.AddPage(new(Import,Section,"Добавление файлов",ImportPage));
         r.AddPage(new(Plan,Section,"План размещения",PlanPage));
         r.AddAction(new("media.video:organization.add","media.video:section:add","Добавить",(c,a)=>c.Navigate(Import)));

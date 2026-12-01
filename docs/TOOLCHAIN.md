@@ -493,3 +493,13 @@ UI/UX Pro Max проверен CLI upstream b9f48bb1bfda323a5fc64a9f0fdcb9870183
 совпадает с локальной установкой; поиск Progress Indicators использован для UI.
 SDK/NuGet/schema не менялись. Import partials в Media — отдельные owned data,
 сохранять пользовательские файлы при замене/удалении приложения.
+
+
+### Alpha.21 — завершение видеотеки
+Новых SDK/NuGet/глобальных установок нет. UI/UX Pro Max проверен CLI по upstream
+b9f48bb1bfda323a5fc64a9f0fdcb9870183be88 перед применением, обновлений не было;
+использован локальный поиск Progress/Recovery. Windows UI проверен встроенным
+computer-use/Sky из существующего Codex plugin, без OS hooks или новой установки.
+SQLite schema3 добавляет каталог и журнал; profile/covers и before-migration-v2-*.db
+сохранять вместе с профилем. Сохранять Media/внешние media destinations и
+.mediahub-backup-* originals при обновлении/удалении бинарных файлов.

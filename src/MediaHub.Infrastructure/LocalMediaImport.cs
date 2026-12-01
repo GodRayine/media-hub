@@ -7,7 +7,7 @@ using MediaHub.Infrastructure.Downloads;
 namespace MediaHub.Infrastructure;
 
 // Copy-only import. One complete directory is published atomically on the media volume.
-public sealed class LocalMediaImport(MediaDirectory directory) : ILocalMediaImport {
+public sealed class LocalMediaImport(MediaDirectory directory,SqliteProfile? profile=null) : ILocalMediaImport {
     sealed record Source(string Path,ImportSource Public,DateTimeOffset Expires);
     sealed record Input(string Path,string Relative,long Bytes,long Modified,string Hash);
     sealed class Prepared(ImportPlan plan,Input[] files,string? folder,string name){
@@ -18,6 +18,7 @@ public sealed class LocalMediaImport(MediaDirectory directory) : ILocalMediaImpo
     readonly ConcurrentDictionary<Guid,Prepared> plans=new();
     readonly SemaphoreSlim operations=new(1,1);
     internal Func<string,Task>? BeforePublish;
+    internal Func<Task>? AfterPublish;
     static bool Inside(string path,string parent)=>string.Equals(path,parent,StringComparison.OrdinalIgnoreCase)||path.StartsWith(parent.TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase);
     static bool Visible(string path)=>!Path.GetFileName(path).StartsWith('.')&&(File.GetAttributes(path)&(FileAttributes.Hidden|FileAttributes.System|FileAttributes.ReparsePoint))==0;
     static async Task<string> HashAsync(string path,CancellationToken ct){
@@ -33,35 +34,47 @@ public sealed class LocalMediaImport(MediaDirectory directory) : ILocalMediaImpo
     static async ValueTask<Result<T>> Background<T>(Func<ValueTask<Result<T>>> work,CancellationToken ct){
         try{return await Task.Run(async()=>await work(),ct).ConfigureAwait(false);}catch(OperationCanceledException e){return Failure<T>(e);}
     }
-    internal ValueTask<Result<ImportSource>> SelectAsync(string path,CancellationToken cancellation)=>Background(()=>SelectCoreAsync(path,cancellation),cancellation);
-    async ValueTask<Result<ImportSource>> SelectCoreAsync(string path,CancellationToken cancellation){
+    internal ValueTask<Result<ImportSource>> SelectAsync(string path,CancellationToken cancellation)=>Background(()=>SelectCoreAsync(path,cancellation,false),cancellation);
+    internal ValueTask<Result<ImportSource>> SelectLibraryFileAsync(string path,CancellationToken ct)=>Background(()=>SelectCoreAsync(path,ct,true),ct);
+    async ValueTask<Result<ImportSource>> SelectCoreAsync(string path,CancellationToken cancellation,bool allowMedia){
         try{
             cancellation.ThrowIfCancellationRequested();path=Path.GetFullPath(path);DownloadPaths.CheckLinks(path);
-            bool isDirectory=Directory.Exists(path);if(!isDirectory&&!File.Exists(path))throw new FileNotFoundException();
+            bool isDirectory=Directory.Exists(path);if(allowMedia&&isDirectory)return Result<ImportSource>.Fail("invalid-input","Выберите один видеофайл, а не папку.");if(!isDirectory&&!File.Exists(path))throw new FileNotFoundException();
             if(!Visible(path))return Result<ImportSource>.Fail("unsupported-source","Скрытые и служебные источники не импортируются. Выберите обычный видеофайл или папку.");
-            if(Inside(path,directory.RootPath)||isDirectory&&Inside(directory.RootPath,path))return Result<ImportSource>.Fail("overlapping-root","Выберите источник вне Media, который не содержит сам медиакаталог. Видео внутри Media уже отображаются в медиатеке.");
+            if(!allowMedia&&(Inside(path,directory.RootPath)||isDirectory&&Inside(directory.RootPath,path)))return Result<ImportSource>.Fail("overlapping-root","Выберите источник вне Media, который не содержит сам медиакаталог. Видео внутри Media уже отображаются в медиатеке.");
             if(!isDirectory&&!MediaDirectory.IsVideo(path))throw new InvalidDataException();
             foreach(var old in sources.Where(p=>p.Value.Expires<DateTimeOffset.UtcNow))sources.TryRemove(old.Key,out _);
             if(sources.Count>=16)return Result<ImportSource>.Fail("quota-exceeded","Слишком много выбранных источников. Повторите позже.");
             cancellation.ThrowIfCancellationRequested();var value=new ImportSource(Guid.NewGuid(),Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar)),isDirectory);sources[value.Id]=new(path,value,DateTimeOffset.UtcNow.AddMinutes(15));
             return await ValueTask.FromResult(Result<ImportSource>.Ok(value));
-        }catch(Exception e)when(e is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or OperationCanceledException){return Failure<ImportSource>(e);}
+        }catch(Exception e)when(e is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or OperationCanceledException or Microsoft.Data.Sqlite.SqliteException){return Failure<ImportSource>(e);}
     }
     string Target(string? folder,string name){
         if(string.IsNullOrWhiteSpace(name)||name.StartsWith('.')||name.Contains('/')||name.Contains('\\'))throw new InvalidDataException();
         return DownloadPaths.Safe(directory.FolderPath(folder),name);
     }
+    internal string? SelectedFile(Guid id)=>sources.TryGetValue(id,out var source)&&!source.Public.IsDirectory&&source.Expires>DateTimeOffset.UtcNow?source.Path:null;
+    internal static bool Companion(string path,IReadOnlyList<string> videos){
+        var ext=Path.GetExtension(path).ToLowerInvariant();if(ext is not (".srt" or ".ass" or ".ssa" or ".vtt" or ".sub" or ".idx" or ".sup" or ".png" or ".jpg" or ".jpeg" or ".nfo"))return false;
+        var stem=Path.GetFileNameWithoutExtension(path);bool art=ext is ".png" or ".jpg" or ".jpeg" or ".nfo";
+        if(art&&stem.ToLowerInvariant() is "cover" or "poster" or "folder" or "tvshow")return videos.Any(v=>Path.GetDirectoryName(v)==Path.GetDirectoryName(path));
+        var matches=videos.Where(v=>stem.Equals(Path.GetFileNameWithoutExtension(v),StringComparison.OrdinalIgnoreCase)||!art&&stem.StartsWith(Path.GetFileNameWithoutExtension(v)+".",StringComparison.OrdinalIgnoreCase)).ToArray();
+        return matches.Any(v=>Path.GetDirectoryName(v)==Path.GetDirectoryName(path))||matches.Length==1;
+    }
     static IEnumerable<string> Scan(Source source,CancellationToken ct){
-        if(!source.Public.IsDirectory){yield return source.Path;yield break;}
-        int visited=0,count=0;var pending=new Stack<(string,int)>();pending.Push((source.Path,0));
+        if(!source.Public.IsDirectory){
+            yield return source.Path;foreach(var path in Directory.EnumerateFiles(Path.GetDirectoryName(source.Path)!).Take(10000)){ct.ThrowIfCancellationRequested();if(path!=source.Path&&Visible(path)&&Companion(path,[source.Path]))yield return path;}yield break;
+        }
+        int visited=0;var files=new List<string>();var pending=new Stack<(string,int)>();pending.Push((source.Path,0));
         while(pending.TryPop(out var next)){
             DownloadPaths.CheckLinks(next.Item1);
             foreach(var path in Directory.EnumerateFileSystemEntries(next.Item1)){
                 ct.ThrowIfCancellationRequested();if(++visited>10000)throw new ImportQuotaException();if(!Visible(path))continue;
-                if(Directory.Exists(path)){if(next.Item2>=32)throw new ImportQuotaException();pending.Push((path,next.Item2+1));}
-                else if(MediaDirectory.IsVideo(path)){if(++count>500)throw new ImportQuotaException();yield return path;}
+                if(Directory.Exists(path)){if(next.Item2>=32)throw new ImportQuotaException();pending.Push((path,next.Item2+1));}else files.Add(path);
             }
         }
+        var videos=files.Where(MediaDirectory.IsVideo).ToArray();if(videos.Length>500)throw new ImportQuotaException();
+        var chosen=files.Where(p=>MediaDirectory.IsVideo(p)||Companion(p,videos)).ToArray();if(chosen.Length>2500)throw new ImportQuotaException();foreach(var path in chosen)yield return path;
     }
     sealed class ImportQuotaException : Exception;
     public ValueTask<Result<ImportPlan>> PreviewAsync(Guid source,string? folder,string name,CancellationToken cancellation)=>Background(()=>PreviewCoreAsync(source,folder,name,cancellation),cancellation);
@@ -82,7 +95,7 @@ public sealed class LocalMediaImport(MediaDirectory directory) : ILocalMediaImpo
             }
             inputs.Sort((a,b)=>StringComparer.OrdinalIgnoreCase.Compare(a.Relative,b.Relative));var rows=new List<ImportFile>();bool identical=Directory.Exists(target)&&inputs.Count>0;
             foreach(var input in inputs){var destination=DownloadPaths.Safe(target,input.Relative);bool same=File.Exists(destination)&&new System.IO.FileInfo(destination).Length==input.Bytes&&await HashAsync(destination,cancellation)==input.Hash;rows.Add(new(input.Relative,input.Bytes,input.Hash,same));identical&=same;}
-            var blockers=new List<Fault>();if(inputs.Count==0)blockers.Add(new("no-video","В выбранной папке нет поддерживаемых видеофайлов.",false));
+            var blockers=new List<Fault>();if(!inputs.Any(i=>MediaDirectory.IsVideo(i.Path)))blockers.Add(new("no-video","В выбранной папке нет поддерживаемых видеофайлов.",false));
             if((Directory.Exists(target)||File.Exists(target))&&!identical)blockers.Add(new("destination-conflict","Папка назначения уже существует с другим содержимым. Укажите новое имя; существующие файлы не перезаписываются.",false));
             if(!identical&&DownloadPaths.Free(directory.RootPath)<bytes+64*1024*1024)blockers.Add(new("no-space","Недостаточно места для проверенной копии.",true));
             foreach(var old in plans.Where(p=>p.Value.Plan.Expires<DateTimeOffset.UtcNow))plans.TryRemove(old.Key,out _);
@@ -99,10 +112,11 @@ public sealed class LocalMediaImport(MediaDirectory directory) : ILocalMediaImpo
     }
     public ValueTask<Result<ImportReceipt>> CommitAsync(Guid plan,string digest,CancellationToken cancellation)=>Background(()=>CommitCoreAsync(plan,digest,cancellation),cancellation);
     async ValueTask<Result<ImportReceipt>> CommitCoreAsync(Guid plan,string digest,CancellationToken cancellation){
-        bool entered=false;string? stage=null;Prepared? prepared=null;
+        bool entered=false;string? stage=null;Prepared? prepared=null;DiskOperation? journal=null;
         try{
             await operations.WaitAsync(cancellation);entered=true;
-            if(!plans.TryGetValue(plan,out prepared)||prepared.Plan.Digest!=digest)return Result<ImportReceipt>.Fail("stale-plan","План импорта недоступен или изменён. Повторите проверку.");
+            if(!plans.TryGetValue(plan,out prepared)&&profile!=null){var prior=(await profile.ReadOperationsAsync()).FirstOrDefault(o=>o.Id==plan&&o.Kind=="import"&&o.State=="completed"&&o.Message==digest);if(prior!=null)return Result<ImportReceipt>.Ok(new(plan,prior.Destination,prior.Files.Length,0,prior.Files.Sum(f=>f.Bytes)));}
+            if(prepared==null||prepared.Plan.Digest!=digest)return Result<ImportReceipt>.Fail("stale-plan","План импорта недоступен или изменён. Повторите проверку.");
             if(prepared.Receipt!=null)return Result<ImportReceipt>.Ok(prepared.Receipt);
             if(prepared.Plan.Expires<DateTimeOffset.UtcNow||prepared.Plan.Blockers.Count>0)return Result<ImportReceipt>.Fail("stale-plan","Проверьте источник и назначение заново.");
             var target=Target(prepared.Folder,prepared.Name);if(target!=prepared.Plan.Destination)throw new InvalidDataException();
@@ -113,7 +127,9 @@ public sealed class LocalMediaImport(MediaDirectory directory) : ILocalMediaImpo
             }
             if(Directory.Exists(target)||File.Exists(target))return Result<ImportReceipt>.Fail("destination-conflict","Назначение появилось после проверки. Существующие файлы сохранены; выберите новое имя.");
             if(DownloadPaths.Free(directory.RootPath)<prepared.Plan.Bytes+64*1024*1024)return Result<ImportReceipt>.Fail("no-space","Недостаточно места для импорта.",true);
-            stage=DownloadPaths.Safe(directory.RootPath,".mediahub-import-"+Guid.NewGuid().ToString("N")+".partial");Directory.CreateDirectory(stage);long copied=0;int done=0;
+            stage=DownloadPaths.Safe(directory.RootPath,".mediahub-import-"+plan.ToString("N")+".partial");
+            journal=new(plan,"import","copying",stage,target,prepared.Files.Select(f=>new DiskFile(f.Path,f.Relative,f.Hash,f.Bytes)).ToArray(),Message:digest);if(profile!=null)await profile.WriteOperationAsync(journal);
+            if(Directory.Exists(stage)){JournalPaths.CleanStage(directory.RootPath,journal);}Directory.CreateDirectory(stage);long copied=0;int done=0;
             foreach(var input in prepared.Files){
                 cancellation.ThrowIfCancellationRequested();DownloadPaths.CheckLinks(input.Path);var info=new System.IO.FileInfo(input.Path);
                 if(info.Length!=input.Bytes||info.LastWriteTimeUtc.Ticks!=input.Modified)return Result<ImportReceipt>.Fail("stale-source","Источник изменился после проверки. Постройте новый план.");
@@ -130,17 +146,29 @@ public sealed class LocalMediaImport(MediaDirectory directory) : ILocalMediaImpo
             }
             if(BeforePublish!=null)await BeforePublish(target);
             cancellation.ThrowIfCancellationRequested();DownloadPaths.CheckLinks(stage);DownloadPaths.CheckLinks(Path.GetDirectoryName(target)!);
-            Directory.Move(stage,target);stage=null;prepared.Receipt=new(plan,target,prepared.Files.Length,0,copied);Volatile.Write(ref prepared.Progress,new("completed",copied,copied,done,done));return Result<ImportReceipt>.Ok(prepared.Receipt);
-        }catch(Exception e)when(e is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or OperationCanceledException){return Failure<ImportReceipt>(e);}
+            journal=journal! with{State="publishing"};if(profile!=null)await profile.WriteOperationAsync(journal);
+            Directory.Move(stage,target);stage=null;if(AfterPublish!=null)await AfterPublish();journal=journal with{State="completed"};if(profile!=null)await profile.WriteOperationAsync(journal);prepared.Receipt=new(plan,target,prepared.Files.Length,0,copied);Volatile.Write(ref prepared.Progress,new("completed",copied,copied,done,done));return Result<ImportReceipt>.Ok(prepared.Receipt);
+        }catch(Exception e)when(e is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or OperationCanceledException or Microsoft.Data.Sqlite.SqliteException){return Failure<ImportReceipt>(e);}
         finally{
-            if(stage!=null)try{
-                // Only this operation's private, immediate child is eligible for cleanup.
-                if(Path.GetDirectoryName(stage)==directory.RootPath&&Path.GetFileName(stage).StartsWith(".mediahub-import-",StringComparison.Ordinal)&&Path.GetFileName(stage).EndsWith(".partial",StringComparison.Ordinal)){
-                    DownloadPaths.CheckLinks(stage);foreach(var entry in Directory.EnumerateFileSystemEntries(stage,"*",SearchOption.AllDirectories))DownloadPaths.CheckLinks(entry);Directory.Delete(stage,true);
-                }
+            if(stage!=null&&journal!=null)try{
+                JournalPaths.CleanStage(directory.RootPath,journal);if(profile!=null)await profile.WriteOperationAsync(journal with{State="cancelled"});
             }catch(Exception e)when(e is IOException or UnauthorizedAccessException){}
             if(prepared!=null&&prepared.Receipt==null)Volatile.Write(ref prepared.Progress,new("stopped",0,prepared.Plan.Bytes,0,prepared.Files.Length));
             if(entered)operations.Release();
         }
     }
+    internal async Task RecoverAsync(CancellationToken ct){
+        if(profile==null)return;await operations.WaitAsync(ct);try{
+            foreach(var op in (await profile.ReadOperationsAsync()).Where(o=>o.Kind=="import"&&o.State is "copying" or "publishing")){
+                ct.ThrowIfCancellationRequested();if(!JournalPaths.Inside(op.Destination,directory.RootPath))continue;
+                try{
+                    if(op.State=="publishing"&&!Directory.Exists(op.Stage)&&Directory.Exists(op.Destination)){
+                        bool valid=true;foreach(var file in op.Files){var target=DownloadPaths.Safe(op.Destination,file.Relative);if(!File.Exists(target)||await HashAsync(target,ct)!=file.Hash){valid=false;break;}}
+                        await profile.WriteOperationAsync(op with{State=valid?"completed":"needs-review"});
+                    }else{JournalPaths.CleanStage(directory.RootPath,op);await profile.WriteOperationAsync(op with{State="interrupted"});}
+                }catch(Exception e)when(e is IOException or UnauthorizedAccessException or InvalidDataException){await profile.WriteOperationAsync(op with{State="needs-review"});}
+            }
+        }finally{operations.Release();}
+    }
+
 }

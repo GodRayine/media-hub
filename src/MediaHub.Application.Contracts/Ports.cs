@@ -1,7 +1,7 @@
 namespace MediaHub.Application.Contracts;
 
 // API 1.0 application boundary. No OS paths, platform types or database handles.
-public static class ServiceApi { public const int Major=1, Minor=6; }
+public static class ServiceApi { public const int Major=1, Minor=7; }
 public sealed record Fault(string Code,string Message,bool Retryable,string? Field=null);
 public sealed record Result<T>(T? Value,Fault? Error) {
     public bool Success=>Error is null;

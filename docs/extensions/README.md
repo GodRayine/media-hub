@@ -1,6 +1,6 @@
 # Основа расширений Media Hub
 
-Версия основы: **2026.4.9.20**, UI API **1.9**, .NET10, Avalonia12.1.6.
+Версия основы: **2026.4.9.21**, UI API **1.10**, .NET10, Avalonia12.1.6.
 По последнему указанию пользователя30.11.2026 все прежние media.video.* объединены
 в **media.video**. Медиатека, просмотр, организация, сайты и загрузки — внутренние
 части этого расширения. Фильмы/сериалы остаются подкатегориями медиатеки.
@@ -155,3 +155,20 @@ LibraryWrite/media обязательны для preview/commit; callbacks — P
 cancellation. План/receipt живут в текущем host процессе; после restart нужен
 новый preview, identical destination пропускается. Подробности/лимиты/открытые
 границы: [LOCAL-IMPORT](../architecture/LOCAL-IMPORT.md).
+
+
+## Видеотека — UI1.10/service1.7, alpha.21
+`ILibraryContext : IMediaImportContext` предоставляет optional `IVideoLibrary? Library`,
+PickCoverAsync(id,version,ct), PickRelinkAsync(id,version,ct). minApiMinor10.
+Library Read/Refresh/Cover требуют LibraryRead/media; Update/Relink — LibraryWrite/media;
+PreviewOrganization — FilePlan/media; Commit/Resume — FileCommit/media. Host pickers
+дополнительно требуют FileRead/import. Документы и устройства не получают их молча.
+
+DTO LibraryVideo: UUID, revision, display path/filename/group, bytes/SHA/availability,
+VideoMetadata и число доступных identical copies; LibrarySnapshot содержит groups,
+operation history и scan status. Update отклоняет stale revision. Relink принимает
+выбранный host source capability и требует identical hash. OrganizationPlan содержит
+полный список relocation, digest, expiry и blockers; Commit/Resume проверяют данные.
+V.MediaCover(key,alt) — host primitive для owned cover, не arbitrary file/URL.
+Callbacks через Post/generation, IO offUI, cancellation scoped. Schema3 и точные
+границы: [VIDEO-LIBRARY](../architecture/VIDEO-LIBRARY.md).

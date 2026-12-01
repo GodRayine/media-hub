@@ -66,3 +66,5 @@ Alpha.19: [физический медиакаталог](MEDIA-DIRECTORY.md) �
 
 Alpha.20: [закрытие4](STAGE4-COMPLETION.md), [локальный импорт5.1b](LOCAL-IMPORT.md).
 Физическое копирование не закрывает metadata/catalog, rename и весь этап5.
+
+Alpha.21: [видеотека/журнал/организация](VIDEO-LIBRARY.md), schema3 и UI1.10/service1.7.

@@ -1,6 +1,6 @@
 namespace MediaHub.Extensibility;
 
-public static class ExtensionApi { public const int Major = 1; public const int Minor = 9; }
+public static class ExtensionApi { public const int Major = 1; public const int Minor = 10; }
 public sealed record ExtensionManifest {
     public required string Id { get; init; }
     public required string Name { get; init; }
@@ -66,6 +66,11 @@ public interface IMediaDirectoryContext : IDownloadExtensionContext {
 public interface IMediaImportContext : IMediaDirectoryContext {
     MediaHub.Application.Contracts.ILocalMediaImport? Imports { get; }
     ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.ImportSource>> PickImportSourceAsync(CancellationToken cancellation);
+}
+public interface ILibraryContext : IMediaImportContext {
+    MediaHub.Application.Contracts.IVideoLibrary? Library { get; }
+    ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.LibraryVideo>> PickCoverAsync(Guid video,string version,CancellationToken cancellation);
+    ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.LibraryVideo>> PickRelinkAsync(Guid video,string version,CancellationToken cancellation);
 }
 public sealed record Registered<T>(string OwnerId, T Contribution);
 public sealed record ExtensionStatus(string Id, string Name, string Version, bool RequestedEnabled, bool Active, string? Reason);

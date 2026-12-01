@@ -30,7 +30,7 @@ public sealed partial class ShellWindow : Window {
     public ShellWindow(ShellOptions options) {
         this.options=options;
         InitializeProfile();
-        Registry=new(profileStore==null?null:profileStore.ForExtension,grantFactory:owner=>owner=="media.video"?[new(MediaHub.Application.Contracts.Right.DownloadCreate,"local"),new(MediaHub.Application.Contracts.Right.DownloadControl,"local"),new(MediaHub.Application.Contracts.Right.OpenExternalLink,"web"),new(MediaHub.Application.Contracts.Right.FileRead,"import"),new(MediaHub.Application.Contracts.Right.LibraryRead,"media"),new(MediaHub.Application.Contracts.Right.LibraryWrite,"media")]:[]);
+        Registry=new(profileStore==null?null:profileStore.ForExtension,grantFactory:owner=>owner=="media.video"?[new(MediaHub.Application.Contracts.Right.DownloadCreate,"local"),new(MediaHub.Application.Contracts.Right.DownloadControl,"local"),new(MediaHub.Application.Contracts.Right.OpenExternalLink,"web"),new(MediaHub.Application.Contracts.Right.FileRead,"import"),new(MediaHub.Application.Contracts.Right.FilePlan,"media"),new(MediaHub.Application.Contracts.Right.FileCommit,"media"),new(MediaHub.Application.Contracts.Right.LibraryRead,"media"),new(MediaHub.Application.Contracts.Right.LibraryWrite,"media")]:[]);
         preferences=new(Path.Combine(options.ProfileRoot,"extensions.json"));
         Title="Media Hub";Width=1440;Height=980;MinWidth=320;MinHeight=320;FontSize=Typography.Size("body");
         WindowDecorations=WindowDecorations.BorderOnly;ExtendClientAreaToDecorationsHint=true;
@@ -104,8 +104,11 @@ public sealed partial class ShellWindow : Window {
         var row=Ui.Row(nav.Select(n=>(Control)Ui.Button(n.Contribution.Title,()=>Navigate(n.Contribution.PageId),n.Contribution.PageId==pageId?"active":"flat")).ToArray());
         row.Margin=new Thickness(compact?16:40,16,16,0);return row;
     }
+    string scrollKey="";Vector pageOffset;
     void RenderPage() {
         if(pageHost==null)return;
+        var viewKey=pageId+"|"+System.Text.Json.JsonSerializer.Serialize(arguments.OrderBy(p=>p.Key));
+        var requestedOffset=scrollKey==viewKey?pageOffset:default;scrollKey=viewKey;pageOffset=requestedOffset;
         var focused=FocusManager?.GetFocusedElement() as Control;
         var caret=(focused as TextBox)?.CaretIndex;var selectionStart=(focused as TextBox)?.SelectionStart;var selectionEnd=(focused as TextBox)?.SelectionEnd;
         var focusedName=focused==null?null:Avalonia.Automation.AutomationProperties.GetName(focused);
@@ -117,17 +120,22 @@ public sealed partial class ShellWindow : Window {
             else if(Registry.Pages.FirstOrDefault(p=>p.Contribution.Id==pageId) is {} page)body=renderer.Render(page.Contribution.Build(Context(page.OwnerId)),Context(page.OwnerId));
             else body=Ui.Text("Включите расширение, чтобы открыть его раздел.");
         }catch(Exception e)when(e is not OutOfMemoryException){_ = ReportErrorAsync("ui.page-failed",e);body=Ui.Column(16,Ui.Text("Расширение не смогло открыть страницу","h2"),Ui.Text("Повторите попытку. Событие записано в Диагностику в Настройках.","muted"));}
-        pageHost.Content=new ScrollViewer{Content=new Border{Child=body,Padding=new Thickness(compact?16:40,24,compact?16:40,32)},HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled};
+        var scroll=new ScrollViewer{Content=new Border{Child=body,Padding=new Thickness(compact?16:40,24,compact?16:40,32)},HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled};
+        scroll.ScrollChanged+=(_,_)=>{if(ReferenceEquals(pageHost?.Content,scroll)&&scrollKey==viewKey)pageOffset=scroll.Offset;};pageHost.Content=scroll;
+        Avalonia.Threading.Dispatcher.UIThread.Post(()=>{if(ReferenceEquals(pageHost?.Content,scroll)&&scrollKey==viewKey)scroll.Offset=requestedOffset;},Avalonia.Threading.DispatcherPriority.Background);
         if(!string.IsNullOrEmpty(focusedName))Avalonia.Threading.Dispatcher.UIThread.Post(()=>{var target=Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(pageHost).OfType<Control>().FirstOrDefault(c=>c.IsEnabled&&Avalonia.Automation.AutomationProperties.GetName(c)==focusedName);target?.Focus();if(target is TextBox box&&caret!=null){int size=box.Text?.Length??0;box.CaretIndex=Math.Clamp(caret.Value,0,size);box.SelectionStart=Math.Clamp(selectionStart??0,0,size);box.SelectionEnd=Math.Clamp(selectionEnd??0,0,size);}});
     }
     void Notify(string message){notice=message;BuildShell();}
-    sealed class ExtensionContext(ShellWindow shell,string owner) : IMediaImportContext,IExternalLinkContext {
+    sealed class ExtensionContext(ShellWindow shell,string owner) : ILibraryContext,IExternalLinkContext {
         readonly MediaHub.Application.Contracts.IManagedCapabilityScope scope=shell.Registry.Scope(owner);
         readonly IReadOnlyDictionary<string,string> capturedArguments=new System.Collections.ObjectModel.ReadOnlyDictionary<string,string>(new Dictionary<string,string>(shell.arguments));
         readonly string capturedSearch=shell.query;
         public string CurrentPage=>shell.pageId;
         public MediaHub.Application.Contracts.IDownloadWorkspace? Downloads {get{Active();return shell.downloads==null?null:new ScopedDownloads(scope,shell.downloads);}}
         public MediaHub.Application.Contracts.IMediaDirectory? MediaDirectory {get{Active();return shell.mediaDirectory==null?null:new ScopedMediaDirectory(scope,shell.mediaDirectory);}}
+        public MediaHub.Application.Contracts.IVideoLibrary? Library {get{Active();return shell.videoLibrary==null?null:new ScopedVideoLibrary(scope,shell.videoLibrary);}}
+        public ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.LibraryVideo>> PickCoverAsync(Guid id,string version,CancellationToken ct){Active();if(!scope.Allows(new(MediaHub.Application.Contracts.Right.LibraryWrite,"media"))||!scope.Allows(new(MediaHub.Application.Contracts.Right.FileRead,"import")))throw new UnauthorizedAccessException();return shell.PickLibraryAssetAsync(scope,id,version,false,ct);}
+        public ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.LibraryVideo>> PickRelinkAsync(Guid id,string version,CancellationToken ct){Active();if(!scope.Allows(new(MediaHub.Application.Contracts.Right.LibraryWrite,"media"))||!scope.Allows(new(MediaHub.Application.Contracts.Right.FileRead,"import")))throw new UnauthorizedAccessException();return shell.PickLibraryAssetAsync(scope,id,version,true,ct);}
         public MediaHub.Application.Contracts.ILocalMediaImport? Imports {get{Active();return shell.mediaImports==null?null:new ScopedMediaImport(scope,shell.mediaImports);}}
         public ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.ImportSource>> PickImportSourceAsync(CancellationToken cancellation){Active();if(!scope.Allows(new(MediaHub.Application.Contracts.Right.FileRead,"import")))throw new UnauthorizedAccessException();return shell.PickImportSourceAsync(scope,cancellation);}
         public ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.RootInfo>> PickDownloadRootAsync(CancellationToken cancellation){Active();if(!scope.Allows(new(MediaHub.Application.Contracts.Right.DownloadCreate,"local")))throw new UnauthorizedAccessException();return shell.PickDownloadRootAsync(scope,cancellation);}

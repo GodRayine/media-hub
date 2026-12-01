@@ -83,3 +83,11 @@ scoped extension state, diagnostics и clean_shutdown. Это не перено�
 reference schema.sql: media/download/document/sync repositories последуют на
 своих этапах. Миграции transactional, upgrade backup черезSQLiteAPI, future schema
 иcorruption не перезаписываются. [Подробности](STAGE3-FOUNDATION.md).
+
+
+## Реализация этапа5 — schema3
+Production профиль добавляет library_state (bounded snapshot локального каталога)
+и file_journal (durable import/move phases/manifest/backup locators). Это текущая
+реализация выделенных local library/organization ports; reference schema.sql
+остаётся проверяемой моделью будущего синхронизируемого домена, не runtime migration.
+UUID/hash/path/revision разделены, missing записи сохраняются; [детали](VIDEO-LIBRARY.md).

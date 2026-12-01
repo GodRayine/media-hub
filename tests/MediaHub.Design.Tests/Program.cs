@@ -198,6 +198,7 @@ internal static partial class Program {
             RunSourceChecks(root,output,window);
             RunMediaDirectoryChecks(root,output);
             RunMediaImportChecks(root,output);
+            RunStage5Checks(root,output);
             Check("runtime_has_no_browser_navigation_or_webview_reference",()=>{
                 Assert(!window.Registry.Pages.Any(p=>p.Contribution.Id=="media.video:sites.browser"));Assert(!window.Registry.Navigation.Any(n=>n.Contribution.Title=="Браузер"));
                 Assert(!typeof(ShellWindow).Assembly.GetReferencedAssemblies().Any(a=>a.Name!.Contains("WebView",StringComparison.OrdinalIgnoreCase)));

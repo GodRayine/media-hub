@@ -1,4 +1,4 @@
-# Service API 1.6: выполнение, ресурсы и ошибки
+# Service API 1.7: выполнение, ресурсы и ошибки
 
 Нормативная граница этапа2: компилируемый
 [MediaHub.Application.Contracts](../../src/MediaHub.Application.Contracts/Ports.cs).
@@ -147,3 +147,20 @@ LibraryWrite/media обязательны для preview/commit; callbacks — P
 cancellation. План/receipt живут в текущем host процессе; после restart нужен
 новый preview, identical destination пропускается. Подробности/лимиты/открытые
 границы: [LOCAL-IMPORT](LOCAL-IMPORT.md).
+
+
+## Видеотека — UI1.10/service1.7, alpha.21
+`ILibraryContext : IMediaImportContext` предоставляет optional `IVideoLibrary? Library`,
+PickCoverAsync(id,version,ct), PickRelinkAsync(id,version,ct). minApiMinor10.
+Library Read/Refresh/Cover требуют LibraryRead/media; Update/Relink — LibraryWrite/media;
+PreviewOrganization — FilePlan/media; Commit/Resume — FileCommit/media. Host pickers
+дополнительно требуют FileRead/import. Документы и устройства не получают их молча.
+
+DTO LibraryVideo: UUID, revision, display path/filename/group, bytes/SHA/availability,
+VideoMetadata и число доступных identical copies; LibrarySnapshot содержит groups,
+operation history и scan status. Update отклоняет stale revision. Relink принимает
+выбранный host source capability и требует identical hash. OrganizationPlan содержит
+полный список relocation, digest, expiry и blockers; Commit/Resume проверяют данные.
+V.MediaCover(key,alt) — host primitive для owned cover, не arbitrary file/URL.
+Callbacks через Post/generation, IO offUI, cancellation scoped. Schema3 и точные
+границы: [VIDEO-LIBRARY](VIDEO-LIBRARY.md).

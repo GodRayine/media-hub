@@ -39,7 +39,7 @@ public sealed partial class ShellWindow {
             if(!scope.IsCurrent||linked.IsCancellationRequested){completion.TrySetResult(Result<ImportSource>.Fail("cancelled","Выбор отменён."));CloseOverlay();return;}
             if(result.Success){completion.TrySetResult(result);CloseOverlay();}else{error.Text=result.Error!.Message;choose.IsEnabled=true;}
         }),"primary");
-        ShowOverlay("Источник видео",Ui.Column(16,Ui.Text("Выберите файл или папку с видео. Исходники сохранятся; импортируются только поддерживаемые видеофайлы.","muted"),input,Ui.Button("Открыть папку",()=>_ = Read()),error,listing,choose),"Отмена","primary");
+        ShowOverlay("Источник видео",Ui.Column(16,Ui.Text("Выберите файл или папку с видео. Исходники сохранятся; импортируются только поддерживаемые видеофайлы.","muted"),input,Ui.Button("Открыть папку",()=>_ = Read()),error,choose,listing),"Отмена","primary");
         overlayClosed=()=>{closed=true;read++;linked.Cancel();completion.TrySetResult(Result<ImportSource>.Fail("cancelled","Выбор источника отменён."));};_ = Read();
         using var registration=linked.Token.Register(()=>Dispatcher.UIThread.Post(()=>{if(closed)return;completion.TrySetResult(Result<ImportSource>.Fail("cancelled","Выбор источника отменён."));CloseOverlay();}));
         return await completion.Task;

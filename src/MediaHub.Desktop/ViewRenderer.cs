@@ -17,6 +17,7 @@ sealed class ViewRenderer(ShellWindow shell) {
             ViewKind.Text=>Text(node),
             ViewKind.Browser or ViewKind.WebBrowser=>Ui.Text("Встроенный браузер удалён. Ссылки открываются браузером системы.","muted"),
             ViewKind.Image=>Ui.Image(node.Value,node.Text,node.Number),
+            ViewKind.MediaCover=>Cover(node,context),
             ViewKind.Button=>Ui.Button(node.Text,()=>shell.Guard(()=>node.Click?.Invoke()),node.Style,node.Role=="title"?"title":"control"),
             ViewKind.Input=>Input(node),
             ViewKind.Select=>Select(node),
@@ -28,6 +29,16 @@ sealed class ViewRenderer(ShellWindow shell) {
             _=>throw new NotSupportedException("Unknown view primitive")
         };
         result.IsEnabled=node.Enabled;if(result is Button)result.MaxWidth=width;return result;
+    }
+    Control Cover(ViewNode node,IExtensionContext context){
+        var image=new Image{Height=200*Ui.Scale,Stretch=Avalonia.Media.Stretch.Uniform};AutomationProperties.SetName(image,node.Text);bool detached=false;Avalonia.Media.Imaging.Bitmap? bitmap=null;
+        image.DetachedFromVisualTree+=(_,_)=>{detached=true;bitmap?.Dispose();bitmap=null;};
+        if(context is ILibraryContext bridge&&bridge.Library is {} library){var scope=bridge.Scope;_=scope.RunAsync(async ct=>{
+            var bytes=await library.CoverAsync(node.Value,ct);if(!bytes.Success)return;
+            try{using var stream=new MemoryStream(bytes.Value!);var decoded=Avalonia.Media.Imaging.Bitmap.DecodeToWidth(stream,600);Avalonia.Threading.Dispatcher.UIThread.Post(()=>{if(detached||!scope.IsCurrent){decoded.Dispose();return;}bitmap=decoded;image.Source=decoded;});}
+            catch(Exception e)when(e is not OutOfMemoryException){}
+        });}
+        return image;
     }
     static Control Text(ViewNode n){
         return Typography.Text(n.Text,n.Role,n.Role=="reading"&&n.Number>0?n.Number:1);

@@ -388,7 +388,7 @@
     "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/b9f48bb1bfda323a5fc64a9f0fdcb9870183be88",
     "download_cache": "dev-tools/downloads/ui-skill-20261201/b9f48bb1bfda323a5fc64a9f0fdcb9870183be88.zip",
     "backup": "dev-tools/skill-backups/ui-ux-pro-max-20261201-a45cc57",
-    "status": "Installed83files match pinned archive; search smoke PASS; no global installation",
+    "status": "Installed83files match pinned archive; upstream rechecked unchanged before alpha21 UI work; search Progress/Recovery PASS; no global installation",
     "evidence": "validation/media-directory-skill-update.json",
     "uninstall": "Remove only the exact workspace skill directory when no project uses it; preserve backup for rollback."
   }

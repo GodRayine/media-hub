@@ -8,13 +8,13 @@
       "mediahub.extensibility": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Application.Contracts": "[2026.4.9.20, )"
+          "MediaHub.Application.Contracts": "[2026.4.9.21, )"
         }
       },
       "mediahub.hosting": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Extensibility": "[2026.4.9.20, )"
+          "MediaHub.Extensibility": "[2026.4.9.21, )"
         }
       }
     }
