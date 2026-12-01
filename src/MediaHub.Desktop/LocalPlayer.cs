@@ -84,7 +84,10 @@ internal sealed class LocalPlayer : ContentControl,IAsyncDisposable {
         await commands.WaitAsync(lifetime.Token);try{
             await Dispatcher.UIThread.InvokeAsync(()=>status.Text="Открываем видео…");
             if(surface==null){await ErrorAsync("Воспроизведение доступно в Windows-приложении.");return;}
+            bool restart=player!=null&&player.State is VLCState.Ended or VLCState.Error or VLCState.Stopped;
+            if(restart){await Dispatcher.UIThread.InvokeAsync(()=>{if(surface!=null)surface.MediaPlayer=null;});await ReleaseNativeAsync();duration=0;lastPosition=0;ended=false;}
             if(player==null&&!await InitializeAsync())return;
+            if(restart)resume=0;
             await Task.Run(()=>{if(player!.IsPlaying)player.SetPause(true);else if(player.State==VLCState.Paused)player.SetPause(false);else{ended=false;if(!player.Play(media!))throw new IOException("libVLC rejected playback");}},lifetime.Token);
             await SaveAsync();
         }finally{commands.Release();}
