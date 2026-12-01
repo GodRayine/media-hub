@@ -43,7 +43,9 @@ public sealed partial class VideoLibrary : IVideoLibrary,IAsyncDisposable {
             },cancellation);
             var copies=rows.Where(r=>r.Availability=="available").GroupBy(r=>r.Hash).ToDictionary(g=>g.Key,g=>g.Count());
             var operations=(await profile.ReadOperationsAsync()).Where(o=>o.Kind=="move"||o.State is "interrupted" or "needs-review").TakeLast(100).Reverse().Select(OperationPublic).ToArray();
-            return Result<LibrarySnapshot>.Ok(new(rows.Select(r=>Public(r,copies.GetValueOrDefault(r.Hash))).ToArray(),groups,operations,scanning,status){MediaPath=media.RootPath});
+            var videos=new List<LibraryVideo>();var progress=await profile.ReadPlaybackAsync(cancellation);
+            foreach(var row in rows){var bookmark=PlaybackBookmarks.Parse(progress.GetValueOrDefault(row.Id.ToString("N")),row.Hash);videos.Add(Public(row,copies.GetValueOrDefault(row.Hash)) with{Progress=bookmark==null?null:new(bookmark.PositionMs,bookmark.DurationMs,bookmark.Completed)});}
+            return Result<LibrarySnapshot>.Ok(new(videos,groups,operations,scanning,status){MediaPath=media.RootPath});
         }catch(Exception e)when(e is not OutOfMemoryException){return Fail<LibrarySnapshot>(e);}
     }
     static FileOperation OperationPublic(DiskOperation o)=>new(o.Id,o.Kind,o.State,o.Message.Length>0&&o.Kind!="import"?o.Message:o.Kind=="import"?"Незавершённый импорт: исходники сохранены. Выберите источник заново.":"Операция с файлами",o.Kind=="move"&&o.State is "interrupted" or "published",o.Kind=="move"&&o.State is "completed" or "published" or "interrupted"){Name=o.Kind=="import"?Path.GetFileName(o.Destination):Path.GetFileName(o.Files.FirstOrDefault()?.Source??"Видео")};

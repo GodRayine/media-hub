@@ -515,3 +515,6 @@ validation/stage6/fixture, без загрузки стороннего виде
 project cache/artifacts после закрытия собственных процессов, с сохранением данных.
 UIUX skill перед применением проверен: upstreamb9 совпадает, локальный поиск
 keyboard controls выполнен. Native проверка через существующий computer-use/Sky.
+
+## Stage6 installer compiler (alpha23)
+Inno Setup7.1.1 x64 installed only at `dev-tools/inno-setup-7.1.1` via current-user silent CLI, no PATH change. Official signed download (Pyrsys B.V., Authenticode Valid), SHA2568a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0 in dev-tools/downloads/inno-setup-7.1.1. Remove via this exact directory unins000.exe when idle; preserve build/evidence. scripts/install_inno.py pins the same bytes for CI. Per-user install/update/uninstall and clean Sandbox SYSTEM service-session smoke passed; interactive Sandbox login unavailable (0x80070520). Exact-source CI remains the final closure gate.

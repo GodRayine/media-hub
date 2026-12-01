@@ -42,9 +42,12 @@ public sealed partial class ShellWindow : Window {
         foreach(var status in Registry.Statuses)if(preferences.Enabled.TryGetValue(status.Id,out var enabled))Registry.SetInitialEnabled(status.Id,enabled);
         Registry.Changed+=()=>{void Rebuild(){if(shuttingDown)return;CloseOverlay(false);BuildShell();}if(Avalonia.Threading.Dispatcher.UIThread.CheckAccess())Rebuild();else Avalonia.Threading.Dispatcher.UIThread.Post(Rebuild);};
         Registry.OperationalError+=(id,error)=>{_ = ReportErrorAsync("extension.failed",error);};
-        SizeChanged+=(_,_)=>{var next=ClientSize.Width<1040||Ui.Scale>1.5;var cols=(int)(BodyWidth/(240*Ui.Scale));if(next!=compact||cols!=layoutColumns){compact=next;layoutColumns=cols;CloseOverlay(false);BuildShell();}UpdateOverlaySize();};
+        SizeChanged+=(_,_)=>{if(fullscreenPlayer!=null){localPlayer?.Fit(ClientSize.Width-32,ClientSize.Height);UpdateOverlaySize();return;}var next=ClientSize.Width<1040||Ui.Scale>1.5;var cols=(int)(BodyWidth/(240*Ui.Scale));if(next!=compact||cols!=layoutColumns){compact=next;layoutColumns=cols;CloseOverlay(false);BuildShell();}UpdateOverlaySize();};
         AddHandler(KeyDownEvent,(_,e)=>{
             if(e.Key==Key.Escape&&overlay!=null){CloseOverlay();e.Handled=true;}
+            else if(e.Key==Key.Escape&&fullscreenPlayer!=null){ExitPlayerFullscreen();BuildShell();e.Handled=true;}
+            else if(overlay==null&&localPlayer is {Disposed:false}&&pageId=="media.video:playback.player"&&(e.Key==Key.F11||e.Key==Key.F&&e.KeyModifiers==KeyModifiers.None&&FocusManager?.GetFocusedElement() is not TextBox)){TogglePlayerFullscreen();e.Handled=true;}
+            else if(overlay==null&&localPlayer is {Disposed:false}&&pageId=="media.video:playback.player"&&localPlayer.HandlePlaybackKey(e.Key,e.KeyModifiers,FocusManager?.GetFocusedElement()))e.Handled=true;
             else if(e.Key==Key.K&&e.KeyModifiers.HasFlag(KeyModifiers.Control)&&overlay==null){searchBox?.Focus();e.Handled=true;}
             else if(e.Key==Key.F8){SaveSnapshot();e.Handled=true;}
             else if((e.Key==Key.BrowserBack||e.Key==Key.Left&&e.KeyModifiers.HasFlag(KeyModifiers.Alt))&&overlay==null){Back();e.Handled=true;}
@@ -67,6 +70,7 @@ public sealed partial class ShellWindow : Window {
     internal void Present(double scale,bool dark){Ui.Scale=Math.Clamp(scale,1,2);FontSize=Typography.Size("body");AppTheme.Apply(dark);compact=ClientSize.Width<1040||Ui.Scale>1.5;BuildShell();}
     internal bool HasOverlay=>overlay!=null;
     void BuildShell() {
+        ExitPlayerFullscreen();
         DetachPlayerForRender();
         CaptureScrollOffset();scrollRestorePending=true;
         if(pageId.Length==0||(!pageId.StartsWith('@')&&!Registry.Pages.Any(p=>p.Contribution.Id==pageId)))
@@ -136,6 +140,7 @@ public sealed partial class ShellWindow : Window {
         // Content replacement temporarily coerces Offset to zero. Retain the requested
         // position through consecutive refreshes, then restore after the new layout.
         if(localPlayer!=null&&!ReferenceEquals(body,localPlayer)){playerRelease=localPlayer.DisposeAsync().AsTask();_ =GuardAsync(()=>playerRelease);}
+        if(body is LocalPlayer){pageScroll=null;pageHost.Content=new Border{Child=body,Padding=new Thickness(compact?16:40,12,compact?16:40,16)};return;}
         var scroll=pageScroll=CreatePageScroll();
         scroll.Content=new Border{Child=body,Padding=new Thickness(compact?16:40,24,compact?16:40,32)};
         if(!ReferenceEquals(pageHost.Content,scroll))pageHost.Content=scroll;

@@ -12,6 +12,7 @@ static class Program {
         try{
             if(args.Length==1&&args[0]=="--resolve-magnet")return MediaHub.Infrastructure.Downloads.MagnetResolver.RunChildAsync().GetAwaiter().GetResult();
             LaunchOptions.Parse(args);
+            using var installerLease=OperatingSystem.IsWindows()?new Mutex(false,@"Local\MediaHub.Desktop.Runtime"):null;
             if(LaunchOptions.Smoke)return LaunchOptions.SmokeAsync().GetAwaiter().GetResult();
             return AppBuilder.Configure<MediaHubApp>().UsePlatformDetect().LogToTrace().StartWithClassicDesktopLifetime(args,Avalonia.Controls.ShutdownMode.OnExplicitShutdown);
         }catch(Exception error)when(error is not OutOfMemoryException){Console.Error.WriteLine("Media Hub startup failed: "+error.GetType().Name);if(Environment.GetEnvironmentVariable("MEDIAHUB_STARTUP_TRACE")=="1")Console.Error.WriteLine(error.StackTrace);return 2;}

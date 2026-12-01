@@ -5,7 +5,33 @@ namespace MediaHub.Infrastructure;
 
 internal sealed record PlaybackFile(Guid Video,string Path,string Hash,string Title);
 internal sealed record PlaybackBookmark(string Hash,long PositionMs,long DurationMs,bool Completed);
+public sealed partial class SqliteProfile {
+    internal Task<Dictionary<string,string>> ReadPlaybackAsync(CancellationToken ct)=>Submit(()=>{
+        using var command=db.CreateCommand();command.CommandText="SELECT key,json FROM settings WHERE owner='playback'";
+        using var reader=command.ExecuteReader();var result=new Dictionary<string,string>();while(reader.Read())result[reader.GetString(0)]=reader.GetString(1);return result;
+    },ct);
+}
 public sealed partial class VideoLibrary {
+    // Same series identity and catalog group only; duplicates/missing episodes are skipped.
+    internal async Task<LibraryVideo?> NextPlaybackAsync(Guid video,CancellationToken ct){
+        await gate.WaitAsync(ct);try{
+            var current=state.Rows.SingleOrDefault(r=>r.Id==video);if(current?.Metadata.Episode==null)return null;
+            var m=current.Metadata;int season=m.Season??1;
+            var next=state.Rows.Where(r=>r.Id!=video&&r.Availability=="available"&&r.Hash!=current.Hash&&r.Group==current.Group&&r.Metadata.Title.Equals(m.Title,StringComparison.OrdinalIgnoreCase)&&r.Metadata.Year==m.Year&&r.Metadata.Episode.HasValue&&((r.Metadata.Season??1)>season||(r.Metadata.Season??1)==season&&r.Metadata.Episode>m.Episode)).OrderBy(r=>r.Metadata.Season??1).ThenBy(r=>r.Metadata.Episode).ThenBy(r=>r.Path,StringComparer.OrdinalIgnoreCase).FirstOrDefault();
+            return next==null?null:Public(next,1);
+        }finally{gate.Release();}
+    }
+    internal async Task<Result<string>> PrepareSubtitleAsync(string path,CancellationToken ct){
+        try{
+            path=Path.GetFullPath(path);DownloadPaths.CheckLinks(path);
+            var extension=Path.GetExtension(path).ToLowerInvariant();if(!new[]{".srt",".ass",".ssa",".vtt",".sub"}.Contains(extension)||!Visible(path)||new System.IO.FileInfo(path).Length is <1 or >10485760)throw new InvalidDataException();
+            var bytes=await File.ReadAllBytesAsync(path,ct);if(bytes.Length>10485760)throw new InvalidDataException();
+            var root=Path.Combine(profile.DirectoryPath,"subtitles");DownloadPaths.CheckLinks(root);Directory.CreateDirectory(root);
+            var target=Path.Combine(root,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))+extension);
+            if(!File.Exists(target)){var temporary=target+"."+Guid.NewGuid().ToString("N")+".tmp";try{await File.WriteAllBytesAsync(temporary,bytes,ct);try{File.Move(temporary,target,false);}catch(IOException)when(File.Exists(target)){} }finally{if(File.Exists(temporary))File.Delete(temporary);}}
+            return Result<string>.Ok(target);
+        }catch(Exception e)when(e is not OutOfMemoryException){return Fail<string>(e);}
+    }
     // Host-only resolver. Extensions supply catalog identity, never an arbitrary path/URL.
     internal async Task<Result<PlaybackFile>> ResolvePlaybackAsync(Guid video,CancellationToken ct){
         try{
@@ -20,7 +46,10 @@ public sealed partial class VideoLibrary {
 internal sealed class PlaybackBookmarks(SqliteProfile profile){
     public async Task<PlaybackBookmark?> ReadAsync(Guid video,string hash,CancellationToken ct){
         var json=await profile.ReadAsync("playback",video.ToString("N"),ct);if(json==null)return null;
-        PlaybackBookmark? value;try{value=JsonSerializer.Deserialize<PlaybackBookmark>(json);}catch(JsonException){return null;}
+        return Parse(json,hash);
+    }
+    internal static PlaybackBookmark? Parse(string? json,string hash){
+        if(json==null)return null;PlaybackBookmark? value;try{value=JsonSerializer.Deserialize<PlaybackBookmark>(json);}catch(JsonException){return null;}
         return value is {PositionMs:>=0,DurationMs:>0}&&value.PositionMs<=value.DurationMs&&value.Hash==hash?value:null;
     }
     public Task SaveAsync(Guid video,PlaybackBookmark value,CancellationToken ct=default){

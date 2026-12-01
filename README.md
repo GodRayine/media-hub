@@ -1,9 +1,9 @@
 # Media Hub
 
 C#/.NET10 + Avalonia, SQLite, GPL-3.0-only. Windows → Linux → Android.
-Alpha **2026.4.9.22**, UI API1.11/service1.7, SQLite schema3.
-**Этапы1–5 завершены; этап6 в работе: подключён базовый локальный плеер.**
-Проверки Windows:166 проверок/352 варианта интерфейса; [GitHub Actions](https://github.com/GodRayine/media-hub/actions).
+Alpha **2026.4.9.23**, UI API1.11/service1.8, SQLite schema3.
+**Этап6: реализован первый полный Windows-сценарий, завершается финальная проверка CI.**
+Проверки Windows:170 проверок/352 варианта интерфейса; [GitHub Actions](https://github.com/GodRayine/media-hub/actions).
 
 Три расширения: media.video, media.documents (включая будущее чтение), media.devices.
 Основной сценарий — свои уже скачанные файлы и торрент/magnet-загрузки.
@@ -29,8 +29,9 @@ HTTP/torrent/magnet поддерживают выбор файлов/папки,
 занимают место и автоматически не удаляются. [Правила и ограничения](docs/architecture/VIDEO-LIBRARY.md).
 Из сведений о видео открывается встроенный плеер: воспроизведение/пауза,
 перемотка, громкость и сохранение позиции. libVLC поставляется с приложением,
-установка VLC не требуется. Расширенные функции и installer продолжаются
-в этапе6. [Плеер и границы текущего блока](docs/architecture/PLAYBACK.md).
+установка VLC не требуется. Доступны аудиодорожки/субтитры, внешний SRT/ASS/SSA/VTT/SUB,
+скорость, задержки, отметки просмотра, следующая серия, fullscreen и горячие клавиши.
+[Плеер и ограничения](docs/architecture/PLAYBACK.md).
 
 ```powershell
 python scripts/ci.py
@@ -43,10 +44,18 @@ pwsh -File scripts/run_foundation.ps1
 и другие папки с загрузками. Профиль хранится отдельно. Старые данные браузера
 не стираются автоматически, но приложение их больше не использует.
 
-Текущий self-contained ZIP: artifacts/MediaHub-2026.4.9.22-win-x64.zip.
+Установщик: artifacts/MediaHub-2026.4.9.23-win-x64-setup.exe.
+Установка без повышения прав, по умолчанию `%LOCALAPPDATA%/Programs/MediaHub`.
+Для обновления закройте приложение полностью и запустите новый установщик:
+Media и отдельный профиль сохраняются. Удаление приложения тоже сохраняет их.
+Self-contained ZIP: artifacts/MediaHub-2026.4.9.23-win-x64.zip.
 Обновление профиля2→3 создаёт резервную БД; прежняя alpha20 не открывает schema3.
-При переносе профиля сохраняйте также его папку covers и file journal.
-Проверка этой версии на чистой ОС/Linux/Android отдельно не заявляется.
+При переносе профиля сохраняйте также covers, subtitles и file journal.
+Проверены установка/обновление/удаление в пользовательском сеансе, а также
+чистая Windows Sandbox без .NET в служебном сеансе SYSTEM. Интерактивный вход
+в Sandbox не заработал (0x80070520); он не заявляется как пройденный тест.
+Сборка пока без цифровой подписи. Linux/Android — следующие этапы.
+[Проверки и границы этапа6](docs/architecture/STAGE6-COMPLETION.md).
 
 - [Чеклист](CHECKLIST.md), [требования](docs/REQUIREMENTS.md).
 - [Архитектура](docs/architecture/README.md), [расширения/API](docs/extensions/API.md).

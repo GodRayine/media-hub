@@ -1,7 +1,7 @@
 {
   "id": "media.documents",
   "name": "Документы",
-  "version": "2026.4.9.22",
+  "version": "2026.4.9.23",
   "apiMajor": 1,
   "minApiMinor": 1,
   "assembly": "MediaHub.Extensions.Documents.dll",

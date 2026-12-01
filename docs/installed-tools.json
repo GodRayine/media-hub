@@ -401,5 +401,15 @@
     "licenses": "LGPL-2.1-or-later; Assets/Licenses/LibVLC-LGPL-2.1.txt and LibVLC-SOURCES.txt",
     "status": "Project-local x64 runtime; system VLC unchanged. Native playback/resume/seek/pause/error/maximize/restore PASS in alpha22; validation/stage6-qualification.json",
     "uninstall": "Close only owned Media Hub instances; remove exact retired package/artifact directories if unused, preserve profiles/covers/Media/downloads. Remove package references and restore locks to revert source."
+  },
+  {
+    "name": "Inno Setup project-local compiler",
+    "version": "7.1.1 x64",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\inno-setup-7.1.1",
+    "source": "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe",
+    "download_cache": "dev-tools/downloads/inno-setup-7.1.1",
+    "sha256": "8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0",
+    "status": "Current-user CLI install, Authenticode Valid/Pyrsys B.V., no PATH change. Exact22/23 setups compiled; per-user install/update/GUI startup/reopen/uninstall and Sandbox SYSTEM smoke PASS; details in validation/stage6-completion.json.",
+    "uninstall": "When compiler idle, run this exact dev-tools/inno-setup-7.1.1/unins000.exe to remove compiler and its registration. Preserve downloads/evidence until stage6 is qualified."
   }
 ]

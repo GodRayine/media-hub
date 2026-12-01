@@ -172,3 +172,11 @@ Native HWND/libVLC/path остаются у Windows host. Полный hash chec
 открытии; bookmark UUID+hash в SQLite settings ownerplayback, schema3 прежняя.
 Это первый host adapter, не полная реализация portable IPlayback будущего service API.
 Детали и ограничения: [PLAYBACK](PLAYBACK.md).
+
+### Service1.8 — прогресс просмотра
+LibraryVideo.Progress — optional VideoProgress(PositionMs,DurationMs,Watched).
+Хост читает все playback settings одним SQL запросом и присоединяет только записи
+с совпадающим UUID/hash и допустимым диапазоном позиции. Изменение содержимого
+не наследует старую отметку. Поля revision/metadata не меняются от каждого tick.
+Изменение bookmark, выбор следующей и native track/subtitle operations остаются
+host-owned адаптером media.video; новых arbitrary path/handle service ports нет.

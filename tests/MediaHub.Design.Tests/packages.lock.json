@@ -292,28 +292,28 @@
           "Avalonia.Desktop": "[12.1.6, )",
           "Avalonia.Themes.Fluent": "[12.1.6, )",
           "LibVLCSharp.Avalonia": "[3.10.2, )",
-          "MediaHub.Extensibility": "[2026.4.9.22, )",
-          "MediaHub.Hosting": "[2026.4.9.22, )",
-          "MediaHub.Infrastructure": "[2026.4.9.22, )",
+          "MediaHub.Extensibility": "[2026.4.9.23, )",
+          "MediaHub.Hosting": "[2026.4.9.23, )",
+          "MediaHub.Infrastructure": "[2026.4.9.23, )",
           "VideoLAN.LibVLC.Windows": "[3.0.24, )"
         }
       },
       "mediahub.extensibility": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Application.Contracts": "[2026.4.9.22, )"
+          "MediaHub.Application.Contracts": "[2026.4.9.23, )"
         }
       },
       "mediahub.hosting": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Extensibility": "[2026.4.9.22, )"
+          "MediaHub.Extensibility": "[2026.4.9.23, )"
         }
       },
       "mediahub.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "MediaHub.Application.Contracts": "[2026.4.9.22, )",
+          "MediaHub.Application.Contracts": "[2026.4.9.23, )",
           "Microsoft.Data.Sqlite": "[10.0.12, )",
           "MonoTorrent": "[3.0.2, )"
         }

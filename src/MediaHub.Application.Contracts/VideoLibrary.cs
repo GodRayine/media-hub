@@ -1,8 +1,10 @@
 namespace MediaHub.Application.Contracts;
 
 public sealed record VideoMetadata(string Title,int? Season=null,int? Episode=null,int? Year=null,string Description="",string CoverKey="");
+public sealed record VideoProgress(long PositionMs,long DurationMs,bool Watched);
 public sealed record LibraryVideo(Guid Id,string Version,string FileName,string DisplayPath,string Group,string GroupName,long Bytes,string Sha256,string Availability,VideoMetadata Metadata,bool Manual,int Copies) {
     public string SuggestedRelativeName { get; init; } = "";
+    public VideoProgress? Progress { get; init; }
 }
 public sealed record LibraryGroup(string Key,string Name);
 public sealed record FileOperation(Guid Id,string Kind,string State,string Message,bool CanResume,bool CanRestore){public string Name { get; init; } = "";}
