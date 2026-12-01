@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using MediaHub.Application.Contracts;
 using MediaHub.Desktop;
@@ -14,6 +15,10 @@ internal static partial class Program {
         Check("local_playback_action_opens_host_player_with_named_controls_without_autoplay",()=>{
             Click(w,"Открыть просмотр");Until(()=>Controls<LocalPlayer>(w).Any());Assert(Has(w,"Воспроизвести")&&Controls<Slider>(w).Any(s=>AutomationProperties.GetName(s)=="Позиция видео"));
             var player=Controls<LocalPlayer>(w).Single();w.Context("media.video").Refresh();Flush();Assert(ReferenceEquals(Controls<LocalPlayer>(w).Single(),player));Assert(player.PositionMs==0);
+            var seek=Controls<Slider>(w).Single(s=>AutomationProperties.GetName(s)=="Позиция видео");var point=seek.TranslatePoint(new Point(seek.Bounds.Width/2,seek.Bounds.Height/2),w)!.Value;
+            w.MouseDown(point,MouseButton.Left,RawInputModifiers.None);w.MouseUp(point,MouseButton.Left,RawInputModifiers.None);Flush();
+            Until(()=>Controls<Button>(w).Any(b=>b.IsEnabled&&AutomationProperties.GetName(b) is "Воспроизвести" or "Повторить воспроизведение"));
+            Assert(!Has(w,"Не удалось воспроизвести видео. Проверьте файл и повторите попытку."),"Slider input accessed UI state from the worker thread");
         });
         Check("playback_primitive_denies_other_modules_and_headless_controls_fail_clearly",()=>{
             var renderer=new ViewRenderer(w);Assert(renderer.Render(V.LocalPlayer(Guid.NewGuid()),w.Context("media.documents")) is TextBlock t&&t.Text!.Contains("Нет разрешения"));

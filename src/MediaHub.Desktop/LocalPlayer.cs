@@ -46,8 +46,8 @@ internal sealed class LocalPlayer : ContentControl,IAsyncDisposable {
         var volume=new Slider{Minimum=0,Maximum=100,Value=80,MinHeight=44,Width=160};AutomationProperties.SetName(volume,"Громкость");
         volume.ValueChanged+=(_,_)=>desiredVolume=(int)volume.Value;
         position.AddHandler(PointerPressedEvent,(_,_)=>dragging=true,Avalonia.Interactivity.RoutingStrategies.Tunnel);
-        position.AddHandler(PointerReleasedEvent,(_,_)=>{dragging=false;Run(()=>SeekAsync((long)position.Value));},Avalonia.Interactivity.RoutingStrategies.Bubble,handledEventsToo:true);
-        position.KeyUp+=(_,e)=>{if(e.Key is Key.Left or Key.Right or Key.Home or Key.End)Run(()=>SeekAsync((long)position.Value));};
+        position.AddHandler(PointerReleasedEvent,(_,_)=>{dragging=false;SeekFromControl();},Avalonia.Interactivity.RoutingStrategies.Bubble,handledEventsToo:true);
+        position.KeyUp+=(_,e)=>{if(e.Key is Key.Left or Key.Right or Key.Home or Key.End)SeekFromControl();};
         var placeholder=Ui.Text("Видеоповерхность доступна в Windows-приложении.","muted");
         var viewport=new Border{Child=(Control?)surface??placeholder,Background=Avalonia.Media.Brushes.Black,MinHeight=160};
         Content=Ui.Column(16,Ui.Button("В медиатеку",back,"flat"),title,viewport,status,clock,position,
@@ -60,6 +60,7 @@ internal sealed class LocalPlayer : ContentControl,IAsyncDisposable {
     }
     internal void Fit(double width,double height){foreach(var button in this.GetLogicalDescendants().OfType<Button>())button.MaxWidth=width;if(surface!=null)surface.Height=Math.Clamp(Math.Min(width*9/16,height-720),160,480);}
     internal void SurfaceVisible(bool visible){if(surface!=null)surface.IsVisible=visible;}
+    void SeekFromControl(){var target=(long)position.Value;Run(()=>SeekAsync(target));}
     void Run(Func<Task> action){if(disposed||busy||!scope.IsCurrent)return;busy=true;play.IsEnabled=false;_ =scope.RunAsync(async _=>{
         try{await action();}catch(OperationCanceledException){}catch(Exception e)when(e is not OutOfMemoryException){await ErrorAsync("Не удалось воспроизвести видео. Проверьте файл и повторите попытку.",e);}
         finally{await Dispatcher.UIThread.InvokeAsync(()=>{busy=false;play.IsEnabled=!disposed;});}
