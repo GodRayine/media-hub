@@ -314,10 +314,10 @@
   },
   {
     "name": "Media Hub modular Avalonia foundation",
-    "version": "2026.4.9.18; UI API1.7; service API1.4; Avalonia12.1.6",
+    "version": "2026.4.9.19; UI API1.8; service API1.5; Avalonia12.1.6",
     "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\src\\MediaHub.Desktop\\bin\\Release\\net10.0",
     "source": "Own src,SQLite profile,managed lifecycle and three separately built extensions",
-    "status": "Embedded browser removed; torrent/local-file priorities; local113checks/272layouts/build/publish PASS; remote CI evidence stored separately",
+    "status": "Physical Media directory and dynamic folder navigation; local124checks/288layouts/build/publish PASS; remote CI evidence stored separately",
     "evidence": "docs/architecture/STAGE4-TRANSFERS.md",
     "profile": "%LOCALAPPDATA%/MediaHub (override --profile)",
     "uninstall": "Close only MediaHub.Desktop; preserve profile if needed; remove exact src/tests bin and obj build artifacts only. dev-tools/generated-extension-smoke is an owned test fixture. Do not remove shared tools or source/validation."
@@ -380,5 +380,16 @@
     "status": "Project-local managed references; WebView removed in alpha18, cached historical files retained; no OS changes",
     "uninstall": "Close only owned MediaHub processes; remove references/restore locks to revert code; delete only exact project package subdirectories when unused. Preserve separate user profile/downloads.",
     "licenses": "src/MediaHub.Desktop/Assets/Licenses"
+  },
+  {
+    "name": "UI/UX Pro Max workspace skill update",
+    "version": "b9f48bb1bfda323a5fc64a9f0fdcb9870183be88",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\ui-ux-pro-max-skill",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/b9f48bb1bfda323a5fc64a9f0fdcb9870183be88",
+    "download_cache": "dev-tools/downloads/ui-skill-20261201/b9f48bb1bfda323a5fc64a9f0fdcb9870183be88.zip",
+    "backup": "dev-tools/skill-backups/ui-ux-pro-max-20261201-a45cc57",
+    "status": "Installed83files match pinned archive; search smoke PASS; no global installation",
+    "evidence": "validation/media-directory-skill-update.json",
+    "uninstall": "Remove only the exact workspace skill directory when no project uses it; preserve backup for rollback."
   }
 ]

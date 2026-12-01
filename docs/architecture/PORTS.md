@@ -1,4 +1,4 @@
-# Service API 1.4: выполнение, ресурсы и ошибки
+# Service API 1.5: выполнение, ресурсы и ошибки
 
 Нормативная граница этапа2: компилируемый
 [MediaHub.Application.Contracts](../../src/MediaHub.Application.Contracts/Ports.cs).
@@ -124,3 +124,13 @@ Alpha.16: встроенные site providers удалены; source interfaces 
 Alpha.18: Right.OpenExternalLink и host IExternalLinkContext; встроенного
 браузера больше нет. Адрес проверяется и открывается системным launcher,
 browser engine/объекты платформы не выдаются расширению.
+
+
+## Физический медиакаталог — UI1.8/service1.5, alpha.19
+`IMediaDirectoryContext : IDownloadExtensionContext` предоставляет optional
+`IMediaDirectory? MediaDirectory`. minApiMinor8 обязателен для нового UI bridge.
+ReadAsync(folder|null), CreateFolderAsync(name), DownloadTargetAsync(folder|null)
+возвращают Result DTO; ОС handle и прямой файловый доступ не выдаются. Доступ
+к чтению, созданию и destination проверяется отдельно (LibraryRead/media,
+LibraryWrite/media, DownloadCreate/local). Методы связываются со Stopping токеном
+поколения; UI обновляется через Post. [Семантика/лимиты](MEDIA-DIRECTORY.md).

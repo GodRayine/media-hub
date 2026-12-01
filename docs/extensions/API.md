@@ -1,4 +1,4 @@
-# Extension UI API 1.7
+# Extension UI API 1.8
 
 Источник истины: [Contracts.cs](../../src/MediaHub.Extensibility/Contracts.cs),
 [ViewNode.cs](../../src/MediaHub.Extensibility/ViewNode.cs). Это начальная API1
@@ -197,3 +197,13 @@ Browser/WebBrowser/SourceBrowser и PageLayout поля остаются legacy 
 представление, grants SourceBrowser не выдаются, native backend отсутствует.
 Не используйте прежние browser примеры для новых расширений. Scoped downloads
 и bookmarks state сохранены без изменения schema2.
+
+
+## Физический медиакаталог — UI1.8/service1.5, alpha.19
+`IMediaDirectoryContext : IDownloadExtensionContext` предоставляет optional
+`IMediaDirectory? MediaDirectory`. minApiMinor8 обязателен для нового UI bridge.
+ReadAsync(folder|null), CreateFolderAsync(name), DownloadTargetAsync(folder|null)
+возвращают Result DTO; ОС handle и прямой файловый доступ не выдаются. Доступ
+к чтению, созданию и destination проверяется отдельно (LibraryRead/media,
+LibraryWrite/media, DownloadCreate/local). Методы связываются со Stopping токеном
+поколения; UI обновляется через Post. [Семантика/лимиты](../architecture/MEDIA-DIRECTORY.md).

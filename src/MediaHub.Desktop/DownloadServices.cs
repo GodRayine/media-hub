@@ -5,12 +5,14 @@ namespace MediaHub.Desktop;
 
 public sealed partial class ShellWindow {
     MediaHub.Infrastructure.Downloads.DownloadManager? downloads;
+    MediaHub.Infrastructure.MediaDirectory? mediaDirectory;
     async ValueTask<Result<RootInfo>> PickDownloadRootAsync(IManagedCapabilityScope scope,CancellationToken cancellation){
         if(!Dispatcher.UIThread.CheckAccess())throw new InvalidOperationException("Folder selection requires UI dispatcher");
         if(downloads==null)return Result<RootInfo>.Fail("unsupported","Профиль загрузок ещё не открыт.");
         var completion=new TaskCompletionSource<Result<RootInfo>>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var input=new TextBox{Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Downloads")};Avalonia.Automation.AutomationProperties.SetName(input,"Путь папки загрузки");
-        if(!Directory.Exists(input.Text))input.Text=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var initial=mediaDirectory==null?null:await mediaDirectory.DownloadTargetAsync(null,cancellation);
+        if(!scope.IsCurrent||cancellation.IsCancellationRequested)return Result<RootInfo>.Fail("cancelled","Выбор папки отменён.");
+        var input=new TextBox{Text=initial?.Value?.DisplayName??mediaDirectory?.RootPath??Path.Combine(AppContext.BaseDirectory,"Media")};Avalonia.Automation.AutomationProperties.SetName(input,"Путь папки загрузки");
         var listing=new StackPanel{Spacing=8};var error=Ui.Text("","error");
         void Read(){listing.Children.Clear();error.Text="";try{
             var path=Path.GetFullPath(input.Text??"");if(Directory.GetParent(path) is {} parent)listing.Children.Add(Ui.Button("На уровень вверх",()=>{input.Text=parent.FullName;Read();}));

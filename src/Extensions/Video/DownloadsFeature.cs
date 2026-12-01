@@ -14,9 +14,10 @@ internal sealed class DownloadsFeature {
     void Cancel(){try{operation?.Cancel();}catch(ObjectDisposedException){}}
     void Bind(IExtensionContext c){
         if(c is not IDownloadExtensionContext bridge||generation==bridge.Scope.Generation||bridge.Downloads==null)return;
-        generation=bridge.Scope.Generation;serial++;Cancel();busy=false;draft=null;plan=null;jobs=[];error=null;key="";
+        generation=bridge.Scope.Generation;serial++;Cancel();busy=false;draft=null;plan=null;target=null;jobs=[];error=null;key="";
         if(bridge.Downloads is not {} service)return;
         _=bridge.Scope.RunAsync(async ct=>{
+            if(bridge is IMediaDirectoryContext media&&media.MediaDirectory is {} directory){var root=await directory.DownloadTargetAsync(null,ct);bridge.Post(()=>{if(target==null){target=root.Value;if(!root.Success)error=root.Error;if(bridge.CurrentPage is Home or Plan)c.Refresh();}});}
             var limits=await service.LimitsAsync(null,ct);if(limits.Success)bridge.Post(()=>{active=limits.Value!.Active.ToString();down=limits.Value.DownloadKiB.ToString();up=limits.Value.UploadKiB.ToString();});
             while(!ct.IsCancellationRequested){var result=await service.ListAsync(ct);bridge.Post(()=>{if(result.Success){var changed=jobs.Count!=result.Value!.Count||!jobs.Select(j=>j.Job).SequenceEqual(result.Value.Select(j=>j.Job));jobs=result.Value;if(changed&&bridge.CurrentPage==Home)c.Refresh();}});await Task.Delay(1000,ct);}
         });

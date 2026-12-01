@@ -28,3 +28,6 @@ __pycache__/
 /probes/
 /include/
 /CMakeLists.txt
+
+# User media stored beside a portable executable is not source.
+/Media/

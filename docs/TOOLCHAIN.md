@@ -472,3 +472,17 @@ WebView2.h1.0.4191.47. Никаких private reflection/OS hooks/глобаль
 WebView2, NuGet cache и исторические пакеты не удалялись. Старые пользовательские
 browser data сохраняются без использования. Новых установок нет.
 UIUX skill перед применением проверен: upstream a45cc57 совпадает с локальным.
+
+
+### Alpha.19 — медиакаталог и обновление локального UI/UX skill
+UI/UX Pro Max обновлён CLI из pinned upstream
+b9f48bb1bfda323a5fc64a9f0fdcb9870183be88; прежняя копия a45cc57 сохранена:
+`dev-tools/skill-backups/ui-ux-pro-max-20261201-a45cc57`. ZIP и SHA/inventory:
+`dev-tools/downloads/ui-skill-20261201/b9f48bb1bfda323a5fc64a9f0fdcb9870183be88.zip`,
+`validation/media-directory-skill-update.json`. Установлены83 файла из upstream
+.claude/skills/ui-ux-pro-max и LICENSE; соответствие архиву проверено.
+Путь `../ui-ux-pro-max-skill`, Python3, MIT, без глобальной установки. Для rollback
+сохранить текущую копию отдельно и восстановить указанный backup; для удаления
+удалить только эту локальную установку, если она больше не нужна рабочему пространству.
+SDK/NuGet dependencies не добавлялись. Media внутри папки приложения — данные
+пользователя; не удалять вместе с устаревшими бинарными файлами при обновлении.
