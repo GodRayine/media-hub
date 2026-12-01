@@ -66,6 +66,8 @@ public sealed partial class ShellWindow : Window {
     internal void Present(double scale,bool dark){Ui.Scale=Math.Clamp(scale,1,2);FontSize=Typography.Size("body");AppTheme.Apply(dark);compact=ClientSize.Width<1040||Ui.Scale>1.5;BuildShell();}
     internal bool HasOverlay=>overlay!=null;
     void BuildShell() {
+        CaptureScrollOffset();scrollRestorePending=true;
+        if(pageHost!=null)pageHost.Content=null;
         if(pageId.Length==0||(!pageId.StartsWith('@')&&!Registry.Pages.Any(p=>p.Contribution.Id==pageId)))
             pageId=Registry.Sections.Select(s=>Registry.Home(s.Contribution.Id)).FirstOrDefault(p=>p!=null)??"@extensions";
         var root=new Grid{ColumnDefinitions=new ColumnDefinitions(compact?"*":"208,*"),Background=AppTheme.Brush("bg")};
@@ -104,11 +106,20 @@ public sealed partial class ShellWindow : Window {
         var row=Ui.Row(nav.Select(n=>(Control)Ui.Button(n.Contribution.Title,()=>Navigate(n.Contribution.PageId),n.Contribution.PageId==pageId?"active":"flat")).ToArray());
         row.Margin=new Thickness(compact?16:40,16,16,0);return row;
     }
-    string scrollKey="";Vector pageOffset;
+    string scrollKey="";ScrollViewer? pageScroll;Vector pageOffset;bool scrollRestorePending;
+    void CaptureScrollOffset(){if(!scrollRestorePending&&pageScroll!=null)pageOffset=pageScroll.Offset;}
+    ScrollViewer CreatePageScroll(){
+        var scroll=new ScrollViewer{HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled};
+        scroll.LayoutUpdated+=(_,_)=>{
+            if(!scrollRestorePending||!ReferenceEquals(pageHost?.Content,scroll)||!scroll.IsArrangeValid||scroll.Viewport.Height<=0)return;
+            scroll.Offset=pageOffset;scrollRestorePending=false;
+        };
+        return scroll;
+    }
     void RenderPage() {
         if(pageHost==null)return;
         var viewKey=pageId+"|"+System.Text.Json.JsonSerializer.Serialize(arguments.OrderBy(p=>p.Key));
-        var requestedOffset=scrollKey==viewKey?pageOffset:default;scrollKey=viewKey;pageOffset=requestedOffset;
+        CaptureScrollOffset();if(scrollKey!=viewKey)pageOffset=default;scrollKey=viewKey;scrollRestorePending=true;
         var focused=FocusManager?.GetFocusedElement() as Control;
         var caret=(focused as TextBox)?.CaretIndex;var selectionStart=(focused as TextBox)?.SelectionStart;var selectionEnd=(focused as TextBox)?.SelectionEnd;
         var focusedName=focused==null?null:Avalonia.Automation.AutomationProperties.GetName(focused);
@@ -120,9 +131,11 @@ public sealed partial class ShellWindow : Window {
             else if(Registry.Pages.FirstOrDefault(p=>p.Contribution.Id==pageId) is {} page)body=renderer.Render(page.Contribution.Build(Context(page.OwnerId)),Context(page.OwnerId));
             else body=Ui.Text("Включите расширение, чтобы открыть его раздел.");
         }catch(Exception e)when(e is not OutOfMemoryException){_ = ReportErrorAsync("ui.page-failed",e);body=Ui.Column(16,Ui.Text("Расширение не смогло открыть страницу","h2"),Ui.Text("Повторите попытку. Событие записано в Диагностику в Настройках.","muted"));}
-        var scroll=new ScrollViewer{Content=new Border{Child=body,Padding=new Thickness(compact?16:40,24,compact?16:40,32)},HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled};
-        scroll.ScrollChanged+=(_,_)=>{if(ReferenceEquals(pageHost?.Content,scroll)&&scrollKey==viewKey)pageOffset=scroll.Offset;};pageHost.Content=scroll;
-        Avalonia.Threading.Dispatcher.UIThread.Post(()=>{if(ReferenceEquals(pageHost?.Content,scroll)&&scrollKey==viewKey)scroll.Offset=requestedOffset;},Avalonia.Threading.DispatcherPriority.Background);
+        // Content replacement temporarily coerces Offset to zero. Retain the requested
+        // position through consecutive refreshes, then restore after the new layout.
+        var scroll=pageScroll??=CreatePageScroll();
+        scroll.Content=new Border{Child=body,Padding=new Thickness(compact?16:40,24,compact?16:40,32)};
+        if(!ReferenceEquals(pageHost.Content,scroll))pageHost.Content=scroll;
         if(!string.IsNullOrEmpty(focusedName))Avalonia.Threading.Dispatcher.UIThread.Post(()=>{var target=Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(pageHost).OfType<Control>().FirstOrDefault(c=>c.IsEnabled&&Avalonia.Automation.AutomationProperties.GetName(c)==focusedName);target?.Focus();if(target is TextBox box&&caret!=null){int size=box.Text?.Length??0;box.CaretIndex=Math.Clamp(caret.Value,0,size);box.SelectionStart=Math.Clamp(selectionStart??0,0,size);box.SelectionEnd=Math.Clamp(selectionEnd??0,0,size);}});
     }
     void Notify(string message){notice=message;BuildShell();}
