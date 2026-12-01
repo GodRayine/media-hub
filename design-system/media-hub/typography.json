@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "revision": "D.1",
+  "families": {
+    "ui": "avares://MediaHub.Desktop/Assets/GolosText-wght.ttf#Golos Text",
+    "content": "avares://MediaHub.Desktop/Assets/Fonts/Literata.ttf#Literata"
+  },
+  "aliases": {
+    "h1": "page",
+    "h2": "section",
+    "muted": "supporting",
+    "small": "caption"
+  },
+  "roles": {
+    "page": {
+      "family": "ui",
+      "size": 32,
+      "lineHeight": 40,
+      "weight": 700,
+      "tracking": -0.45,
+      "color": "ink",
+      "heading": 1
+    },
+    "section": {
+      "family": "ui",
+      "size": 18,
+      "lineHeight": 26,
+      "weight": 600,
+      "tracking": -0.1,
+      "color": "ink",
+      "heading": 2
+    },
+    "display": {
+      "family": "content",
+      "size": 36,
+      "lineHeight": 46,
+      "weight": 500,
+      "tracking": -0.3,
+      "color": "ink",
+      "heading": 1
+    },
+    "title": {
+      "family": "content",
+      "size": 23,
+      "lineHeight": 31,
+      "weight": 500,
+      "tracking": 0,
+      "color": "ink"
+    },
+    "body": {
+      "family": "ui",
+      "size": 15,
+      "lineHeight": 24,
+      "weight": 400,
+      "tracking": 0,
+      "color": "ink"
+    },
+    "supporting": {
+      "family": "ui",
+      "size": 14,
+      "lineHeight": 22,
+      "weight": 400,
+      "tracking": 0,
+      "color": "muted"
+    },
+    "caption": {
+      "family": "ui",
+      "size": 12,
+      "lineHeight": 18,
+      "weight": 400,
+      "tracking": 0.1,
+      "color": "muted"
+    },
+    "label": {
+      "family": "ui",
+      "size": 13,
+      "lineHeight": 18,
+      "weight": 500,
+      "tracking": 0.1,
+      "color": "muted"
+    },
+    "control": {
+      "family": "ui",
+      "size": 14,
+      "lineHeight": 20,
+      "weight": 500,
+      "tracking": 0,
+      "color": "ink"
+    },
+    "input": {
+      "family": "ui",
+      "size": 15,
+      "lineHeight": 22,
+      "weight": 400,
+      "tracking": 0,
+      "color": "ink"
+    },
+    "metric": {
+      "family": "content",
+      "size": 16,
+      "lineHeight": 24,
+      "weight": 500,
+      "tracking": 0,
+      "color": "ink",
+      "features": "lnum,tnum,kern=0"
+    },
+    "reading": {
+      "family": "content",
+      "size": 20,
+      "lineHeight": 34,
+      "weight": 400,
+      "tracking": 0,
+      "color": "ink",
+      "maxWidth": 660
+    },
+    "status": {
+      "family": "ui",
+      "size": 14,
+      "lineHeight": 22,
+      "weight": 500,
+      "tracking": 0,
+      "color": "ink",
+      "live": true
+    },
+    "error": {
+      "family": "ui",
+      "size": 14,
+      "lineHeight": 22,
+      "weight": 400,
+      "tracking": 0,
+      "color": "danger",
+      "live": true
+    },
+    "brand": {
+      "family": "ui",
+      "size": 18,
+      "lineHeight": 26,
+      "weight": 600,
+      "tracking": -0.2,
+      "color": "ink"
+    }
+  }
+}

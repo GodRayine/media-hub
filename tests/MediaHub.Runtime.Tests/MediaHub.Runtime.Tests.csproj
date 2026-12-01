@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<Import Project="../../src/Directory.Build.props" /><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+<ItemGroup><ProjectReference Include="../../src/MediaHub.Infrastructure/MediaHub.Infrastructure.csproj" />
+<ProjectReference Include="../../src/MediaHub.Hosting/MediaHub.Hosting.csproj" /></ItemGroup></Project>

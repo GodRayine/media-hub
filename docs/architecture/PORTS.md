@@ -1,0 +1,104 @@
+# Service API 1.1: выполнение, ресурсы и ошибки
+
+Нормативная граница этапа2: компилируемый
+[MediaHub.Application.Contracts](../../src/MediaHub.Application.Contracts/Ports.cs).
+Это проект контрактов, не набор работающих backend implementations.
+`MediaHub.Extensibility` имеет независимый UI registration API1.2.
+
+## Семантика общих типов
+
+Result имеет либо Value, либо Fault (для nullable результатов отсутствие
+значения задаётся отдельным DTO, не двусмысленным null). Ошибки:
+`permission-denied`, `grant-lost`, `not-found`, `network-unavailable`,
+`no-space`, `conflict`, `stale-plan`, `unsupported`, `invalid-input`,
+`cancelled`, `timeout`, `quota-exceeded`, `module-unavailable`, `internal`.
+Field указывает поле формы, Retryable не разрешает бесконечный autoretry.
+Необработанный backend exception превращается в internal с correlation ID;
+stack/path/token в UI и peer response не попадает.
+
+Command.Id — UUID, ExpectedVersion — opaque repository version/ETag.
+Пустая ExpectedVersion допустима только для создания нового объекта. В payload
+hash входят operation kind, target, expectedVersion и все аргументы; не входят
+requestId/deadline/transport headers. Один commandId с иным payload отклоняется.
+Receipt+изменение состояния фиксируются в **одной SQLite transaction**.
+[CommandLedger](../../src/MediaHub.Application.Contracts/Policies.cs) проверяет
+семантику повторов в памяти; это не production durable ledger.
+
+Операции имеют CancellationToken; cancellation до commit не даёт effect,
+после commit ответ можно потерять, но effect уже durable. Запрашивать receipt
+тем же ID. `IAsyncEnumerable` использует bounded queue 128 snapshots, промежуточные
+progress snapshots объединяются по entity/version, terminal/error не теряются;
+медленный клиент получает `resync-required` и перечитывает snapshot. Потоки
+никак не блокируют UI dispatcher. Все временные операции получают deadline.
+
+## Владение и lifecycle
+
+Register синхронный, чистый, без I/O/workers. Активация целевого lifecycle:
+`discovered → validated → registered → starting → active → stopping → stopped`;
+любая ошибка start → `faulted`, contributions не видны, leases закрываются.
+StartAsync получает ограниченный ICapabilityScope, токен связан с lifetime host.
+Ресурсы (stream, network call, subscription, native session) принадлежат scope.
+Start вызывается топологически, Stop — в обратном порядке. Токен Stop ≤10 с;
+сначала запрет новых commands, отмена, drain committed receipts, затем Dispose.
+Не отвечающий trusted DLL нельзя безопасно насильно завершить внутри процесса:
+пометить restart-required, сохранить checkpoint, не обещать выгрузку.
+
+Disable родителя останавливает dependents, сохраняя их requestedEnabled.
+Повторный enable запускает только самостоятельно разрешённые функции.
+UI callbacks проверяют active generation; callback от старого generation не
+возвращает остановленный job к жизни. Полученный FileRef не вечное право:
+каждый вызов заново проверяет scope/version. Lifecycle иscoped state подключены в основе3; конкретные media/storage/network
+адаптеры остаются будущими реализациями. Подробности — STAGE3-FOUNDATION.md.
+
+## Контракты по подсистемам
+
+| Порт | Правила, которые обязан обеспечить адаптер |
+| --- | --- |
+| IStorage | Opaque RootRef/FileRef; List limit1–256, стабильный cursor; stream принадлежит caller/scope; запрещён arbitrary filesystem доступ из UI |
+| IFileOrganization | Preview без mutations, digest+expiry5мин, snapshots исходников и target; commit перепроверяет версии/права/свободное место, collision не overwrite |
+| ISourceProvider | Поиск по source с per-source failure; ReleaseRef.Version связывает варианты с manifest; options не содержит credentials для UI |
+| IDownloads | Preview не стартует engine; enqueue только актуального plan; FIFO1 active по умолчанию; pause/cancel — intent с expected version; наблюдение snapshot+event |
+| IPlayback | Только ready/проверенный authorized peer; seek может уменьшать позицию; session owns native backend; UI controls вне native surface; tracks/rate/delays сообщают unsupported |
+| IDocuments | Save на base revision создаёт новый immutable asset; validate/reopen перед commit; concurrent heads оба сохраняются; reflow locator привязан к revision |
+| IPlatformServices | Picker только по действию пользователя, отмена без прав; schedule сообщает реальное состояние ОС, не обещает вечный background; browser HTTPS в отдельном profile |
+| IPeers | Discovery не trust; Begin/Confirm по SECURITY; права направленные, grant scope проверяет принимающая сторона; revoke закрывает sessions |
+
+Дополнительные backend ports (внутренний adapters layer): `IVideoSurface`
+создаёт native view на UI thread; `IPdfRenderer` выдаёт bounded page frame
+(max16Мп/64МиБ); `IPdfEditor` выдаёт проверяемую staging copy; `IBookParser`
+выдаёт manifest/spine/resource IDs; `IBrowserSession` отделяет site и book
+profiles. Эти платформенные handles **не сериализуются** и не часть extension SDK.
+
+File plan выполняется журналом шагов: copy-to-staging → fsync → hash/size verify
+→ atomic destination commit, если поддерживается → verify destination → удалить
+исходник только при неизменном fingerprint. Cross-volume/SAF rename не считается
+атомарным. При crash recovery проверяет журнал и реальное содержимое; не удаляет
+единственную проверенную копию. Cancel после частичного commit возвращает список
+завершённых шагов, не рисует фиктивный полный rollback.
+
+PDF edit следует тому же copy-on-write, но старый asset никогда не удаляется
+в save. Book position: EPUB spine+element+text-offset+quote, FB2 section+paragraph
++quote; fallback quote search сообщает неопределённость, не перескакивает молча.
+
+## Wire profile и совместимость
+
+JSON UTF-8 без duplicate keys/NaN; max nesting32. Envelope:
+`apiMajor:1, apiMinor:0, requestId:UUID, deadlineUtc:UTC, payload:{...}`.
+UUID canonical lower-case D; hashes lower-case hex64; int64 — canonical decimal
+strings без `+`, leading zero и exponent (signed только для delays).
+Bytes/positions/counters не превращаются в JavaScript Number.
+Canonical payload: объекты сортируются по Unicode scalar key order, без whitespace,
+строки JSON escaped, числа в командах только bounded int32; большие значения
+строки. Array order сохраняется; grants перед hashing сортируются right/scope.
+
+Major mismatch →426 с supported ranges до исполнения; unknown optional поля
+minor игнорируются в data DTO. Security/manifest/portable UI fields — closed
+schemas: неизвестные права/исполняемые поля отвергаются. v1.0 host не принимает
+manifest minMinor>0. API version не версия программы по кварталам.
+
+Планы и permissions нельзя «доказать» отрисованной кнопкой: та же проверка
+исполняется в application service, включая вызов через peer или модуль.
+Формальный reference формат portable UI — [PORTABLE-UI](PORTABLE-UI.md).
+
+
+Реализованная часть: [основа3](STAGE3-FOUNDATION.md).

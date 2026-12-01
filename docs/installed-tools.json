@@ -1,0 +1,365 @@
+[
+  {
+    "sha256": "BFE6EADB245DC8213E0D3FEEA316B520CB2AAE92F5667FFD76059BA6B05C430C",
+    "archive": "C:\\Users\\nub99\\Desktop\\cmake-4.5.1-windows-x86_64.zip",
+    "source": "https://cmake.org/download/",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\cmake-4.5.1-windows-x86_64",
+    "uninstall": "Удалить только dev-tools/cmake-4.5.1-windows-x86_64; архив на рабочем столе — отдельно",
+    "version": "4.5.1",
+    "status": "project-copy-removed",
+    "name": "CMake",
+    "status_before_cleanup": "installed-version-output-verified",
+    "cleanup_date": "2026-11-29",
+    "cleanup_report": "docs/LEGACY-CLEANUP.md",
+    "desktop_source_status": "absent-on-recheck-2026-11-29-not-deleted-in-this-session"
+  },
+  {
+    "sha256": "7E96DAC9569F350C4E328BE9F4A53ED18175EBFEEC3E997CDD16832582CEB71E",
+    "source": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/",
+    "name": "Qt Base",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\qt\\6.12.1\\msvc2022_64",
+    "archive": "C:\\Users\\nub99\\Desktop\\6.12.1-0-202611180427qtbase-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+    "version": "6.12.1 MSVC2022 x64",
+    "status": "project-copy-removed",
+    "mirror": "https://ftp.fau.de/qtproject/",
+    "uninstall": "Удалить только dev-tools/qt/6.12.1; архив на рабочем столе — отдельно",
+    "status_before_cleanup": "extracted-checksum-verified-not-built",
+    "cleanup_date": "2026-11-29",
+    "cleanup_report": "docs/LEGACY-CLEANUP.md",
+    "desktop_source_status": "absent-on-recheck-2026-11-29-not-deleted-in-this-session"
+  },
+  {
+    "source": "https://aka.ms/vs/17/release/vs_buildtools.exe",
+    "target": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\msvc",
+    "original": "C:\\Users\\nub99\\Desktop\\vs_BuildTools.exe",
+    "signature": "Microsoft Corporation, Valid",
+    "name": "Microsoft Build Tools",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\installers\\vs_BuildTools.exe",
+    "version": "Visual Studio 2022 bootstrapper",
+    "status": "project-copy-removed",
+    "uninstall": "Компилятор не подтверждён как установленный. Копии bootstrapper можно удалить; если появится установленный экземпляр, удалять через Visual Studio Installer только экземпляр с указанным target.",
+    "status_before_cleanup": "installation-cancelled-exit-1602",
+    "cleanup_date": "2026-11-29",
+    "cleanup_report": "docs/LEGACY-CLEANUP.md",
+    "desktop_source_status": "absent-on-recheck-2026-11-29-not-deleted-in-this-session"
+  },
+  {
+    "name": "Qt Declarative / QML",
+    "target": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\qt\\6.12.1\\msvc2022_64",
+    "version": "6.12.1",
+    "uninstall": "Удалить dev-tools/qt/6.12.1 и локальные архивы после остановки процессов.",
+    "expected_sha256": "00e0c3b59893fdb19379a50d695a795ba0264c5038c99b6f291f5b42752ebbe1",
+    "expected_archive": "6.12.1-0-202611180427qtdeclarative-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z",
+    "status": "project-copy-removed",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\qt\\6.12.1\\msvc2022_64",
+    "archive": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\downloads\\qtdeclarative-msvc2022-6.12.1.7z",
+    "sha256": "00e0c3b59893fdb19379a50d695a795ba0264c5038c99b6f291f5b42752ebbe1",
+    "status_before_cleanup": "installed-and-runtime-tested-offscreen",
+    "cleanup_date": "2026-11-29",
+    "cleanup_report": "docs/LEGACY-CLEANUP.md"
+  },
+  {
+    "uninstall": "Установленных пакетов этим способом не подтверждено",
+    "target": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\python-packages",
+    "name": "cmake/ninja/aqtinstall through pip",
+    "log": "validation/python-tools-install.log",
+    "status": "failed-no-packages-installed"
+  },
+  {
+    "path": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.28f1\\Editor\\Data\\Tools\\7z.exe",
+    "version": "26.05",
+    "name": "7-Zip from existing Unity",
+    "uninstall": "Не удалять при очистке проекта",
+    "status": "preexisting-reused-not-installed"
+  },
+  {
+    "name": "MinGW GCC",
+    "version": "15.1.0, x86_64-posix-seh-rev0",
+    "status": "project-copy-removed",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\mingw",
+    "archive": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\downloads\\mingw1510.7z",
+    "sha256": "23250e2bb68d8e9a54170975d0027a405175c7ed01b397ffe72e2e89bfe00ed3",
+    "source": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/tools_mingw1510/qt.tools.win64_mingw1510/",
+    "uninstall": "Удалить dev-tools/mingw и архив. Глобальный PATH не менялся.",
+    "status_before_cleanup": "installed-and-build-tested",
+    "cleanup_date": "2026-11-29",
+    "cleanup_report": "docs/LEGACY-CLEANUP.md"
+  },
+  {
+    "name": "SQLite native DLL",
+    "version": "3.53.3; NuGet package 2.1.12",
+    "status": "preexisting-reused-not-installed",
+    "path": "C:\\Users\\nub99\\.nuget\\packages\\sqlitepclraw.lib.e_sqlite3\\2.1.12\\runtimes\\win-x64\\native\\e_sqlite3.dll",
+    "uninstall": "Не удалять при очистке проекта."
+  },
+  {
+    "name": "WebView2 SDK",
+    "version": "1.0.3179.45",
+    "status": "preexisting-reused-not-installed",
+    "path": "C:\\Users\\nub99\\.nuget\\packages\\microsoft.web.webview2\\1.0.3179.45",
+    "uninstall": "Не удалять при очистке проекта."
+  },
+  {
+    "name": "WebView2 test profile",
+    "status": "project-copy-removed",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\build-native\\webview-profile",
+    "uninstall": "Удалить вместе с build-native после завершения тестовых процессов WebView2.",
+    "status_before_cleanup": "generated-test-data",
+    "cleanup_date": "2026-11-29",
+    "cleanup_report": "docs/LEGACY-CLEANUP.md"
+  },
+  {
+    "name": "Oracle JDK",
+    "version": "27.0.1.1",
+    "status": "preexisting-reused-not-installed",
+    "path": "C:/Program Files/Java/jdk-27.0.1.1",
+    "purpose": "Windows JVM/JNI boundary probe only; Android build JDK not selected",
+    "uninstall": "Не удалять при очистке проекта."
+  },
+  {
+    "name": "PyMuPDF / MuPDF",
+    "version": "1.28.2 / 1.28.2",
+    "status": "preexisting-reused-not-installed",
+    "path": "C:/Users/nub99/AppData/Local/Programs/Python/Python312/Lib/site-packages/pymupdf",
+    "purpose": "Document-engine feasibility probe, not a product dependency or native C++ SDK",
+    "uninstall": "Не удалять при очистке проекта."
+  },
+  {
+    "name": ".NET SDK",
+    "version": "10.0.401",
+    "status": "preexisting-reused-not-installed",
+    "path": "C:/Program Files/dotnet",
+    "uninstall": "Не удалять при очистке проекта.",
+    "purpose": "Selected C# stack; SDK pinned in global.json"
+  },
+  {
+    "name": "Microsoft.Data.Sqlite",
+    "version": "10.0.12",
+    "status": "preexisting-reused-not-installed",
+    "path": "C:/Users/nub99/.nuget/packages/microsoft.data.sqlite/10.0.12",
+    "uninstall": "Не удалять глобальный NuGet-кэш при очистке проекта.",
+    "purpose": "C# feasibility probe"
+  },
+  {
+    "name": "C# feasibility build outputs and WebView2 test profile",
+    "status": "generated-test-data",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\build-dotnet",
+    "additional_paths": [
+      "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\probes\\csharp-webview\\bin",
+      "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\probes\\csharp-webview\\obj",
+      "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\probes\\dependencies\\obj"
+    ],
+    "uninstall": "Удалить только указанные build/obj/bin/profile каталоги после завершения тестовых процессов. Исходники и validation отчёты сохранить.",
+    "packages_restore_status": "PASS; user normal PowerShell restore, then offline integration builds"
+  },
+  {
+    "name": "C# desktop dependency set",
+    "version": "46 resolved desktop packages; Jint4.18.1 / Acornima1.9.1 included",
+    "source": "https://api.nuget.org/v3/index.json plus preexisting readonly fallback cache",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\build-dotnet\\packages",
+    "status": "restored-and-windows-linux-probed",
+    "inventory": "validation/csharp-package-inventory.json",
+    "uninstall": "Remove only project-local build-dotnet/packages when no probe/build uses it; never remove shared global cache"
+  },
+  {
+    "name": "Project-local .NET SDK",
+    "version": "10.0.401",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\dotnet",
+    "source": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.401/dotnet-sdk-10.0.401-win-x64.zip",
+    "status": "sha512-verified-local-install",
+    "uninstall": "Remove only media-hub/dev-tools/dotnet and its SDK archive after stopping project processes; shared SDK is untouched"
+  },
+  {
+    "name": "Project-local .NET Android workload",
+    "version": "35.0.105, 36.1.2",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\dotnet\\packs\\Microsoft.Android.Sdk.Windows",
+    "source": "Official NuGet via local dotnet workload install android --skip-manifest-update",
+    "status": "installed",
+    "uninstall": "Use dev-tools/dotnet/dotnet.exe workload uninstall android or remove project-local dev-tools/dotnet; never delete shared Program Files packs"
+  },
+  {
+    "name": "Project-local Android 36 x86_64 image",
+    "version": "API36 default x86_64, revision2, extension17",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\android-sdk\\system-images\\android-36\\default\\x86_64",
+    "source": "Official Google SDK repository via sdkmanager",
+    "status": "installed-x86_64-runtime-verified",
+    "uninstall": "Remove only the indicated project-local directory and media-hub/dev-tools/android-avd after stopping emulator"
+  },
+  {
+    "name": "Project-local QEMU",
+    "version": "QEMU emulator version 11.1.0 (v11.1.0-12130-ge470268ff4)",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\qemu",
+    "source": "https://qemu.weilnetz.de/w64/qemu-w64-setup-20260811.exe",
+    "status": "installed-linux-vm-run-verified",
+    "uninstall": "Stop owned VM, then remove only this media-hub/dev-tools directory and its project download archives"
+  },
+  {
+    "name": "Project-local Debian Linux VM",
+    "version": "Debian 13 trixie cloud image, 2026-11-23, amd64",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\linux-vm",
+    "source": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2",
+    "status": "installed-linux-native-probes-verified",
+    "uninstall": "Stop owned VM, then remove only this media-hub/dev-tools directory and its project download archives"
+  },
+  {
+    "name": "Android preparation dependency set",
+    "version": "95 resolved packages; VideoLAN.LibVLC.Android3.7.0-beta candidate",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\build-dotnet\\packages",
+    "source": "Official NuGet restore; probes/android/packages.lock.json",
+    "status": "arm64-physical-and-x86_64-4KB-16KB-emulators-verified",
+    "inventory": "validation/android-package-inventory.json",
+    "uninstall": "Remove only project-local build-dotnet/packages when no build/probe uses it; preserve global cache"
+  },
+  {
+    "name": "Linux SDK inside project VM",
+    "version": "10.0.401 / runtime10.0.12",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\linux-vm\\mediahub.qcow2",
+    "guest_path": "/home/mediahub/media-hub/dev-tools/dotnet",
+    "source": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.401/dotnet-sdk-10.0.401-linux-x64.tar.gz",
+    "archive": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\downloads\\dotnet-sdk-linux-x64.tar.gz",
+    "status": "sha512-verified-and-build-run-probed",
+    "uninstall": "Shut down owned VM, remove its project-local disk/SDK archive or only its guest SDK directory"
+  },
+  {
+    "name": "Linux native dependencies inside project VM",
+    "version": "Debian13: libVLC3.0.24; WPE WebKit2.48.3; Xvfb/Openbox and transitive apt packages",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\linux-vm\\mediahub.qcow2",
+    "source": "Official Debian trixie apt repositories; full versions in validation/linux-vm/debian-packages.tsv",
+    "status": "native-probes-verified-in-vm-only",
+    "uninstall": "Shut down owned VM and remove only its project-local virtual disk; no corresponding Windows installation"
+  },
+  {
+    "name": "VideoLAN3.7beta comparison archive",
+    "version": "3.7.0-beta",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\downloads\\videolan.libvlc.android.3.7.0-beta.nupkg",
+    "source": "https://api.nuget.org/v3-flatcontainer/videolan.libvlc.android/3.7.0-beta/videolan.libvlc.android.3.7.0-beta.nupkg",
+    "status": "downloaded-for-ELF-comparison-now-active-Android-probe-candidate",
+    "uninstall": "Remove only this project-local comparison archive; NuGet package cache is recorded separately"
+  },
+  {
+    "name": "Project-local Android Emulator",
+    "version": "37.3.10",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\android-sdk\\emulator",
+    "source": "Official Google SDK repository via sdkmanager",
+    "status": "x86_64-4KB-and-16KB-runtime-verified",
+    "uninstall": "Remove only the indicated project-local directory and media-hub/dev-tools/android-avd after stopping emulator"
+  },
+  {
+    "name": "Project-local Android 36 16KB x86_64 image",
+    "version": "API36 google_apis_ps16k x86_64 revision7; PAGE_SIZE16384",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\android-sdk\\system-images\\android-36\\google_apis_ps16k\\x86_64",
+    "source": "Official Google SDK repository via sdkmanager",
+    "status": "native-and-virtual-peer-runtime-verified",
+    "uninstall": "Remove only the indicated project-local directory and media-hub/dev-tools/android-avd after stopping emulator"
+  },
+  {
+    "name": "Media Hub preparation APK on physical Android",
+    "version": "2026.4.9.1 (versionCode1), ARM64; stage1 runtime probes PASS",
+    "path": "Android package ru.gordry.mediahub.preparation",
+    "device": "Nothing A069P, Android17/API37, PAGE_SIZE4096",
+    "source": "Project-local signed APK; validation/android-local-build.json has SHA256",
+    "status": "physical-native-SAF-background-Doze-LAN-reconnect-verified-then-uninstalled",
+    "uninstall": "adb uninstall ru.gordry.mediahub.preparation removes only this probe and its app-private data; public SAF fixture folder is separate",
+    "source_apk_sha256": "f2db0c614280e0ff94fc5f6ee121c9f3d8ff5e0e771b2670e0cd61927d74332a",
+    "removed_on": "2026-11-29",
+    "cleanup_evidence": "validation/android-physical-cleanup.json"
+  },
+  {
+    "name": "Project-local Android SDK",
+    "version": "Pkg.UserSrc=false\nPkg.Revision=36.0.0",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\android-sdk",
+    "source": "Official .NET Android InstallAndroidDependencies target; validation/android-local-0.log",
+    "status": "installed-build-verified",
+    "uninstall": "Remove only this media-hub/dev-tools directory and related project download archives after stopping probe processes"
+  },
+  {
+    "name": "Project-local Microsoft JDK",
+    "version": "IMPLEMENTOR=\"Microsoft\"\nIMPLEMENTOR_VERSION=\"Microsoft-10800295\"\nJAVA_RUNTIME_VERSION=\"17.0.14+7-LTS\"\nJAVA_VERSION=\"17.0.14\"\nJAVA_VERSION_DATE=\"2025-01-21\"\nLIBC=\"default\"\nMODULES=\"java.base java.compiler java.datatransfer java.xml java.prefs java.desktop java.instrument java.logging java.management java.security.sasl java.naming java.rmi java.management.rmi java.net.http java.scripting java.security.jgss java.transaction.xa java.sql java.sql.rowset java.xml.crypto java.se java.smartcardio jdk.accessibility jdk.internal.jvmstat jdk.attach jdk.charsets jdk.compiler jdk.crypto.ec jdk.crypto.cryptoki jdk.crypto.mscapi jdk.dynalink jdk.internal.ed jdk.editpad jdk.hotspot.agent jdk.httpserver jdk.incubator.foreign jdk.incubator.vector jdk.internal.le jdk.internal.opt jdk.internal.vm.ci jdk.internal.vm.compiler jdk.internal.vm.compiler.management jdk.jartool jdk.javadoc jdk.jcmd jdk.management jdk.management.agent jdk.jconsole jdk.jdeps jdk.jdwp.agent jdk.jdi jdk.jfr jdk.jlink jdk.jpackage jdk.jshell jdk.jsobject jdk.jstatd jdk.localedata jdk.management.jfr jdk.naming.dns jdk.naming.rmi jdk.net jdk.nio.mapmode jdk.random jdk.sctp jdk.security.auth jdk.security.jgss jdk.unsupported jdk.unsupported.desktop jdk.xml.dom jdk.zipfs\"\nOS_ARCH=\"x86_64\"\nOS_NAME=\"Windows\"\nSOURCE=\".:git:261f4ed0a496\"",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\jdk",
+    "source": "Official .NET Android InstallAndroidDependencies target; validation/android-local-0.log",
+    "status": "installed-build-verified",
+    "uninstall": "Remove only this media-hub/dev-tools directory and related project download archives after stopping probe processes"
+  },
+  {
+    "name": "Workspace-local UI UX Pro Max skill",
+    "version": "commit 8dcc92c1970fa40d204dcdcce42bda9862371501",
+    "path": "C:/Users/nub99/Documents/pet-projects/ui-ux-pro-max-skill",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/8dcc92c1970fa40d204dcdcce42bda9862371501",
+    "archive": "dev-tools\\downloads\\ui-ux-pro-max-8dcc92c1970fa40d204dcdcce42bda9862371501.zip",
+    "archive_sha256": "3290332295ff6734311751f1432c63df83f0c4c21bb438987776dd1eed1f7740",
+    "status": "updated-20261130-search-smoke-pass",
+    "previous_commit": "968fb3156775cd86f2b2be8652fa25971b9ecacd",
+    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261130-968fb3156775",
+    "uninstall": "Remove only the workspace ui-ux-pro-max-skill directory when no project uses it; rollback by moving current aside and restoring the recorded backup. Do not remove other projects/tools."
+  },
+  {
+    "name": "Media Hub native design prototype B",
+    "version": "2026.4.9.3; Avalonia12.1.6",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\probes\\design\\bin\\Release\\net10.0",
+    "source": "Own repository probes/design, reused pinned NuGet Avalonia dependencies; no installer/global registration",
+    "status": "historical-B2-build-pass-overlay-smoke-only-not-design-D",
+    "evidence": "validation/design-b2-build.log",
+    "uninstall": "Close only this design window, then remove only probes/design/bin and obj to discard build artifacts; preserve source and design snapshots unless explicitly removing this prototype."
+  },
+  {
+    "name": "Media Hub HTML design D and vendored design assets",
+    "version": "2026.4.9.5; Tabler Icons3.54.0; Golos Text variable",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\docs\\design\\direction-d",
+    "source": "Own code; official npm Tabler tarball, google/fonts, attributed Blender Commons images and previous NASA original",
+    "status": "visual-direction-accepted-Edge-smoke-verified",
+    "evidence": "validation/design-d-review.json",
+    "asset_inventory": "validation/design-d-assets.json",
+    "download_cache": "dev-tools/downloads/design-d",
+    "uninstall": "Stop only its scoped preview; remove only docs/design/direction-d and dev-tools/downloads/design-d if discarding this source/artifact. No OS installation or global fonts were added."
+  },
+  {
+    "name": "Media Hub modular Avalonia foundation",
+    "version": "2026.4.9.12; UI API1.2; service API1.1; Avalonia12.1.6",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\src\\MediaHub.Desktop\\bin\\Release\\net10.0",
+    "source": "Own src,SQLite profile,managed lifecycle and three separately built extensions",
+    "status": "Release0/0,31foundation+20runtime+32UI/304layouts PASS; native close/settings/user-reviewed tray and clean Windows Sandbox PASS; remote CI pending repository",
+    "evidence": "validation/close-choice-native-review.json",
+    "profile": "%LOCALAPPDATA%/MediaHub (override --profile)",
+    "uninstall": "Close only MediaHub.Desktop; preserve profile if needed; remove exact src/tests bin and obj build artifacts only. dev-tools/generated-extension-smoke is an owned test fixture. Do not remove shared tools or source/validation."
+  },
+  {
+    "name": "Avalonia.Headless test dependency",
+    "version": "12.1.6",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\build-dotnet\\packages\\avalonia.headless\\12.1.6",
+    "source": "NuGet official feed, project locked restore",
+    "download_cache": "dev-tools\\downloads\\avalonia.headless.12.1.6.nupkg",
+    "sha256": "f9653b4f784d0a49dd54f5d573a172123d1532169f213c604677468d63a984de",
+    "status": "compiled-and-headless-Skia-tests-pass; test-only, not shipped runtime",
+    "uninstall": "Remove only tests/MediaHub.Design.Tests build output and the exact build-dotnet/packages/avalonia.headless/12.1.6 package/cache archive when no longer needed; preserve test sources and validation."
+  },
+  {
+    "name": "Literata embedded font",
+    "version": "Version 3.103;gftools[0.9.29]",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\src\\MediaHub.Desktop\\Assets\\Fonts\\Literata.ttf",
+    "source": "https://github.com/google/fonts/tree/4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9/ofl/literata",
+    "license": "OFL-1.1",
+    "evidence": "validation/typography-font-assets.json",
+    "download_cache": "dev-tools\\downloads\\fonts\\literata\\4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9",
+    "status": "Embedded app resource; Unicode and real glyph resolution verified; no OS font installation",
+    "uninstall": "Remove only this font/OFL asset and its explicit project resource reference if retiring it, update typography roles and rebuild. No system fonts were installed; preserve license evidence."
+  },
+  {
+    "name": "Microsoft.Data.Sqlite profile runtime",
+    "version": "10.0.12; SQLitePCLRaw2.1.12",
+    "path": "C:/Users/nub99/Documents/pet-projects/media-hub/build-dotnet/packages/microsoft.data.sqlite/10.0.12",
+    "source": "Official NuGet, locked source project graph",
+    "download_cache": "dev-tools/downloads/stage3-nuget",
+    "evidence": "validation/stage3-downloads.json",
+    "status": "Used by MediaHub.Infrastructure; no global installation",
+    "uninstall": "Close Media Hub, preserve %LOCALAPPDATA%/MediaHub; remove only exact project package cache/download copies when retiring this dependency."
+  },
+  {
+    "name": ".NET self-contained Windows runtime pack",
+    "version": "10.0.12 win-x64",
+    "path": "C:/Users/nub99/Documents/pet-projects/media-hub/build-dotnet/packages/microsoft.netcore.app.runtime.win-x64/10.0.12",
+    "source": "Official NuGet runtime pack, pinned publish graph",
+    "download_cache": "dev-tools/downloads/stage3-nuget/microsoft.netcore.app.runtime.win-x64/10.0.12",
+    "status": "Bundled only in owned artifacts/MediaHub-2026.4.9.11-win-x64-*; no global runtime installation",
+    "uninstall": "Close only this package instance; remove the exact owned artifact directory/archive and runtime pack cache if no longer needed. Preserve separate profile."
+  }
+]

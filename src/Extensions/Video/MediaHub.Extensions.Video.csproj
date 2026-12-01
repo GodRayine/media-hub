@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><EnableDynamicLoading>true</EnableDynamicLoading></PropertyGroup><ItemGroup><ProjectReference Include="../../MediaHub.Extensibility/MediaHub.Extensibility.csproj" /></ItemGroup></Project>

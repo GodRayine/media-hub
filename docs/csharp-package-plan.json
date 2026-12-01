@@ -1,0 +1,126 @@
+{
+  "date": "2026-11-29",
+  "status": "stage1-preparation-complete-windows-linux-android-physical-verified",
+  "sdk": "10.0.401",
+  "tfm": "net10.0",
+  "installed_sdk_reused": true,
+  "proposed_packages": [
+    {
+      "id": "Avalonia.Desktop",
+      "version": "12.1.6",
+      "primary_license": "MIT",
+      "purpose": "UI and native desktop backends",
+      "preexisting_cached": false,
+      "nuget": "https://www.nuget.org/packages/Avalonia.Desktop/12.1.6",
+      "binary_and_transitive_license_audit_complete": false,
+      "resolved_in_desktop_lockfile": true
+    },
+    {
+      "id": "Avalonia.Themes.Fluent",
+      "version": "12.1.6",
+      "primary_license": "MIT",
+      "purpose": "UI controls theme",
+      "preexisting_cached": false,
+      "nuget": "https://www.nuget.org/packages/Avalonia.Themes.Fluent/12.1.6",
+      "binary_and_transitive_license_audit_complete": false,
+      "resolved_in_desktop_lockfile": true
+    },
+    {
+      "id": "Avalonia.Controls.WebView",
+      "version": "12.1.2",
+      "primary_license": "MIT",
+      "purpose": "Native embedded browser",
+      "preexisting_cached": false,
+      "nuget": "https://www.nuget.org/packages/Avalonia.Controls.WebView/12.1.2",
+      "binary_and_transitive_license_audit_complete": false,
+      "resolved_in_desktop_lockfile": true
+    },
+    {
+      "id": "LibVLCSharp.Avalonia",
+      "version": "3.10.2",
+      "primary_license": "LGPL-2.1",
+      "purpose": "Desktop video host verified; Android uses a separate native adapter also verified",
+      "preexisting_cached": false,
+      "nuget": "https://www.nuget.org/packages/LibVLCSharp.Avalonia/3.10.2",
+      "binary_and_transitive_license_audit_complete": false,
+      "resolved_in_desktop_lockfile": true
+    },
+    {
+      "id": "MonoTorrent",
+      "version": "3.0.2",
+      "primary_license": "MIT",
+      "purpose": "Torrent engine",
+      "preexisting_cached": false,
+      "nuget": "https://www.nuget.org/packages/MonoTorrent/3.0.2",
+      "binary_and_transitive_license_audit_complete": false,
+      "resolved_in_desktop_lockfile": true
+    },
+    {
+      "id": "KillerPdf.Engine",
+      "version": "1.9.7",
+      "primary_license": "MPL-2.0",
+      "purpose": "Managed PDF editing candidate verified on Windows/Linux/Android; Android excludes incompatible native assets and uses OS PdfRenderer",
+      "preexisting_cached": false,
+      "nuget": "https://www.nuget.org/packages/KillerPdf.Engine/1.9.7",
+      "binary_and_transitive_license_audit_complete": false,
+      "resolved_in_desktop_lockfile": true
+    },
+    {
+      "id": "VersOne.Epub",
+      "version": "3.3.6",
+      "primary_license": "Unlicense",
+      "purpose": "EPUB parser candidate, not a renderer",
+      "preexisting_cached": false,
+      "nuget": "https://www.nuget.org/packages/VersOne.Epub/3.3.6",
+      "binary_and_transitive_license_audit_complete": false,
+      "resolved_in_desktop_lockfile": true
+    },
+    {
+      "id": "Microsoft.Data.Sqlite",
+      "version": "10.0.12",
+      "primary_license": "MIT",
+      "purpose": "Local SQLite provider, offline probe passed",
+      "preexisting_cached": true,
+      "nuget": "https://www.nuget.org/packages/Microsoft.Data.Sqlite/10.0.12",
+      "binary_and_transitive_license_audit_complete": false,
+      "resolved_in_desktop_lockfile": true
+    },
+    {
+      "id": "Jint",
+      "version": "4.18.1",
+      "primary_license": "BSD-2-Clause",
+      "purpose": "Bounded script runtime probe on Windows/Linux/Android",
+      "resolved_in_desktop_lockfile": true
+    }
+  ],
+  "fb2": "XML provider + safe HTML/CSS/WebView fixture validated; product reader remains stage8",
+  "android": {
+    "tfm_candidate": "net10.0-android36.0",
+    "workload": "android",
+    "probe_minimum_api": 24,
+    "emulator_runtime_verified": true,
+    "physical_arm64_runtime_verified": true,
+    "native_vlc_candidate": "VideoLAN.LibVLC.Android 3.7.0-beta",
+    "native_killerpdf_assets_excluded": true,
+    "system_pdf_renderer_probed": true,
+    "emulator_16k_runtime_verified": true,
+    "emulator_page_size": 16384,
+    "install_mode": "ordinary-full-APK--no-incremental",
+    "peer_fixture_configuration": "app-owned temporary files, not embedded assets",
+    "physical_api": 37,
+    "physical_page_size": 4096,
+    "physical_saf_verified": true,
+    "physical_background_doze_verified": true,
+    "physical_lan_discovery_and_reconnect_verified": true,
+    "physical_evidence": "validation/preparation-summary.json",
+    "temporary_probe_removed_after_validation": true,
+    "product_target37_permission_flow_verified": false
+  },
+  "restore_evidence": "validation/csharp-dependencies.json",
+  "resolved_lockfile": "probes/dependencies/packages.lock.json",
+  "inventory": "validation/csharp-package-inventory.json",
+  "android_inventory": "validation/android-package-inventory.json",
+  "stage1_complete": true,
+  "stage2_started": true,
+  "architecture_draft": "docs/architecture/README.md"
+}

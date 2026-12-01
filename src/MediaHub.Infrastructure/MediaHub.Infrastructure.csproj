@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup>
+<ProjectReference Include="../MediaHub.Application.Contracts/MediaHub.Application.Contracts.csproj" />
+<PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
+</ItemGroup></Project>

@@ -1,0 +1,13 @@
+<Solution>
+  <Project Path="src/Extensions/Documents/MediaHub.Extensions.Documents.csproj" />
+  <Project Path="src/Extensions/Video/MediaHub.Extensions.Video.csproj" />
+  <Project Path="src/MediaHub.Desktop/MediaHub.Desktop.csproj" />
+  <Project Path="src/MediaHub.Extensibility/MediaHub.Extensibility.csproj" />
+  <Project Path="src/MediaHub.Hosting/MediaHub.Hosting.csproj" />
+  <Project Path="tests/MediaHub.Foundation.Tests/MediaHub.Foundation.Tests.csproj" />
+  <Project Path="src/Extensions/media.devices/MediaHub.Extensions.MediaDevices.csproj" />
+  <Project Path="src/MediaHub.Application.Contracts/MediaHub.Application.Contracts.csproj" />
+  <Project Path="tests/MediaHub.Design.Tests/MediaHub.Design.Tests.csproj" />
+  <Project Path="src/MediaHub.Infrastructure/MediaHub.Infrastructure.csproj" />
+  <Project Path="tests/MediaHub.Runtime.Tests/MediaHub.Runtime.Tests.csproj" />
+</Solution>

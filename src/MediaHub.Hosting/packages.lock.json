@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "mediahub.application.contracts": {
+        "type": "Project"
+      },
+      "mediahub.extensibility": {
+        "type": "Project",
+        "dependencies": {
+          "MediaHub.Application.Contracts": "[2026.4.9.12, )"
+        }
+      }
+    }
+  }
+}

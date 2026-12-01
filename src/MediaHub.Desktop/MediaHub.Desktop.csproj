@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>WinExe</OutputType><RuntimeIdentifiers>win-x64</RuntimeIdentifiers><RuntimeFrameworkVersion>10.0.12</RuntimeFrameworkVersion><AssemblyName>MediaHub.Desktop</AssemblyName></PropertyGroup>
+ <ItemGroup>
+  <ProjectReference Include="../MediaHub.Extensibility/MediaHub.Extensibility.csproj" />
+  <ProjectReference Include="../MediaHub.Hosting/MediaHub.Hosting.csproj" />
+  <ProjectReference Include="../MediaHub.Infrastructure/MediaHub.Infrastructure.csproj" />
+  <AvaloniaResource Include="Assets/tray.ico" />
+  <PackageReference Include="Avalonia.Desktop" Version="12.1.6" /><PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+  <AvaloniaResource Include="../../docs/design/direction-d/assets/GolosText-wght.ttf" Link="Assets/GolosText-wght.ttf" />
+  <AvaloniaResource Include="Assets/Fonts/*.ttf" />
+  <None Include="Assets/Fonts/*OFL.txt" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="../../design-system/media-hub/typography.json" Link="assets/typography.json" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="../../docs/design/direction-d/assets/*.webp" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="../../docs/design/direction-d/assets/icons/*.svg" Link="assets/icons/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="../../docs/design/direction-d/assets/*LICENSE*;../../docs/design/direction-d/assets/*OFL*;../../docs/design/direction-d/CREDITS.html" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="../../design-system/media-hub/direction-d.json" Link="assets/design-tokens.json" CopyToOutputDirectory="PreserveNewest" />
+ </ItemGroup>
+</Project>

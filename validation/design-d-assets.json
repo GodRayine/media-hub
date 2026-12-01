@@ -1,0 +1,113 @@
+[
+  {
+    "asset": "docs/design/direction-d/assets/spring.webp",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Spring2019PillarPosterBlender.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Spring2019PillarPosterBlender.jpg",
+    "attribution": "Blender Cloud",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Resized and converted to WebP. CSS may crop previews; no logo-focused derivatives.",
+    "sha256": "c9aaee0c44be3275626f2cb878c56cae3d800edeb32fcadf1bd8050e45ed6611"
+  },
+  {
+    "asset": "docs/design/direction-d/assets/sintel.webp",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Sintel_poster.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sintel_poster.jpg",
+    "attribution": "Blender Foundation / durian.blender.org",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "Resized and converted to WebP. CSS may crop previews; no logo-focused derivatives.",
+    "sha256": "361904c79e04f823b80a9e0419bac8ecf0773ad98069770f33fea6ed7bab1a72"
+  },
+  {
+    "asset": "docs/design/direction-d/assets/steel.webp",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Tos-poster.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Tos-poster.png",
+    "attribution": "Blender Foundation / mango.blender.org",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "Resized and converted to WebP. CSS may crop previews; no logo-focused derivatives.",
+    "sha256": "5776526733240704e07ed307f027a7d75bb0e18c4ae02f058a777bf1bfa29aa3"
+  },
+  {
+    "asset": "docs/design/direction-d/assets/charge.webp",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Charge_-_Blender_Open_Movie-YouTube_thumbnail.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Charge_-_Blender_Open_Movie-YouTube_thumbnail.jpg",
+    "attribution": "Blender Studio",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Resized and converted to WebP. CSS may crop previews; no logo-focused derivatives.",
+    "sha256": "8b6f2d8549c93fe2396704ac99cbad8af65679a48f60987d594248fab604d66e"
+  },
+  {
+    "asset": "docs/design/direction-d/assets/GolosText-wght.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/golostext/GolosText%5Bwght%5D.ttf",
+    "source": "https://github.com/google/fonts/tree/main/ofl/golostext",
+    "license": "SIL OFL 1.1",
+    "sha256": "7beaf350d662e9304e61f0781d90ff340ed013c04b2e56607a160db444be2a4c"
+  },
+  {
+    "asset": "docs/design/direction-d/assets/icons",
+    "url": "https://registry.npmjs.org/@tabler/icons/-/icons-3.54.0.tgz",
+    "version": "3.54.0",
+    "license": "MIT",
+    "sha256": "045a7ba97bc8950579b341075d3eee5e73e708e0c81b28cac2bd5eb3aa840e67",
+    "icons": [
+      "layout-grid",
+      "movie",
+      "books",
+      "download",
+      "world",
+      "devices",
+      "settings",
+      "search",
+      "plus",
+      "chevron-left",
+      "chevron-right",
+      "chevron-down",
+      "player-play",
+      "player-pause",
+      "x",
+      "check",
+      "dots",
+      "folder",
+      "arrow-up-right",
+      "adjustments-horizontal",
+      "list",
+      "volume",
+      "subtitles",
+      "device-desktop",
+      "device-mobile",
+      "wifi",
+      "wifi-off",
+      "file-text",
+      "refresh",
+      "arrow-left",
+      "circle-check",
+      "keyboard",
+      "sun",
+      "moon",
+      "menu-2",
+      "link",
+      "external-link"
+    ]
+  },
+  {
+    "asset": "docs/design/direction-d/assets/moon.webp",
+    "source": "https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?frame=20384&mission=AS17&roll=134",
+    "attribution": "NASA / Apollo 17 / AS17-134-20384",
+    "license": "NASA image use policy; no endorsement",
+    "changes": "Resized, WebP conversion",
+    "sha256": "539e39a891b83c79629d7c7d3dfc7a5b227c4fa05c55995d0d6417b165bcb4f4"
+  },
+  {
+    "asset": "docs/design/direction-d/assets/bunny.webp",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Big_buck_bunny_poster_big.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Big_buck_bunny_poster_big.jpg",
+    "attribution": "(c) copyright Blender Foundation | www.bigbuckbunny.org",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "changes": "Resized and converted to WebP",
+    "sha256": "e32cd4366d3d27504ffd8f2092b0aa812ec4745da2c73b18f92df87d7850e786"
+  }
+]

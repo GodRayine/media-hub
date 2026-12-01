@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="prototype-version" content="2026.4.9.4">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Media Hub / альтернативный макет C</title>
+<link rel="stylesheet" href="styles.css"><script src="data.js" defer></script><script src="views.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#workspace">К содержимому</a>
+<header class="appbar">
+ <a class="wordmark" href="#library" aria-label="Media Hub, открыть каталог">Media Hub<span>Личный архив</span></a>
+ <button class="section-switch" id="sections" aria-haspopup="dialog"><span id="current-section">Каталог</span><span aria-hidden="true">⌄</span></button>
+ <div class="appbar-actions"><button id="open-search" class="search-trigger" aria-haspopup="dialog">Найти <kbd>Ctrl K</kbd></button><button id="open-settings" class="quiet" aria-haspopup="dialog">Настройки</button></div>
+</header>
+<main id="workspace" tabindex="-1"></main>
+<footer class="task-dock">
+ <button id="open-queue" aria-expanded="false" aria-controls="queue-panel"><span class="activity-mark" aria-hidden="true"></span><span id="queue-caption">Загрузки: 1 активная</span><span class="dock-speed">6,2 МБ/с</span><span aria-hidden="true">⌃</span></button>
+ <span class="demo-note">Макет C. Данные примера.</span>
+ <button id="toggle-network" class="quiet">Домашняя сеть</button>
+</footer>
+<section id="queue-panel" class="queue-panel" aria-labelledby="queue-heading" hidden>
+ <header class="panel-heading"><div><h2 id="queue-heading">Очередь на устройстве</h2><p>Задания остаются доступны при переходе между разделами.</p></div><button id="close-queue" class="quiet" aria-label="Свернуть очередь">Свернуть</button></header>
+ <div id="queue-body"></div>
+</section>
+<dialog id="navigation" class="directory" aria-labelledby="nav-heading">
+ <header class="dialog-heading"><h2 id="nav-heading">Открыть раздел</h2><button data-close class="quiet">Закрыть</button></header>
+ <div class="directory-grid">
+  <section><h3>Мои материалы</h3><button data-route="library"><strong>Каталог</strong><span>Локальные файлы и доступные копии</span></button><button data-route="documents"><strong>Документы</strong><span>PDF, EPUB и FB2</span></button></section>
+  <section><h3>Получение и обмен</h3><button data-route="sources"><strong>Источники</strong><span>Поиск релизов и выбор серий</span></button><button data-route="devices"><strong>Устройства</strong><span>Доступ к домашней библиотеке</span></button></section>
+  <section><h3>Приложение</h3><button data-route="extensions"><strong>Расширения</strong><span>Источники и дополнительные разделы</span></button><button data-queue><strong>Загрузки</strong><span>Открыть нижнюю панель очереди</span></button></section>
+ </div>
+</dialog>
+<dialog id="command-search" class="command-palette" aria-labelledby="search-heading">
+ <header class="dialog-heading"><h2 id="search-heading">Найти в архиве</h2><button data-close class="quiet">Закрыть</button></header>
+ <label for="command-input">Название материала или раздела</label><input id="command-input" type="search" placeholder="Например, Лунная экспедиция" autocomplete="off">
+ <div id="command-results" aria-live="polite"></div><p class="helper">Выберите результат или используйте Tab и Enter. Escape закроет поиск.</p>
+</dialog>
+<dialog id="settings" class="side-sheet" aria-labelledby="settings-heading">
+ <header class="dialog-heading"><h2 id="settings-heading">Настройки</h2><button data-close class="quiet">Готово</button></header>
+ <section class="setting-group"><h3>Оформление</h3><div class="segmented" aria-label="Тема"><button data-theme="light">Светлая</button><button data-theme="dark">Тёмная</button></div><p>Контрастные поверхности, спокойный акцент и минимум декора.</p></section>
+ <section class="setting-group"><h3>Загрузки</h3><label for="parallel">Одновременно активных заданий</label><select id="parallel"><option>1</option><option>2</option><option>3</option></select><label class="check"><input id="wifi-only" type="checkbox" checked> Передавать файлы только по Wi-Fi</label></section>
+ <section class="setting-group"><h3>Хранение</h3><p>Папка «Медиа» на этом устройстве</p><button id="demo-storage">Показать параметры папки</button><p id="storage-info" hidden>Свободно 186 ГБ. В макете используется только пример, папки не открываются.</p></section>
+</dialog>
+<dialog id="action-sheet" class="side-sheet" aria-labelledby="action-heading"><div id="action-content"></div></dialog>
+<nav class="mobile-nav" aria-label="Быстрый доступ"><button data-route="library">Каталог</button><button data-search>Найти</button><button data-queue>Задачи</button><button data-menu>Меню</button></nav>
+<div id="status" role="status" aria-live="polite" hidden></div>
+</body></html>

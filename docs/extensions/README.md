@@ -1,0 +1,106 @@
+# Основа расширений Media Hub
+
+Версия основы: **2026.4.9.12**, UI API **1.2**, .NET10, Avalonia12.1.6.
+По последнему указанию пользователя30.11.2026 все прежние media.video.* объединены
+в **media.video**. Медиатека, просмотр, организация, сайты и загрузки — внутренние
+части этого расширения. Фильмы/сериалы остаются подкатегориями медиатеки.
+Документы и чтение также объединены в media.documents; устройства — отдельный пакет.
+
+Реализация: [контракты](../../src/MediaHub.Extensibility/Contracts.cs),
+[модель представления](../../src/MediaHub.Extensibility/ViewNode.cs),
+[реестр](../../src/MediaHub.Hosting/ExtensionRegistry.cs),
+[загрузчик](../../src/MediaHub.Hosting/TrustedExtensionLoader.cs),
+[единый entry Видео](../../src/Extensions/Video/Extension.cs),
+[оболочка](../../src/MediaHub.Desktop/ShellWindow.cs).
+
+## Быстрый запуск
+
+Из корня проекта:
+
+```powershell
+python scripts/build_foundation.py
+python scripts/test_foundation.py
+python scripts/test_stage2.py
+pwsh -File scripts/run_foundation.ps1
+```
+
+Сборка использует project-local SDK и NuGet cache; системный PATH не меняется.
+Приложение: src/MediaHub.Desktop/bin/Release/net10.0/MediaHub.Desktop.exe.
+F8 сохраняет visual tree в profile/snapshots рядом со сборкой. Закрытие окна
+завершает приложение; tray/background lifecycle ещё впереди.
+
+## Состав поставки
+
+| Расширение | Что регистрирует |
+| --- | --- |
+| media.video | Раздел Видео; медиатека/фильмы/сериалы, сведения о видео, просмотр, организация, сайты/браузер, загрузки/очередь |
+| media.documents | Раздел Документы, библиотека, чтение и версии |
+| media.devices | Раздел Устройства, привязка/передача |
+
+Это **три DLL с тремя manifest**. Desktop не имеет ProjectReference на них.
+Сборщик создаёт явный extensions/catalog.json и удаляет только шесть известных
+устаревших video/reader build-пакетов. Произвольные сторонние пакеты не очищаются.
+
+В Video одна public Extension : IExtension, одна атомарная регистрация, один
+OwnerId media.video и один переключатель. LibraryFeature/PlaybackFeature/
+OrganizationFeature/SitesFeature/DownloadsFeature — internal классы в той же DLL,
+с собственным состоянием, без manifest/dependencies/независимого отключения.
+11страниц,4пункта внутренней навигации и4действия принадлежат media.video.
+Все их IDs имеют вид media.video:library.home, media.video:playback.player,
+media.video:sites.home, media.video:downloads.plan и media.video:organization.plan.
+Старые IDs media.video.<feature>:<page> заменены во всех внутренних переходах.
+Этот демонстрационный host не сохраняет page routes в профиле.
+Action slots video.playback/video.organization/video.download.plan сохранены:
+slot описывает возможность, а не пакет.
+
+## Включение и существующие настройки
+
+media.video управляет всеми видеофункциями вместе. Отключение убирает весь
+раздел/11страниц/меню/действия, включение возвращает их одним пакетом.
+Документы отключаются вместе с чтением. Устройства независимы; generic dependency API сохранён.
+Существующий флаг media.video сохраняет значение. Старые флаги media.video.* и media.documents.reader
+в extensions.json сохраняются без удаления, но не применяются: таких пакетов больше
+нет. Если media.video отсутствует, действует прежнее default enabled=true.
+Отключённый прежде отдельный плеер после объединения следует общему переключателю.
+Повреждённые preferences по-прежнему не перезаписываются.
+
+## Проверки и границы
+
+31 foundation checks включают загрузку **одного** video пакета в отдельном каталоге
+без старых DLL, единый namespace/owner, enable cycle, независимость Reader и
+генератор стороннего раздела без изменения хоста.29 UI checks/304layout cases/
+19routes/57PNG проверяют сохранённые страницы/действия и один Video toggle с
+сохранением настройки; старые disabled child flags не блокируют единый пакет.
+[Тесты](../../validation/foundation-tests.json),
+[UI-проверки](../../validation/stage2-tests.json),
+[Windows review](../../validation/video-consolidation-native-review.json).
+История.9 до объединения: validation/history/video-before-consolidation-2026.4.9.9.zip.
+
+Это UI fixtures без libVLC/torrent/WebView/PDF/peer backend. SQLite уже хранит настройки и scoped state, но не медиакаталог.
+Общие storage/queue/transport остаются сервисами платформы, подключение typed
+async lifecycle/services — этап3: [PORTS](../architecture/PORTS.md),
+[контракты](../../src/MediaHub.Application.Contracts/Ports.cs).
+Текущий trusted .NET delegate API не sandbox. Android/static builtins и
+[portable UI](../architecture/PORTABLE-UI.md) проверяются отдельно.
+
+## Разработчикам
+
+- [Создать расширение](GETTING-STARTED.md): генератор и минимальный пример.
+- [API и правила](API.md): registration/context/views/actions/lifecycle.
+- [Пакеты](PACKAGES.md): доверие, совместимость и каталог.
+- [STYLE-GUIDE](../design/STYLE-GUIDE.md), [tokens](../../design-system/media-hub/typography.json).
+
+Сторонние функциональные расширения по-прежнему поддерживаются контрактом.
+Объединение встроенного Видео не разрешает чужой namespace и не требует
+ослаблять проверки реестра. UI API1.2 добавляет IScopedExtensionContext, service API1.1 — IManagedCapabilityScope/IExtensionState. Старые1.0/1.1 views совместимы.
+
+
+## Основа этапа3
+
+[Жизненный цикл и профиль](../architecture/STAGE3-FOUNDATION.md) описывает Start/Stop,
+отмену и ожидание задач, ограничения scope, поколения, карантин до перезапуска,
+SQLite-профиль и штатный выход. Новое расширение с доступом к Scope должно указать
+minApiMinor2. Runtime service API имеет независимую версию1.1.
+Встроенный reader теперь internal ReaderFeature внутри Documents. Его маршруты:
+media.documents:reader.page, action media.documents:reader.open. Общий slot documents.read
+сохранён. Старого reader DLL/manifest/переключателя нет.

@@ -1,0 +1,87 @@
+{
+  "revision": "D",
+  "version": "2026.4.9.5",
+  "status": "visual-direction-accepted",
+  "implementation": "docs/design/direction-d/styles.css",
+  "themes": {
+    "dark": {
+      "bg": "#181A1D",
+      "sidebar": "#121416",
+      "surface": "#202327",
+      "raised": "#2B3035",
+      "hover": "#30363C",
+      "ink": "#F0F2F4",
+      "muted": "#ADB5BE",
+      "faint": "#8E99A5",
+      "accent": "#9AC9C4",
+      "accent-ink": "#162D2B",
+      "line": "#46505B",
+      "divider": "#30353C",
+      "control": "#7E8B98",
+      "selected": "#293C3E",
+      "primary": "#EBEEF0",
+      "primary-ink": "#1B2024",
+      "danger": "#F2ADB0",
+      "warning": "#D8C49F"
+    },
+    "light": {
+      "bg": "#F1F3F5",
+      "sidebar": "#E7EBEF",
+      "surface": "#FFFFFF",
+      "raised": "#E1E6EB",
+      "hover": "#D5DDE5",
+      "ink": "#1E2730",
+      "muted": "#4E5D6B",
+      "faint": "#546573",
+      "accent": "#285F5A",
+      "accent-ink": "#FFFFFF",
+      "line": "#B8C2CB",
+      "divider": "#D0D7DF",
+      "control": "#6F8090",
+      "selected": "#D8E7E5",
+      "primary": "#253A40",
+      "primary-ink": "#FFFFFF",
+      "danger": "#A52F3F",
+      "warning": "#71551E"
+    }
+  },
+  "typography": {
+    "family": "Golos Text",
+    "body": 14,
+    "secondary": 12,
+    "heading": 28,
+    "section": 18,
+    "film": 36
+  },
+  "radii": {
+    "controls": 8,
+    "media": 12,
+    "modal": 16
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "contrast": {
+    "dark": {
+      "normal_text_min": 5.6,
+      "footnote_on_canvas": 6.02,
+      "control_boundary_min": 3.83,
+      "primary_button": 14.09,
+      "primary_hover": 7.98
+    },
+    "light": {
+      "normal_text_min": 4.93,
+      "footnote_on_canvas": 5.42,
+      "control_boundary_min": 3.24,
+      "primary_button": 11.95,
+      "primary_hover": 7.3
+    }
+  },
+  "accepted_on": "2026-11-30",
+  "acceptance_record": "validation/design-d-acceptance.json"
+}

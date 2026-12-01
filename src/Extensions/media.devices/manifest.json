@@ -1,0 +1,16 @@
+{
+  "id": "media.devices",
+  "name": "Устройства",
+  "version": "2026.4.9.12",
+  "apiMajor": 1,
+  "minApiMinor": 1,
+  "assembly": "MediaHub.Extensions.MediaDevices.dll",
+  "entryType": "GeneratedExtension.Extension",
+  "dependencies": [],
+  "platforms": [
+    "windows",
+    "linux"
+  ],
+  "license": "GPL-3.0-only",
+  "trust": "trusted-dotnet"
+}
