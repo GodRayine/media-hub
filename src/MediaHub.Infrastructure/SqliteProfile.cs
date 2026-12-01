@@ -9,9 +9,9 @@ public sealed record Diagnostic(long Sequence,string Time,string Code,string Cor
 internal sealed record SchemaMigration(int Version,string Sql);
 
 // Local profile only. One bounded writer queue owns the connection after startup.
-public sealed class SqliteProfile : IAsyncDisposable {
+public sealed partial class SqliteProfile : IAsyncDisposable {
     const int ApplicationId=1296586050;
-    public const int SchemaVersion=1;
+    public const int SchemaVersion=2;
     readonly FileStream lease;
     readonly SqliteConnection db;
     readonly Channel<Action> queue=Channel.CreateBounded<Action>(new BoundedChannelOptions(256){SingleReader=true,FullMode=BoundedChannelFullMode.Wait});
@@ -20,7 +20,7 @@ public sealed class SqliteProfile : IAsyncDisposable {
     Task? disposeTask;
     public string DirectoryPath { get; }
     public bool RecoveredUncleanShutdown { get; }
-    internal static readonly SchemaMigration[] Migrations=[new(1,"CREATE TABLE settings(owner TEXT NOT NULL,key TEXT NOT NULL,json TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>0),PRIMARY KEY(owner,key)); CREATE TABLE diagnostics(seq INTEGER PRIMARY KEY,time TEXT NOT NULL,code TEXT NOT NULL,correlation TEXT NOT NULL,exception_type TEXT NOT NULL); CREATE TABLE host_state(key TEXT PRIMARY KEY,value TEXT NOT NULL); PRAGMA application_id=1296586050;")];
+    internal static readonly SchemaMigration[] Migrations=[new(1,"CREATE TABLE settings(owner TEXT NOT NULL,key TEXT NOT NULL,json TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>0),PRIMARY KEY(owner,key)); CREATE TABLE diagnostics(seq INTEGER PRIMARY KEY,time TEXT NOT NULL,code TEXT NOT NULL,correlation TEXT NOT NULL,exception_type TEXT NOT NULL); CREATE TABLE host_state(key TEXT PRIMARY KEY,value TEXT NOT NULL); PRAGMA application_id=1296586050;"),new(2,"CREATE TABLE download_state(id INTEGER PRIMARY KEY CHECK(id=1),json TEXT NOT NULL);")];
     public SqliteProfile(string directory):this(directory,Migrations){}
     internal SqliteProfile(string directory,IReadOnlyList<SchemaMigration> migrations){
         DirectoryPath=Path.GetFullPath(directory);Directory.CreateDirectory(DirectoryPath);

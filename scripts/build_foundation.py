@@ -46,7 +46,7 @@ def package():
         if obsolete.exists():
             assert obsolete.resolve().is_relative_to(OUTPUT.resolve()) and not obsolete.is_symlink()
             obsolete.unlink()
-    credits='<html lang="ru"><meta charset="utf-8"><title>Media Hub — лицензии</title><h1>Авторы и лицензии</h1><p>Media Hub: GPL-3.0-only.</p><p>Golos Text и Literata: SIL OFL1.1.</p><p><a href="Literata-OFL.txt">Literata license</a></p><p>Tabler Icons3.54.0: MIT.</p><p><a href="Tabler-LICENSE.txt">Tabler license</a></p></html>'
+    credits='<html lang="ru"><meta charset="utf-8"><title>Media Hub — лицензии</title><h1>Авторы и лицензии</h1><p>Media Hub: GPL-3.0-only.</p><p>Golos Text и Literata: SIL OFL1.1.</p><p><a href="Literata-OFL.txt">Literata license</a></p><p>Tabler Icons3.54.0: MIT.</p><p>MonoTorrent3.0.2, Mono.Nat3.0.0, ReusableTasks4.0.0 и Avalonia WebView12.1.2: MIT. Полные тексты: <a href="MonoTorrent-LICENSE.txt">MonoTorrent</a>, <a href="Mono.Nat-LICENSE.txt">Mono.Nat</a>, <a href="ReusableTasks-LICENSE.txt">ReusableTasks</a>, <a href="WebView-LICENSE.txt">WebView</a>.</p><p><a href="Tabler-LICENSE.txt">Tabler license</a></p></html>'
     (OUTPUT/'assets/CREDITS.html').write_text(credits,encoding='utf-8')
     return catalog
 

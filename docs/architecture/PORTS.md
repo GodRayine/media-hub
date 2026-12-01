@@ -1,9 +1,9 @@
-# Service API 1.2: выполнение, ресурсы и ошибки
+# Service API 1.3: выполнение, ресурсы и ошибки
 
 Нормативная граница этапа2: компилируемый
 [MediaHub.Application.Contracts](../../src/MediaHub.Application.Contracts/Ports.cs).
 Это проект контрактов, не набор работающих backend implementations.
-`MediaHub.Extensibility` имеет независимый UI registration API1.3.
+`MediaHub.Extensibility` имеет независимый UI registration API1.4.
 
 ## Семантика общих типов
 
@@ -109,3 +109,8 @@ manifest minMinor>0. API version не версия программы по кв�
 
 
 Реализованная часть: [основа3](STAGE3-FOUNDATION.md).
+
+
+Service1.3: optional IDownloadWorkspace : IDownloads и DTO DownloadDraft/File/Entry/
+Limits в DownloadWorkspace.cs. Получение metadata отделено от плана и enqueue.
+UI1.4 предоставляет scoped доступ и picker. Подробности — STAGE4-TRANSFERS.md.

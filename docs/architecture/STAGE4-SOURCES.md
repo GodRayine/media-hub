@@ -9,10 +9,10 @@
 | 4.1a | AniLiberty public API: search/pagination/details/episodes/torrent options | Реализован и проверен |
 | 4.1b | Scoped service bridge и настоящие результаты в media.video | Реализован и проверен |
 | 4.1c | Удаление seeded данных и симуляционных команд из runtime | Реализован и проверен |
-| 4.2 | Встроенный browser и явная передача выбранной ссылки | Предстоит |
-| 4.3 | Torrent/direct HTTP engines, metainfo, качество/файлы/папка | Предстоит |
-| 4.4 | Durable queue, FIFO/limits/space/pause/cancel | Предстоит |
-| 4.5 | Restart/resume, сеть/папка/ошибки | Предстоит |
+| 4.2 | Встроенный browser и явная передача выбранной ссылки | Реализован и проверен в alpha.15 |
+| 4.3 | Torrent/direct HTTP engines, metainfo, качество/файлы/папка | Реализован и проверен в alpha.15 |
+| 4.4 | Durable queue, FIFO/limits/space/pause/cancel | Реализован и проверен в alpha.15 |
+| 4.5 | Restart/resume, сеть/папка/ошибки | Реализован и проверен в alpha.15 |
 
 ## Контракт и реализация 4.1a
 
@@ -102,3 +102,9 @@ validation/history/stage3-complete-2026.4.9.12 и его remote/native/clean-OS 
 
 Первичный источник: [официальная OpenAPI AniLiberty](https://aniliberty.top/api/docs/v1),
 перепроверена01.12.2026. Сторонний SDK не добавлялся.
+
+
+Продолжение alpha.15: [браузер, HTTP/torrent/magnet и очередь](STAGE4-TRANSFERS.md).
+Предыдущие абзацы о неподключённых download/browser службах относятся к alpha.14;
+их текущая реализация и границы вынесены в новый документ. Локальная библиотека,
+плеер, PDF и peer sync остаются последующими этапами.

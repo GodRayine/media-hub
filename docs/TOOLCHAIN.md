@@ -438,3 +438,15 @@ seeded данные/постеры/симуляционные действия �
 NuGet зависимостей или установок в ОС нет.31foundation/36runtime/33UI checks и
 304layouts PASS, native live поиск и карточка проверены. Удаление прежнее: закрыть
 свой MediaHub.Desktop, удалить только собственные build artifacts; профиль отдельно.
+
+### Этап4 —alpha2026.4.9.15
+MonoTorrent3.0.2, Mono.Nat3.0.0, ReusableTasks4.0.0, Avalonia WebView12.1.2 уже были
+в project-local NuGet cache; теперь включены в runtime references/locks. Лицензии
+MIT поставляются в Assets/Licenses и assets пакета. В ОС ничего не устанавливалось.
+Windows WebView2 использует имеющийся runtime; новый app.manifest содержит штатные
+supportedOS/DPI/asInvoker настройки исполняемого файла. Metadata helper запускает
+эту же программу без UI/профиля, GC heap256MiB только у дочернего процесса.
+Upstream source/header для API-аудита загружены CLI в dev-tools/downloads/stage4,
+не используются как исполняемые зависимости. Удаление: закрыть свой MediaHub,
+убрать точные project cache/build artifacts при необходимости; профиль и скачанные
+пользовательские файлы сохранять отдельно. Полные границы — STAGE4-TRANSFERS.md.

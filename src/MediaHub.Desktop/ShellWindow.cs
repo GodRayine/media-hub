@@ -31,7 +31,7 @@ public sealed partial class ShellWindow : Window {
         this.options=options;
         this.sourceFactory=sourceFactory;
         InitializeProfile();
-        Registry=new(profileStore==null?null:profileStore.ForExtension,grantFactory:owner=>owner=="media.video"?[new(MediaHub.Application.Contracts.Right.SourceHttp,"aniliberty")]:[]);
+        Registry=new(profileStore==null?null:profileStore.ForExtension,grantFactory:owner=>owner=="media.video"?[new(MediaHub.Application.Contracts.Right.SourceHttp,"aniliberty"),new(MediaHub.Application.Contracts.Right.DownloadCreate,"local"),new(MediaHub.Application.Contracts.Right.DownloadControl,"local"),new(MediaHub.Application.Contracts.Right.SourceBrowser,"aniliberty")]:[]);
         preferences=new(Path.Combine(options.ProfileRoot,"extensions.json"));
         Title="Media Hub";Width=1440;Height=980;MinWidth=320;MinHeight=320;FontSize=Typography.Size("body");
         WindowDecorations=WindowDecorations.BorderOnly;ExtendClientAreaToDecorationsHint=true;
@@ -60,6 +60,7 @@ public sealed partial class ShellWindow : Window {
         CloseOverlay(false);
         if(!Registry.Pages.Any(p=>p.Contribution.Id==id)){Notify("Функция недоступна: нужное расширение отключено");return;}
         if(pageId!=id&&pageId.Length>0)history.Push((pageId,arguments));
+        if(id=="media.video:sites.browser"&&servicesReady)browserOpened=true;
         pageId=id;arguments=args==null?new Dictionary<string,string>():new Dictionary<string,string>(args);query="";BuildShell();
     }
     void Back(){if(overlay!=null){CloseOverlay();return;}if(history.TryPop(out var previous)){pageId=previous.Page;arguments=previous.Args;BuildShell();}}
@@ -108,6 +109,7 @@ public sealed partial class ShellWindow : Window {
     void RenderPage() {
         if(pageHost==null)return;
         var focused=FocusManager?.GetFocusedElement() as Control;
+        var caret=(focused as TextBox)?.CaretIndex;var selectionStart=(focused as TextBox)?.SelectionStart;var selectionEnd=(focused as TextBox)?.SelectionEnd;
         var focusedName=focused==null?null:Avalonia.Automation.AutomationProperties.GetName(focused);
         Control body;
         try {
@@ -118,13 +120,16 @@ public sealed partial class ShellWindow : Window {
             else body=Ui.Text("Включите расширение, чтобы открыть его раздел.");
         }catch(Exception e)when(e is not OutOfMemoryException){_ = ReportErrorAsync("ui.page-failed",e);body=Ui.Column(16,Ui.Text("Расширение не смогло открыть страницу","h2"),Ui.Text("Повторите попытку. Событие записано в Диагностику в Настройках.","muted"));}
         pageHost.Content=new ScrollViewer{Content=new Border{Child=body,Padding=new Thickness(compact?16:40,24,compact?16:40,32)},HorizontalScrollBarVisibility=Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled};
-        if(!string.IsNullOrEmpty(focusedName))Avalonia.Threading.Dispatcher.UIThread.Post(()=>Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(pageHost).OfType<Control>().FirstOrDefault(c=>c.IsEnabled&&Avalonia.Automation.AutomationProperties.GetName(c)==focusedName)?.Focus());
+        if(!string.IsNullOrEmpty(focusedName))Avalonia.Threading.Dispatcher.UIThread.Post(()=>{var target=Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(pageHost).OfType<Control>().FirstOrDefault(c=>c.IsEnabled&&Avalonia.Automation.AutomationProperties.GetName(c)==focusedName);target?.Focus();if(target is TextBox box&&caret!=null){int size=box.Text?.Length??0;box.CaretIndex=Math.Clamp(caret.Value,0,size);box.SelectionStart=Math.Clamp(selectionStart??0,0,size);box.SelectionEnd=Math.Clamp(selectionEnd??0,0,size);}});
     }
     void Notify(string message){notice=message;BuildShell();}
-    sealed class ExtensionContext(ShellWindow shell,string owner) : ISourceExtensionContext {
+    sealed class ExtensionContext(ShellWindow shell,string owner) : IDownloadExtensionContext {
         readonly MediaHub.Application.Contracts.IManagedCapabilityScope scope=shell.Registry.Scope(owner);
         readonly IReadOnlyDictionary<string,string> capturedArguments=new System.Collections.ObjectModel.ReadOnlyDictionary<string,string>(new Dictionary<string,string>(shell.arguments));
         readonly string capturedSearch=shell.query;
+        public string CurrentPage=>shell.pageId;
+        public MediaHub.Application.Contracts.IDownloadWorkspace? Downloads {get{Active();return shell.downloads==null?null:new ScopedDownloads(scope,shell.downloads);}}
+        public ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.RootInfo>> PickDownloadRootAsync(CancellationToken cancellation){Active();if(!scope.Allows(new(MediaHub.Application.Contracts.Right.DownloadCreate,"local")))throw new UnauthorizedAccessException();return shell.PickDownloadRootAsync(scope,cancellation);}
         public MediaHub.Application.Contracts.IManagedCapabilityScope Scope {get{Active();return scope;}}
         public MediaHub.Application.Contracts.ISourceProvider GetSource(string sourceId){
             if(!Avalonia.Threading.Dispatcher.UIThread.CheckAccess())throw new InvalidOperationException("Acquire the source lease on the UI dispatcher");

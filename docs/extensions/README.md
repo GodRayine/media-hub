@@ -1,6 +1,6 @@
 # Основа расширений Media Hub
 
-Версия основы: **2026.4.9.14**, UI API **1.3**, .NET10, Avalonia12.1.6.
+Версия основы: **2026.4.9.15**, UI API **1.4**, .NET10, Avalonia12.1.6.
 По последнему указанию пользователя30.11.2026 все прежние media.video.* объединены
 в **media.video**. Медиатека, просмотр, организация, сайты и загрузки — внутренние
 части этого расширения. Фильмы/сериалы остаются подкатегориями медиатеки.
@@ -112,3 +112,8 @@ Service API1.2 добавляет optional ISourceDetails. UI API1.3 предо�
 ISourceExtensionContext/GetSource/Post; встроенный Video требует minApiMinor3.
 Scoped bridge разрешает только media.video/aniliberty и отменяет запросы при Stop.
 [Точная семантика](../architecture/STAGE4-SOURCES.md).
+
+
+Alpha.15: UI1.4/service1.3. DownloadsFeature использует host-owned очередь, Native
+browser surface и scoped requests. Дополнения API1.4 и границы источников/загрузок
+описаны в API.md и STAGE4-TRANSFERS. Создание/подтверждение плана не имитируется.

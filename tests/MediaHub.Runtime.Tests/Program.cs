@@ -7,10 +7,13 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Security.Cryptography;
 
+if(args.FirstOrDefault()=="--downloads-live"){await DownloadChecks.LiveAsync(Path.GetFullPath(args[1]));return;}
 if(args.FirstOrDefault()=="--aniliberty-live"){
     try{await SourceChecks.LiveAsync(Path.GetFullPath(args[1]));}catch(Exception error){Console.Error.WriteLine(error.GetType().Name+": "+error.Message);Environment.ExitCode=1;}
     return;
 }
+if(args.FirstOrDefault()=="--resolve-magnet"){Environment.ExitCode=await MediaHub.Infrastructure.Downloads.MagnetResolver.RunChildAsync(args.Length>1?settings=>new MonoTorrent.Client.ClientEngine(settings,MonoTorrent.Factories.Default.WithDhtCreator(()=>new MetadataPeers(args[1]))):null);return;}
+if(args.FirstOrDefault()=="--download-crash-child"){await DownloadChecks.CrashChildAsync(args[1]);return;}
 if(args.FirstOrDefault()=="--crash-profile"){
     var crashed=new SqliteProfile(args[1]);await crashed.WriteAsync("host","committed","\"данные до crash\"");Environment.Exit(17);
 }
@@ -20,12 +23,12 @@ void Assert(bool value,string message="Assertion failed"){if(!value)throw new In
 async Task Check(string name,Func<Task> test){await test();checks.Add(name,true);}
 async Task Reject(Func<Task> action){try{await action();}catch(Exception){return;}throw new Exception("Expected rejection");}
 string Folder(string id)=>Path.Combine(temp,id);
-ExtensionManifest Manifest(string id,params string[] deps)=>new(){Id=id,Name=id,Version="2026.4.9.14",Assembly="unused.dll",EntryType="Unused",Dependencies=deps};
+ExtensionManifest Manifest(string id,params string[] deps)=>new(){Id=id,Name=id,Version="2026.4.9.15",Assembly="unused.dll",EntryType="Unused",Dependencies=deps};
 try{
     await Check("sqlite_migration_settings_unicode_int64_and_reopen",async()=>{
         await using(var db=new SqliteProfile(Folder("durable"))){await db.WriteAsync("host","setting","{\"текст\":\"Ёж №1\",\"counter\":\"9223372036854775807\"}");await db.ForExtension("sample.one").WriteAsync("key","\"first\"");await db.ForExtension("sample.two").WriteAsync("key","\"second\"");}
         await using var reopened=new SqliteProfile(Folder("durable"));Assert(!reopened.RecoveredUncleanShutdown);Assert((await reopened.ReadAsync("host","setting"))!.Contains("9223372036854775807"));Assert(await reopened.ForExtension("sample.one").ReadAsync("key")=="\"first\""&&await reopened.ForExtension("sample.two").ReadAsync("key")=="\"second\"");
-        using var sql=new SqliteConnection("Data Source="+Path.Combine(Folder("durable"),"profile.db")+";Pooling=False");sql.Open();using var c=sql.CreateCommand();c.CommandText="PRAGMA user_version";Assert(Convert.ToInt32(c.ExecuteScalar())==1);
+        using var sql=new SqliteConnection("Data Source="+Path.Combine(Folder("durable"),"profile.db")+";Pooling=False");sql.Open();using var c=sql.CreateCommand();c.CommandText="PRAGMA user_version";Assert(Convert.ToInt32(c.ExecuteScalar())==SqliteProfile.SchemaVersion);
     });
     await Check("single_profile_owner_and_cancelled_write_no_effect",async()=>{
         await using var db=new SqliteProfile(Folder("lease"));await Reject(async()=>{await using var second=new SqliteProfile(Folder("lease"));});
@@ -51,11 +54,11 @@ try{
     });
     await Check("failed_upgrade_rolls_back_schema_and_keeps_pre_migration_backup",async()=>{
         var directory=Folder("migration");await using(var first=new SqliteProfile(directory)){await first.WriteAsync("host","value","123");}
-        var steps=SqliteProfile.Migrations.Concat(new[]{new SchemaMigration(2,"CREATE TABLE future_table(id INTEGER); INSERT INTO missing_table VALUES(1);")}).ToArray();
+        var steps=SqliteProfile.Migrations.Concat(new[]{new SchemaMigration(SqliteProfile.SchemaVersion+1,"CREATE TABLE future_table(id INTEGER); INSERT INTO missing_table VALUES(1);")}).ToArray();
         await Reject(()=>Task.Run(()=>new SqliteProfile(directory,steps)));
         await using(var reopened=new SqliteProfile(directory)){Assert(await reopened.ReadAsync("host","value")=="123");}
-        using var sql=new SqliteConnection("Data Source="+Path.Combine(directory,"profile.db")+";Pooling=False");sql.Open();using var command=sql.CreateCommand();command.CommandText="SELECT count(*) FROM sqlite_master WHERE name='future_table'";Assert(Convert.ToInt32(command.ExecuteScalar())==0);command.CommandText="PRAGMA user_version";Assert(Convert.ToInt32(command.ExecuteScalar())==1);
-        Assert(Directory.GetFiles(Path.Combine(directory,"backups"),"before-migration-v1-*.db").Length==1);
+        using var sql=new SqliteConnection("Data Source="+Path.Combine(directory,"profile.db")+";Pooling=False");sql.Open();using var command=sql.CreateCommand();command.CommandText="SELECT count(*) FROM sqlite_master WHERE name='future_table'";Assert(Convert.ToInt32(command.ExecuteScalar())==0);command.CommandText="PRAGMA user_version";Assert(Convert.ToInt32(command.ExecuteScalar())==SqliteProfile.SchemaVersion);
+        Assert(Directory.GetFiles(Path.Combine(directory,"backups"),"before-migration-v"+SqliteProfile.SchemaVersion+"-*.db").Length==1);
     });
     await Check("corrupt_profile_preserved_for_recovery",async()=>{
         var directory=Folder("corrupt");Directory.CreateDirectory(directory);var path=Path.Combine(directory,"profile.db");File.WriteAllText(path,"original corrupt profile");await Reject(()=>Task.Run(()=>new SqliteProfile(directory)));Assert(File.ReadAllText(path)=="original corrupt profile");
@@ -105,8 +108,9 @@ try{
         var tasks=Enumerable.Range(0,128).Select(_=>module.Scope!.RunAsync(c=>Task.Delay(Timeout.Infinite,c))).ToArray();
         await Reject(()=>module.Scope!.RunAsync(_=>Task.CompletedTask));await registry.StopAllAsync();Assert(tasks.All(t=>t.IsCompleted)&&!registry.RestartRequired);
     });
-    await Check("registration_namespace_and_service_api_compatibility_retained",()=>{Assert(ServiceApi.Major==1&&ServiceApi.Minor==2&&ExtensionApi.Major==1&&ExtensionApi.Minor==3);return Task.CompletedTask;});
+    await Check("registration_namespace_and_service_api_compatibility_retained",()=>{Assert(ServiceApi.Major==1&&ServiceApi.Minor==3&&ExtensionApi.Major==1&&ExtensionApi.Minor==4);return Task.CompletedTask;});
     foreach(var (name,check) in SourceChecks.All())await Check(name,check);
+    foreach(var (name,check) in DownloadChecks.All(temp).Concat(DownloadChecks.CrashChecks(temp)).Concat(DownloadChecks.QueueChecks(temp)))await Check(name,check);
     var report=new{passed=true,version=typeof(SqliteProfile).Assembly.GetName().Version!.ToString(),count=checks.Count,checks};File.WriteAllText(Path.Combine(root,"validation/runtime-tests.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));Console.WriteLine(JsonSerializer.Serialize(new{passed=true,checks=checks.Count}));
 }catch(Exception error){Console.Error.WriteLine(error);Environment.ExitCode=1;}
 finally{

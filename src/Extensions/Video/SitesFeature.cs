@@ -9,7 +9,7 @@ internal sealed class SitesFeature {
     public void Register(IExtensionRegistrar r){
         r.AddNavigation(new("media.video:sites.nav",Section,Home,"Сайты",20));
         r.AddPage(new(Home,Section,"Сайты для видео",Page));r.AddPage(new(Release,Section,"Релиз AniLiberty",Detail));
-        r.AddPage(new(Browser,Section,"Браузер",c=>Column(Text("Просмотр сайта","h1"),Text("Встроенный браузер ещё не подключён. Поиск AniLiberty уже доступен через API.","muted"),Button("К поиску AniLiberty",()=>c.Navigate(Home),"primary"))));
+        r.AddPage(new(Browser,Section,"Браузер",c=>Column(Text("Браузер AniLiberty","h1"),Button("К поиску AniLiberty",()=>c.Navigate(Home),"flat"),V.Browser("aniliberty",address=>c.Navigate("media.video:downloads.plan",new Dictionary<string,string>{{"address",address}})))));
     }
     ViewNode Activity(IExtensionContext c,Action? retry=null)=>session.Loading?Frame(Text("Получаем данные AniLiberty…","status"),Button("Отменить запрос",()=>session.Stop(c))):session.Error is {} error?Frame(Text(error.Code=="cancelled"?"Запрос отменён":"Не удалось получить данные","h2"),Text(error.Message,error.Code=="cancelled"?"muted":"error"),Button("Повторить",retry??(()=>session.Search(c)))):Column();
     ViewNode Page(IExtensionContext c){
@@ -41,7 +41,7 @@ internal sealed class SitesFeature {
                 var labels=detail.Options.Select(o=>o.Label+" · "+(o.Bytes is {} bytes?(bytes/1024d/1024/1024).ToString("0.##",System.Globalization.CultureInfo.CurrentCulture)+" ГБ":"размер неизвестен")+" · "+o.Id).ToArray();
                 if(!labels.Contains(selected))selected=labels[0];
                 rows.Add(Text("Варианты источника","h2"));rows.Add(Select("Вариант загрузки",labels,selected,value=>selected=value));
-                rows.Add(Text("Список файлов требует проверки torrent-метаданных. Движок загрузок ещё не подключён.","muted"));
+                rows.Add(Text("Реальные файлы и папку можно выбрать на следующем шаге.","muted"));
                 rows.Add(Button("К выбору загрузки",()=>c.Navigate("media.video:downloads.plan",new Dictionary<string,string>{{"title",detail.Title},{"releaseId",detail.Release.ExternalId},{"releaseVersion",detail.Release.Version},{"optionId",detail.Options[System.Array.IndexOf(labels,selected)].Id}})));
             }
         }else if(!session.Loading){

@@ -1,14 +1,14 @@
 # Media Hub
 
 C#/.NET10 + Avalonia, SQLite, GPL-3.0-only. Windows → Linux → Android.
-Alpha **2026.4.9.14**, UI API1.3/service1.2. **Этапы1–3 завершены.**
-Реальный Windows CI пройден: [GitHub Actions](https://github.com/GodRayine/media-hub/actions/runs/46596906591).
+Alpha **2026.4.9.15**, UI API1.4/service1.3. **Этапы1–4 завершены.**
+Проверки Windows:109checks/304layouts локально; [GitHub Actions](https://github.com/GodRayine/media-hub/actions).
 
 Три расширения: media.video, media.documents (включая чтение), media.devices.
 Фильмы/сериалы и сайты внутри Видео. AniLiberty уже предоставляет настоящий
 поиск, каталог, карточки, серии и варианты торрента. Демо-данных и имитаций действий
-в приложении нет. Видеотека, плеер, browser/download/PDF/peer службы ещё не
-подключены: их страницы показывают пустое или недоступное состояние. SQLite хранит профиль,
+в приложении нет. Браузер AniLiberty, HTTP/torrent/magnet загрузки и постоянная очередь подключены.
+Видеотека, плеер, PDF/peer службы ещё не подключены и показывают пустое/недоступное состояние. SQLite хранит профиль,
 настройки, scoped state и диагностику. Есть миграции/backup, async lifecycle,
 scopes/generations, tray и штатный выход.
 
@@ -22,7 +22,9 @@ Settings Hide/Exit и настройка app zoom удалены; системн
 304layouts/19routes PASS.
 Чистая offline Windows Sandbox без.NET: CLI/GUI/render/exit/reopen PASS.
 [Границы доказательств](docs/architecture/STAGE3-FOUNDATION.md),
-[native review](validation/close-choice-native-review.json), [пакет](validation/stage3-publish.json).
+[исторический native review](validation/close-choice-native-review.json).
+Текущий self-contained ZIP alpha.15: artifacts/MediaHub-2026.4.9.15-win-x64.zip.
+Пакет проверен на этом ПК; это не повторная квалификация чистой Windows для alpha.15.
 
 ```powershell
 python scripts/ci.py
@@ -44,7 +46,11 @@ performance/install/update проверки остаются по своим э�
 
 Этап4: [AniLiberty и реальные данные](docs/architecture/STAGE4-SOURCES.md).
 В Видео → Сайты введите название и нажмите «Найти» либо «Открыть каталог».
-Сеть запускается только по явному действию. Откройте найденный релиз для серий
-и вариантов источника; создание задания недоступно до подключения движка.
-31foundation/36runtime/33UI checks и304layouts PASS; живой native metadata smoke
-также пройден. Browser, скачивание, durable queue/resume ещё предстоят; этап4 открыт.
+Сеть запускается по явному действию; подтверждённая очередь восстанавливается после
+перезапуска. В карточке выберите вариант → получите файлы → выберите файлы и папку
+во внутреннем диалоге → проверьте план → добавьте в очередь. Также доступны
+HTTPS/.torrent/`magnet:` в Загрузках и передача ссылки из браузера AniLiberty.
+Пауза/продолжение/отмена, общий лимит,1–4 активных задания, проверка места и
+SHA-256 завершённых файлов. [Границы и проверка](docs/architecture/STAGE4-TRANSFERS.md).
+Встроенному браузеру Windows нужен установленный WebView2. Видеотека и просмотр
+появятся на этапах5–6; первый технический ZIP уже был собран на этапе3.

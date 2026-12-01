@@ -1,4 +1,4 @@
-# Extension UI API 1.3
+# Extension UI API 1.4
 
 Источник истины: [Contracts.cs](../../src/MediaHub.Extensibility/Contracts.cs),
 [ViewNode.cs](../../src/MediaHub.Extensibility/ViewNode.cs). Это начальная API1
@@ -135,3 +135,28 @@ service API1.2. Старые context1.0/1.1/1.2 не получили обяза
 В production нет тестового provider/seed/fallback. Тестовые ответы вводятся только
 в tests через internal host constructor. Новый provider/право требует явного host
 broker и lifecycle-проверок; trusted .NET по-прежнему работает с правами процесса.
+
+
+## Download context и native source surface —1.4
+`IDownloadExtensionContext : ISourceExtensionContext` предоставляет optional
+`IDownloadWorkspace? Downloads`, текущий `CurrentPage` и `PickDownloadRootAsync`.
+В production профиль и служба готовы после запуска хоста; null нужен для hosts
+без профиля, включая headless renderer. Укажите minApiMinor4 при обязательном
+использовании. Служба очереди принадлежит хосту, scope владеет только запросами.
+Отключение модуля не отменяет подтверждённые задания. Grants local выдаются только
+встроенному Video; чужие модули не получают доступ по одному наличию Context.
+
+PrepareAsync получает настоящие файлы без payload. PlanAsync связывает выбранные
+ID/RootRef с digest/сроком; EnqueueAsync повторно проверяет представление и сохраняет
+квитанцию. RootRef выдаётся внутренним picker по действию пользователя. Поллинг
+ListAsync должен обновлять UI через Post только при изменениях и только на своей
+странице; не пересоздавайте чужие native surfaces при обновлении очереди.
+ControlAsync использует текущую Job.Version; conflict требует свежего снимка.
+Пути, HTTP-клиент, metainfo bytes, engine state и SQLite handle в API не выдаются.
+
+`V.Browser("aniliberty", candidate => ...)` создаёт host-controlled browser primitive,
+без raw HTML/JS/URL конфигурации модуля. Хост проверяет SourceBrowser grant и
+передаёт только candidate для последующего явного подтверждения. Не воспринимайте
+candidate как разрешение записи. `magnet:` и HTTPS проходят обычный Prepare/Plan.
+Это trusted native view API, не добавление произвольного web-примитива в untrusted
+portable JSON protocol. [Реализация/ограничения](../architecture/STAGE4-TRANSFERS.md).

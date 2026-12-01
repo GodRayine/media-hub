@@ -2,7 +2,7 @@ namespace MediaHub.Extensibility;
 
 // Trusted code API1: no Avalonia types, XAML, HTML or executable strings.
 // Delegates are NOT the future untrusted/portable JSON view format.
-public enum ViewKind { Column, Row, Grid, Text, Image, Button, Input, Select, Check, Progress, Rule, Frame, ActionSlot, Slider }
+public enum ViewKind { Column, Row, Grid, Text, Image, Button, Input, Select, Check, Progress, Rule, Frame, ActionSlot, Slider, Browser }
 public sealed record ViewNode(ViewKind Kind) {
     public string Text { get; init; } = "";
     public string Role { get; init; } = "body";
@@ -30,5 +30,6 @@ public static class V {
     public static ViewNode Progress(double value, string label) => new(ViewKind.Progress) { Number=value, Text=label };
     public static ViewNode Slider(string label,double value,Action<double> change)=>new(ViewKind.Slider){Text=label,Number=value,Change=s=>change(double.Parse(s,System.Globalization.CultureInfo.InvariantCulture))};
     public static ViewNode Frame(params ViewNode[] children) => new(ViewKind.Frame) { Children=children };
+    public static ViewNode Browser(string source,Action<string> download)=>new(ViewKind.Browser){Value=source,Change=download};
     public static ViewNode Actions(string slot, IReadOnlyDictionary<string,string> args, string fallback="Функция недоступна: расширение отключено") => new(ViewKind.ActionSlot) { Value=slot, Arguments=args, Text=fallback };
 }

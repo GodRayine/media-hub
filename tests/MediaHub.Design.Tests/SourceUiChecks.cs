@@ -28,7 +28,7 @@ internal static partial class Program {
         Check("source_details_show_only_provider_data_and_no_fake_download",()=>{
             Click(w,"Повторить");Until(()=>fake.Searches.Count==6);fake.Searches[5].Complete(Row("404","Релиз из источника"));Until(()=>Controls<Button>(w).Any(b=>AutomationProperties.GetName(b)=="Релиз из источника"));Click(w,"Релиз из источника");
             Until(()=>Has(w,"Название из карточки"));Assert(Controls<TextBlock>(w).Count(t=>AutomationProperties.GetHeadingLevel(t)==1)==1);Assert(Has(w,"1.5 · Название серии"));Assert(Controls<ComboBox>(w).Any(c=>AutomationProperties.GetName(c)=="Вариант загрузки"));
-            Click(w,"К выбору загрузки");Assert(!FindButton(w,"Добавить в очередь").IsEnabled&&Has(w,"Загрузка пока недоступна"));
+            Click(w,"К выбору загрузки");Assert(FindButton(w,"Получить файлы").IsEnabled&&!Controls<Button>(w).Any(b=>AutomationProperties.GetName(b)=="Добавить в очередь"));
         });
         Check("source_broker_denies_other_modules_and_arbitrary_sources",()=>{
             var video=(ISourceExtensionContext)w.Context("media.video");var documents=(ISourceExtensionContext)w.Context("media.documents");

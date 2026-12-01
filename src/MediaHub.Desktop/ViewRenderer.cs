@@ -15,6 +15,7 @@ sealed class ViewRenderer(ShellWindow shell) {
             ViewKind.Grid=>Grid(node,context,width),
             ViewKind.Frame=>Ui.Box(Ui.Column(12,node.Children.Select(n=>Render(n,context,Math.Max(160,width-32))).ToArray())),
             ViewKind.Text=>Text(node),
+            ViewKind.Browser=>shell.Browser(context,node),
             ViewKind.Image=>Ui.Image(node.Value,node.Text,node.Number),
             ViewKind.Button=>Ui.Button(node.Text,()=>shell.Guard(()=>node.Click?.Invoke()),node.Style,node.Role=="title"?"title":"control"),
             ViewKind.Input=>Input(node),

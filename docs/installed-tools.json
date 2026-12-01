@@ -314,11 +314,11 @@
   },
   {
     "name": "Media Hub modular Avalonia foundation",
-    "version": "2026.4.9.14; UI API1.3; service API1.2; Avalonia12.1.6",
+    "version": "2026.4.9.15; UI API1.4; service API1.3; Avalonia12.1.6",
     "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\src\\MediaHub.Desktop\\bin\\Release\\net10.0",
     "source": "Own src,SQLite profile,managed lifecycle and three separately built extensions",
-    "status": "Stage3 qualified at alpha.12; stage4.1a/b/c real source UI and no runtime seed;31foundation/36runtime/33UI/304layouts PASS; native live metadata PASS",
-    "evidence": "docs/architecture/STAGE4-SOURCES.md",
+    "status": "Stage4 complete;31foundation/45runtime/33UI and304layouts PASS; native browser/files/internal root/plan and live metainfo/HTTPS SHA PASS",
+    "evidence": "docs/architecture/STAGE4-TRANSFERS.md",
     "profile": "%LOCALAPPDATA%/MediaHub (override --profile)",
     "uninstall": "Close only MediaHub.Desktop; preserve profile if needed; remove exact src/tests bin and obj build artifacts only. dev-tools/generated-extension-smoke is an owned test fixture. Do not remove shared tools or source/validation."
   },
@@ -371,5 +371,14 @@
     "evidence": "validation/stage3-ci-source.json",
     "download_cache": "dev-tools/downloads/stage3-ci/46596906591",
     "uninstall": "Remove only exact owned dev-tools/ci-stage3-source-* directories when idle to discard test checkouts/caches. Preserve primary source/.git and local validation/clean-OS/native evidence. Do not remove the GitHub repository without a separate explicit request."
+  },
+  {
+    "name": "Media Hub stage4 runtime dependencies",
+    "version": "MonoTorrent3.0.2; Mono.Nat3.0.0; ReusableTasks4.0.0; Avalonia.Controls.WebView12.1.2",
+    "path": "C:/Users/nub99/Documents/pet-projects/media-hub/build-dotnet/packages",
+    "source": "Pinned official NuGet packages, already cached during preparation; now referenced by src/Infrastructure and Desktop",
+    "status": "Project-local managed references; no OS installation or global settings changed",
+    "uninstall": "Close only owned MediaHub processes; remove references/restore locks to revert code; delete only exact project package subdirectories when unused. Preserve separate user profile/downloads.",
+    "licenses": "src/MediaHub.Desktop/Assets/Licenses"
   }
 ]

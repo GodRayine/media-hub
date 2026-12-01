@@ -212,7 +212,7 @@ internal static partial class Program {
             });
             Check("compact_menu_and_disabled_download_action_remain_reachable",()=>{
                 window.Width=320;window.Height=740;window.Present(2,false);window.Preview("media.video:library.home");Flush();Click(window,"Разделы");Click(window,"Видео");Click(window,"В разделе");Click(window,"Загрузки");
-                window.Preview("media.video:downloads.plan");Flush();var commit=FindButton(window,"Добавить в очередь");Assert(!commit.IsEnabled);commit.BringIntoView();Flush();var pos=commit.TranslatePoint(default,window)!.Value;Assert(pos.Y>=0&&pos.Y+commit.Bounds.Height<=window.ClientSize.Height);
+                window.Preview("media.video:downloads.plan");Flush();var commit=FindButton(window,"Ввести ссылку");Assert(commit.IsEnabled);commit.BringIntoView();Flush();var pos=commit.TranslatePoint(default,window)!.Value;Assert(pos.Y>=0&&pos.Y+commit.Bounds.Height<=window.ClientSize.Height);
             });
             var report=new{passed=true,version=typeof(ShellWindow).Assembly.GetName().Version!.ToString(),count=checks.Count,checks,layoutCases=layouts,scope="Compiled API policies and real Avalonia/Skia headless layout/input. Android design sizes, not Android runtime or screen reader certification."};
             File.WriteAllText(Path.Combine(root,"validation/stage2-tests.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));

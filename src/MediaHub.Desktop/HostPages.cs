@@ -18,7 +18,7 @@ public sealed partial class ShellWindow {
     Control Settings()=>Ui.Column(24,Ui.Text("Настройки","h1"),Ui.Text("Оформление","h2"),
         Ui.Row(Ui.Button("Тёмная тема",()=>{AppTheme.Apply(true);BuildShell();},AppTheme.Dark?"active":"secondary"),Ui.Button("Светлая тема",()=>{AppTheme.Apply(false);BuildShell();},AppTheme.Dark?"secondary":"active")),
         Ui.Text("Движение","h2"),Ui.Text("Анимации переходов и автоматическое движение отключены. Оформление не зависит от наведения мыши.","muted"),
-        Ui.Button("Образцы оформления",()=>HostPage("@style")),RuntimeSettings(),Ui.Text("О приложении","h2"),Ui.Text("Media Hub · альфа 2026.4.9.14\nПоиск AniLiberty работает с данными источника. Локальная библиотека, загрузки, плеер, документы и обмен устройствами ещё не подключены.","muted"),
+        Ui.Button("Образцы оформления",()=>HostPage("@style")),RuntimeSettings(),Ui.Text("О приложении","h2"),Ui.Text("Media Hub · альфа 2026.4.9.15\nAniLiberty, браузер и загрузки HTTPS/torrent/magnet работают с настоящими данными. Локальная медиатека, плеер, документы и обмен устройствами ещё не подключены.","muted"),
         Ui.Button("Авторы и лицензии",()=>ShowOverlay("Авторы и лицензии",Ui.Column(16,
             Ui.Text("Наш код: GPL-3.0-only. Golos Text и Literata: SIL OFL1.1. Tabler Icons3.54.0: MIT."),
             Ui.Text("Полные тексты лицензий поставляются в assets и LICENSE.","small")))));

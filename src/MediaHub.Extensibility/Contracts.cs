@@ -1,6 +1,6 @@
 namespace MediaHub.Extensibility;
 
-public static class ExtensionApi { public const int Major = 1; public const int Minor = 3; }
+public static class ExtensionApi { public const int Major = 1; public const int Minor = 4; }
 public sealed record ExtensionManifest {
     public required string Id { get; init; }
     public required string Name { get; init; }
@@ -46,6 +46,12 @@ public interface IScopedExtensionContext : IExtensionContext {
 public interface ISourceExtensionContext : IScopedExtensionContext {
     MediaHub.Application.Contracts.ISourceProvider GetSource(string sourceId);
     void Post(Action update);
+}
+// Optional UI API1.4. Download jobs are host-owned, independent of UI generation.
+public interface IDownloadExtensionContext : ISourceExtensionContext {
+    MediaHub.Application.Contracts.IDownloadWorkspace? Downloads { get; }
+    string CurrentPage { get; }
+    ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.RootInfo>> PickDownloadRootAsync(CancellationToken cancellation);
 }
 public sealed record Registered<T>(string OwnerId, T Contribution);
 public sealed record ExtensionStatus(string Id, string Name, string Version, bool RequestedEnabled, bool Active, string? Reason);

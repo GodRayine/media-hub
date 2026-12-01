@@ -12,7 +12,7 @@ def publish():
     shutil.copytree(OUTPUT/'extensions',target/'extensions')
     shutil.copy2(ROOT/'LICENSE',target/'LICENSE')
     shutil.copy2(OUTPUT/'assets/CREDITS.html',target/'assets/CREDITS.html')
-    (target/'START.txt').write_text('Media Hub alpha '+version+'\nRun MediaHub.Desktop.exe. .NET is included.\nProfile: %LOCALAPPDATA%/MediaHub; override: --profile <directory>.\nThe close button asks whether to hide or exit; remember the choice or change it in Settings. Tray / Exit completely always exits.\nAniLiberty search/details use the real API. Other services explicitly show unavailable/empty states until connected.\nGPL-3.0-only. Third-party notices: assets/CREDITS.html and license files.\nRemove only this package directory to uninstall; preserve the separate profile.\n',encoding='utf-8')
+    (target/'START.txt').write_text('Media Hub alpha '+version+'\nRun MediaHub.Desktop.exe. .NET is included.\nProfile: %LOCALAPPDATA%/MediaHub; override: --profile <directory>.\nThe close button asks whether to hide or exit; remember the choice or change it in Settings. Tray / Exit completely always exits.\nAniLiberty search/details, embedded WebView2, HTTP/torrent/magnet downloads and durable queue are connected. Browser needs the installed Microsoft WebView2 runtime. Local library, player, documents and peers remain unavailable.\nGPL-3.0-only. Third-party notices: assets/CREDITS.html and license files.\nRemove only this package directory to uninstall; preserve the separate profile.\n',encoding='utf-8')
     assert (target/'coreclr.dll').is_file() and (target/'e_sqlite3.dll').is_file()
     assert not (target/'Avalonia.Headless.dll').exists() and not (target/'profile').exists()
     digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
