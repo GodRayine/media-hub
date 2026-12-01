@@ -67,7 +67,6 @@ public sealed partial class ShellWindow : Window {
     internal bool HasOverlay=>overlay!=null;
     void BuildShell() {
         CaptureScrollOffset();scrollRestorePending=true;
-        if(pageHost!=null)pageHost.Content=null;
         if(pageId.Length==0||(!pageId.StartsWith('@')&&!Registry.Pages.Any(p=>p.Contribution.Id==pageId)))
             pageId=Registry.Sections.Select(s=>Registry.Home(s.Contribution.Id)).FirstOrDefault(p=>p!=null)??"@extensions";
         var root=new Grid{ColumnDefinitions=new ColumnDefinitions(compact?"*":"208,*"),Background=AppTheme.Brush("bg")};
@@ -133,7 +132,7 @@ public sealed partial class ShellWindow : Window {
         }catch(Exception e)when(e is not OutOfMemoryException){_ = ReportErrorAsync("ui.page-failed",e);body=Ui.Column(16,Ui.Text("Расширение не смогло открыть страницу","h2"),Ui.Text("Повторите попытку. Событие записано в Диагностику в Настройках.","muted"));}
         // Content replacement temporarily coerces Offset to zero. Retain the requested
         // position through consecutive refreshes, then restore after the new layout.
-        var scroll=pageScroll??=CreatePageScroll();
+        var scroll=pageScroll=CreatePageScroll();
         scroll.Content=new Border{Child=body,Padding=new Thickness(compact?16:40,24,compact?16:40,32)};
         if(!ReferenceEquals(pageHost.Content,scroll))pageHost.Content=scroll;
         if(!string.IsNullOrEmpty(focusedName))Avalonia.Threading.Dispatcher.UIThread.Post(()=>{var target=Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(pageHost).OfType<Control>().FirstOrDefault(c=>c.IsEnabled&&Avalonia.Automation.AutomationProperties.GetName(c)==focusedName);target?.Focus();if(target is TextBox box&&caret!=null){int size=box.Text?.Length??0;box.CaretIndex=Math.Clamp(caret.Value,0,size);box.SelectionStart=Math.Clamp(selectionStart??0,0,size);box.SelectionEnd=Math.Clamp(selectionEnd??0,0,size);}});
