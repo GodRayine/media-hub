@@ -11,6 +11,7 @@ if(args.Length==1&&args[0]==ScriptProcess.WorkerArgument){Environment.ExitCode=a
 if(args.FirstOrDefault()=="--extension-scenario"){await ExtensionScenarios.Run(args.Skip(1).ToArray());return;}
 if(args.FirstOrDefault()=="--release-scenario"){await ReleaseScenarios.Run(args.Skip(1).ToArray());return;}
 if(args.FirstOrDefault()=="--release-soak-prepare"){await ReleaseSoak.Prepare(args[1],args[2],args[3]);return;}
+if(args.FirstOrDefault()=="--release-torrent-scenario"){await ReleaseSoak.Torrent(args[1],args[2]);return;}
 if(args.FirstOrDefault()=="--profile-restore-crash"){ReleaseScenarios.CrashChild(args[1],args[2],args[3]);return;}
 if(args.FirstOrDefault()=="--desktop-peer-agent"){await DesktopPeerAgent.Run(Path.GetFullPath(args[1]),args[2],args.Skip(3).Contains("--qualification"));return;}
 if(args.FirstOrDefault()=="--video-submit-scenario"){await VideoSubmissionScenario.Run(Path.GetFullPath(args[1]));return;}

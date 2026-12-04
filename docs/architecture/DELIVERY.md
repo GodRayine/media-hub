@@ -1,3 +1,11 @@
+# ПК alpha2026.4.10.48 —04.12.2026
+
+Windows/Linux квалифицированы по [11.PC](STAGE11-DESKTOP-COMPLETION.md).
+UI1.15/service1.11/schema4, self-contained .NET10.0.12, Windows libVLC3.0.24,
+Linux distro libVLC. SDK/человеческий учебник/AI-SpecKit путь и соответствующие
+исходники подготовлены отдельно. Private alpha, подписи нет, телефоны WIP.
+Точные SHA — в передаваемом выпуске; ниже сохранена история предыдущих поставок.
+
 # Кандидат этапа8 alpha2026.4.10.37 —03.12.2026
 
 Этап8 завершён: [объём и границы](STAGE8-COMPLETION.md),

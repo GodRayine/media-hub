@@ -6,6 +6,13 @@ using MediaHub.Infrastructure.Downloads;
 // Selective release scenario preparation: real default HTTPS backend. The native
 // host subsequently resumes this durable job while its real VLC surface plays.
 static class ReleaseSoak {
+    public static async Task Torrent(string root,string report){
+        try{
+            var scenario=DownloadChecks.All(root).Single(t=>t.Item1=="download_magnet_metadata_local_seed_torrent_selection_pause_restart_and_hash");
+            await scenario.Item2();
+            await File.WriteAllTextAsync(report,JsonSerializer.Serialize(new{passed=true,build=typeof(ReleaseSoak).Assembly.GetName().Version!.ToString(),scenario="R04",variant="owned-local-seed-magnet-and-torrent",root,scope="Actual MonoTorrent TCP seed, magnet metadata child, selected2MiB payload transfer/pause/service reopen/resume/SHA and excluded512KiB file. HTTPS torrent metadata is an injected deterministic handler; no external tracker/public availability or native UI claim. One selected existing scenario, no historical full suite."},new JsonSerializerOptions{WriteIndented=true}));
+        }catch(Exception error){await File.WriteAllTextAsync(report,JsonSerializer.Serialize(new{passed=false,build=typeof(ReleaseSoak).Assembly.GetName().Version!.ToString(),error=error.ToString()}));throw;}
+    }
     public static async Task Prepare(string profilePath,string media,string report){
         const string address="https://download.blender.org/peach/trailer/trailer_1080p.mov";
         await using var profile=new SqliteProfile(profilePath);

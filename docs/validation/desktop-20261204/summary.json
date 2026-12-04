@@ -1,0 +1,344 @@
+{
+  "date": "2026-12-04",
+  "version": "2026.4.10.48",
+  "scope": "Windows/Linux desktop qualification; phone/Android and public stable release WIP",
+  "stage9": {
+    "executions": 67,
+    "scope": "PC closed; historical imported records retained"
+  },
+  "stage10": {
+    "scenarios": 6,
+    "executions": 34,
+    "passed": 31,
+    "failed": 3,
+    "scope": "Desktop closed"
+  },
+  "stage11": {
+    "scenarios": 5,
+    "executions": 24,
+    "passed": 20,
+    "failed": 4,
+    "running": 0,
+    "maximumPerStage": 100
+  },
+  "evidence": {
+    "stage": 11,
+    "maximumScenarios": 100,
+    "maximumExecutions": 100,
+    "policy": "docs/TESTING.md#актуальное-уточнение04122026",
+    "scope": "Desktop Windows/Linux. Phone connection and dependent Android qualification WIP.",
+    "scenarios": [
+      {
+        "id": "R01",
+        "goal": "Desktop package fresh install, upgrade, uninstall and retained data"
+      },
+      {
+        "id": "R02",
+        "goal": "Backup/restore and migration recovery"
+      },
+      {
+        "id": "R03",
+        "goal": "Content workflow and native accessibility"
+      },
+      {
+        "id": "R04",
+        "goal": "Sustained playback/download/resource behaviour"
+      },
+      {
+        "id": "R05",
+        "goal": "Release integrity, licenses and security failure recovery"
+      }
+    ],
+    "executions": [
+      {
+        "number": 1,
+        "id": "R02",
+        "variant": "windows-roundtrip-profile-recovery",
+        "build": "2026.4.10.47",
+        "started": "2026-12-04T10:24:15.807905+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-01-R02.json",
+        "finished": "2026-12-04T10:24:16.824646+00:00"
+      },
+      {
+        "number": 2,
+        "id": "R02",
+        "variant": "windows-crash-profile-recovery",
+        "build": "2026.4.10.47",
+        "started": "2026-12-04T10:24:34.240587+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-02-R02.json",
+        "finished": "2026-12-04T10:24:34.695673+00:00"
+      },
+      {
+        "number": 3,
+        "id": "R02",
+        "variant": "windows-migration-profile-recovery",
+        "build": "2026.4.10.47",
+        "started": "2026-12-04T10:24:34.754658+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-03-R02.json",
+        "finished": "2026-12-04T10:24:34.937086+00:00"
+      },
+      {
+        "number": 4,
+        "id": "R02",
+        "variant": "windows-future-profile-recovery",
+        "build": "2026.4.10.47",
+        "started": "2026-12-04T10:24:34.994722+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-04-R02.json",
+        "finished": "2026-12-04T10:24:35.211356+00:00"
+      },
+      {
+        "number": 5,
+        "id": "R02",
+        "variant": "windows-corrupt-profile-recovery",
+        "build": "2026.4.10.47",
+        "started": "2026-12-04T10:24:35.270451+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-05-R02.json",
+        "finished": "2026-12-04T10:24:35.495191+00:00"
+      },
+      {
+        "number": 6,
+        "id": "R02",
+        "variant": "windows-digest-profile-recovery",
+        "build": "2026.4.10.47",
+        "started": "2026-12-04T10:24:35.552451+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-06-R02.json",
+        "finished": "2026-12-04T10:24:35.775917+00:00"
+      },
+      {
+        "number": 7,
+        "id": "R02",
+        "variant": "windows-traversal-profile-recovery",
+        "build": "2026.4.10.47",
+        "started": "2026-12-04T10:24:35.832131+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-07-R02.json",
+        "finished": "2026-12-04T10:24:36.058084+00:00"
+      },
+      {
+        "number": 8,
+        "id": "R02",
+        "variant": "linux-roundtrip-profile-recovery",
+        "build": "2026.4.10.47",
+        "started": "2026-12-04T10:26:21.579674+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-08-R02.json",
+        "finished": "2026-12-04T10:26:22.587629+00:00"
+      },
+      {
+        "number": 9,
+        "id": "R02",
+        "variant": "linux-crash-profile-recovery",
+        "build": "2026.4.10.47",
+        "started": "2026-12-04T10:26:22.645393+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-09-R02.json",
+        "finished": "2026-12-04T10:26:23.211354+00:00"
+      },
+      {
+        "number": 10,
+        "id": "R03",
+        "variant": "windows-selfcontained-native-content-keyboard-accessibility",
+        "build": "2026.4.10.47",
+        "started": "2026-12-04T10:41:46.069224+00:00",
+        "status": "failed",
+        "evidence": "validation/desktop-completion-20261204/release-ui10.json",
+        "finished": "2026-12-04T10:52:52.323347+00:00"
+      },
+      {
+        "number": 11,
+        "id": "R02",
+        "variant": "windows-roundtrip-profile-recovery",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T10:59:46.182920+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-11-R02.json",
+        "finished": "2026-12-04T10:59:47.074456+00:00"
+      },
+      {
+        "number": 12,
+        "id": "R03",
+        "variant": "windows-selfcontained48-native-keyboard-pdf-narrator",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:00:17.989013+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-ui12.json",
+        "finished": "2026-12-04T11:10:39.414708+00:00"
+      },
+      {
+        "number": 13,
+        "id": "R01",
+        "variant": "windows-clean-sandbox47-install48-upgrade-uninstall",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:11:35.350593+00:00",
+        "status": "failed",
+        "evidence": "validation/desktop-completion-20261204/release-install13.json",
+        "finished": "2026-12-04T11:12:30.301695+00:00"
+      },
+      {
+        "number": 14,
+        "id": "R01",
+        "variant": "windows-clean-CLI47-install48-upgrade-uninstall",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:12:45.944048+00:00",
+        "status": "failed",
+        "evidence": "validation/desktop-completion-20261204/release-install14.json",
+        "finished": "2026-12-04T11:13:24.532647+00:00"
+      },
+      {
+        "number": 15,
+        "id": "R01",
+        "variant": "windows-clean-CLI-process-script47-install48-upgrade-uninstall",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:13:24.534212+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-install15.json",
+        "finished": "2026-12-04T11:15:34.139124+00:00"
+      },
+      {
+        "number": 16,
+        "id": "R01",
+        "variant": "linux30-install48-upgrade-rollback-uninstall",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:15:34.535856+00:00",
+        "status": "failed",
+        "evidence": "validation/desktop-completion-20261204/release-install16.json",
+        "finished": "2026-12-04T11:15:39.191697+00:00"
+      },
+      {
+        "number": 17,
+        "id": "R01",
+        "variant": "linux30-install48-upgrade-rollback-uninstall",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:16:07.489344+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-install17.json",
+        "finished": "2026-12-04T11:16:13.034387+00:00"
+      },
+      {
+        "number": 18,
+        "id": "R03",
+        "variant": "linux48-native-light-keyboard-reader-video",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:16:57.768315+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-linux18.json",
+        "finished": "2026-12-04T11:19:46.073751+00:00"
+      },
+      {
+        "number": 19,
+        "id": "R04",
+        "variant": "windows48-ten-minute-native-playback-and-real-queue",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:20:44.866877+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-soak19.json",
+        "finished": "2026-12-04T11:33:26.739234+00:00"
+      },
+      {
+        "number": 20,
+        "id": "R05",
+        "variant": "windows48-delivery-inventory-and-selfcontained-denied-restore",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:33:38.563086+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-integrity20.json",
+        "finished": "2026-12-04T11:33:39.186903+00:00"
+      },
+      {
+        "number": 21,
+        "id": "R05",
+        "variant": "linux48-delivery-inventory-and-selfcontained-denied-restore",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:33:39.268000+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-integrity21.json",
+        "finished": "2026-12-04T11:33:40.417088+00:00"
+      },
+      {
+        "number": 22,
+        "id": "R04",
+        "variant": "linux48-ten-minute-native-playback-and-real-queue",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:33:47.781650+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-soak22.json",
+        "finished": "2026-12-04T11:47:02.474585+00:00"
+      },
+      {
+        "number": 23,
+        "id": "R04",
+        "variant": "windows48-owned-seed-magnet-selection-pause-reopen-resume-sha",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:47:09.646996+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-torrent23.json",
+        "finished": "2026-12-04T11:47:20.349482+00:00"
+      },
+      {
+        "number": 24,
+        "id": "R04",
+        "variant": "linux48-owned-seed-magnet-selection-pause-reopen-resume-sha",
+        "build": "2026.4.10.48",
+        "started": "2026-12-04T11:47:20.419739+00:00",
+        "status": "passed",
+        "evidence": "validation/desktop-completion-20261204/release-torrent24.json",
+        "finished": "2026-12-04T11:47:30.966599+00:00"
+      }
+    ]
+  },
+  "windowsPerformance": {
+    "seconds": 601.06,
+    "samples": 61,
+    "peakWorkingSet": 731426816,
+    "peakPrivateBytes": 373264384,
+    "lastWorkingSet": 710877184,
+    "lastPrivateBytes": 343474176,
+    "cpuSeconds": 310.703125,
+    "peakHandles": 1521,
+    "lastHandles": 1226
+  },
+  "linuxPerformance": {
+    "seconds": 600.04,
+    "samples": 61,
+    "peakWorkingSet": 372703232,
+    "lastWorkingSet": 340279296,
+    "cpuSeconds": 50.510000000000005,
+    "peakHandles": 219,
+    "lastHandles": 211
+  },
+  "ci": {
+    "built": true,
+    "remoteConclusion": "success",
+    "functionalTestsRun": false,
+    "run": "https://github.com/GodRayine/media-hub/actions/runs/47325434519",
+    "facts": [
+      {
+        "rid": "win-x64",
+        "commit": "349c0fb1e4e358646c8d8f463f4631d136ba42f8",
+        "archiveSha256": "a6d750ddfbab38c79033dc64bc118f2a2d2c08ee59f5642bf42b9333ffd89014",
+        "payloadFiles": 837,
+        "testsRun": false
+      },
+      {
+        "rid": "linux-x64",
+        "commit": "349c0fb1e4e358646c8d8f463f4631d136ba42f8",
+        "archiveSha256": "4992f3364d9ba6ae2d89cc56ce9dac56c30c3eade54b772b498d893480d0db52",
+        "payloadFiles": 413,
+        "testsRun": false
+      }
+    ],
+    "scope": "Actual downloaded remote artifacts and complete SHA manifests verified. These CI artifacts remain separate from locally native-qualified release payloads; remote CI did not run functional scenarios."
+  },
+  "limits": [
+    "Actual Narrator speech recap and native keyboard; no complete PDF/Braille certification",
+    "Debian13/X11 VM; no physical audio/Wayland/ARM64/minimum hardware/multi-day soak claims",
+    "Owned TCP torrent seed; HTTPS torrent metadata fixture, no public tracker availability claim",
+    "Unsigned alpha; private repository; phone dependent acceptance WIP"
+  ]
+}
