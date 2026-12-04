@@ -14,7 +14,7 @@ public sealed partial class ShellWindow {
         }
         if(videoLibrary==null||mediaImports==null)return Result<LibraryVideo>.Fail("unsupported","Каталог ещё не открыт.");
         var completion=new TaskCompletionSource<Result<LibraryVideo>>(TaskCreationOptions.RunContinuationsAsynchronously);using var linked=CancellationTokenSource.CreateLinkedTokenSource(scope.Stopping,cancellation);var selectionToken=linked.Token;
-        var input=new TextBox{Text=Environment.GetFolderPath(relink?Environment.SpecialFolder.MyVideos:Environment.SpecialFolder.MyPictures)};Avalonia.Automation.AutomationProperties.SetName(input,relink?"Путь к найденному видео":"Путь к обложке");
+        var input=new TextBox{Text=DefaultPickerDirectory(relink?Environment.SpecialFolder.MyVideos:Environment.SpecialFolder.MyPictures)};Avalonia.Automation.AutomationProperties.SetName(input,relink?"Путь к найденному видео":"Путь к обложке");
         var error=Ui.Text("","error");var list=new StackPanel{Spacing=8};bool closed=false;int ticket=0;
         async Task Read(){
             int current=++ticket;var path=input.Text??"";try{var entries=await Task.Run(()=>{

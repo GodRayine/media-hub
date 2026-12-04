@@ -2,4 +2,5 @@
 <ProjectReference Include="../MediaHub.Application.Contracts/MediaHub.Application.Contracts.csproj" />
 <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
 <PackageReference Include="MonoTorrent" Version="3.0.2" />
+<PackageReference Include="KillerPdf.Engine" Version="1.9.7" ExcludeAssets="native" />
 </ItemGroup></Project>

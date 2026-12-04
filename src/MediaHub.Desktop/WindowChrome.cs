@@ -50,31 +50,7 @@ public sealed partial class ShellWindow {
         maximizeButton=Caption("Развернуть окно","M0,0 H12 V12 H0 Z",WindowDecorationsElementRole.MaximizeButton,()=>WindowState=WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized);
         var close=Caption("Закрыть окно","M0,0 L12,12 M12,0 L0,12",WindowDecorationsElementRole.CloseButton,Close);
         UpdateWindowControls();
-        var row=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Top,Margin=new Thickness(0,compact?8:16,8,0),ZIndex=10};
+        var row=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Top,Margin=new Thickness(0),ZIndex=10};
         row.Children.Add(minimize);row.Children.Add(maximizeButton);row.Children.Add(close);return row;
-    }
-    Control Header(){
-        var selected=Registry.Pages.FirstOrDefault(p=>p.Contribution.Id==pageId);
-        var section=Registry.Sections.FirstOrDefault(s=>s.Contribution.Id==selected?.Contribution.SectionId);
-        searchBox=new TextBox{Text=query,FontSize=Typography.Size("input"),PlaceholderText=compact?"Поиск":"Поиск в разделе · Ctrl K",MinWidth=0,MaxWidth=380,HorizontalAlignment=HorizontalAlignment.Stretch};
-        AutomationProperties.SetName(searchBox,"Поиск в разделе");
-        WindowDecorationProperties.SetElementRole(searchBox,WindowDecorationsElementRole.User);
-        searchBox.TextChanged+=(_,_)=>{query=searchBox.Text??"";RenderPage();};
-        Control content;
-        if(compact){
-            var menu=Ui.Button("Разделы",()=>ShowOverlay("Разделы",Ui.Column(8,Registry.Sections.Select(s=>(Control)Ui.Button(s.Contribution.Title,()=>{var home=Registry.Home(s.Contribution.Id);if(home!=null)Navigate(home);},"flat")).Concat([Ui.Button("Расширения",()=>HostPage("@extensions"),"flat"),Ui.Button("Настройки",()=>HostPage("@settings"),"flat")]).ToArray())),"flat");
-            menu.Content=ChromeIcon("M0,1 H12 M0,6 H12 M0,11 H12");menu.Width=44;menu.Padding=new Thickness(0);
-            var back=Ui.Button("Назад",Back,"flat");back.Content=Ui.Icon("arrow-left");back.Width=44;back.Padding=new Thickness(0);
-            var row=new Grid{ColumnDefinitions=new ColumnDefinitions("44,44,*,132"),MinHeight=44};row.Children.Add(menu);Grid.SetColumn(back,1);row.Children.Add(back);
-            content=Ui.Column(8,row,searchBox);content.Margin=new Thickness(16,8,8,8);
-        }else{
-            var row=new Grid{ColumnDefinitions=new ColumnDefinitions("*,*,Auto,132"),Margin=new Thickness(40,16,8,16)};
-            var label=Ui.Text(section?.Contribution.Title??(pageId is "@settings" or "@style"?"Настройки":"Расширения"),"label");label.VerticalAlignment=VerticalAlignment.Center;row.Children.Add(label);
-            Grid.SetColumn(searchBox,1);row.Children.Add(searchBox);
-            if(section!=null){var adds=Registry.Actions(section.Contribution.Id+":add",new Dictionary<string,string>());if(adds.Count>0){var a=adds[0];var add=Ui.Button(a.Contribution.Title,()=>Guard(()=>a.Contribution.Execute(Context(a.OwnerId),new Dictionary<string,string>())));add.Margin=new Thickness(24,0,16,0);Grid.SetColumn(add,2);row.Children.Add(add);}}
-            content=row;
-        }
-        var header=new Border{Child=content,Background=AppTheme.Brush("bg"),BorderBrush=AppTheme.Brush("divider"),BorderThickness=new Thickness(0,0,0,1)};
-        WindowDecorationProperties.SetElementRole(header,WindowDecorationsElementRole.TitleBar);return header;
     }
 }

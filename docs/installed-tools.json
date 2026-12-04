@@ -282,14 +282,14 @@
   },
   {
     "name": "Workspace-local UI UX Pro Max skill",
-    "version": "commit a45cc5703bdfaa7899fa09143892b563eb1c7ccc",
+    "version": "ec5971151a78040215a1611fc019b62cdef9e2da",
     "path": "C:/Users/nub99/Documents/pet-projects/ui-ux-pro-max-skill",
-    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/a45cc5703bdfaa7899fa09143892b563eb1c7ccc",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
     "archive": "dev-tools/downloads/ui-skill-20261201/a45cc5703bdfaa7899fa09143892b563eb1c7ccc.zip",
     "archive_sha256": "2981d08ee85d9fec110053d9c5f67a68f6415da2f7abd088f6c67834122237a7",
     "status": "updated-20261201-local-form-validation-search-pass",
     "previous_commit": "8dcc92c1970fa40d204dcdcce42bda9862371501",
-    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261201-8dcc92c",
+    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261202-a242a3e-stage7",
     "uninstall": "Remove only the workspace ui-ux-pro-max-skill directory when no project uses it; rollback by moving current aside and restoring the recorded backup. Do not remove other projects/tools."
   },
   {
@@ -334,6 +334,7 @@
   },
   {
     "name": "Literata embedded font",
+    "italic_added": "2026-12-03; Literata-Italic.ttf, same pinned upstream and OFL; SHA256 d483dfaeba9cbf4ce71d32a52ee65df82f7e35b15fff8d1011cdb242d1fcd465; no OS installation",
     "version": "Version 3.103;gftools[0.9.29]",
     "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\src\\MediaHub.Desktop\\Assets\\Fonts\\Literata.ttf",
     "source": "https://github.com/google/fonts/tree/4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9/ofl/literata",
@@ -383,11 +384,11 @@
   },
   {
     "name": "UI/UX Pro Max workspace skill update",
-    "version": "b9f48bb1bfda323a5fc64a9f0fdcb9870183be88",
+    "version": "ec5971151a78040215a1611fc019b62cdef9e2da",
     "path": "C:\\Users\\nub99\\Documents\\pet-projects\\ui-ux-pro-max-skill",
-    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/b9f48bb1bfda323a5fc64a9f0fdcb9870183be88",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
     "download_cache": "dev-tools/downloads/ui-skill-20261201/b9f48bb1bfda323a5fc64a9f0fdcb9870183be88.zip",
-    "backup": "dev-tools/skill-backups/ui-ux-pro-max-20261201-a45cc57",
+    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261202-a242a3e-stage7",
     "status": "Installed83files match pinned archive; upstream rechecked unchanged before alpha21 UI work; search Progress/Recovery PASS; no global installation",
     "evidence": "validation/media-directory-skill-update.json",
     "uninstall": "Remove only the exact workspace skill directory when no project uses it; preserve backup for rollback."
@@ -411,5 +412,356 @@
     "sha256": "8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0",
     "status": "Current-user CLI install, Authenticode Valid/Pyrsys B.V., no PATH change. Exact22/23 setups compiled; per-user install/update/GUI startup/reopen/uninstall and Sandbox SYSTEM smoke PASS; details in validation/stage6-completion.json.",
     "uninstall": "When compiler idle, run this exact dev-tools/inno-setup-7.1.1/unins000.exe to remove compiler and its registration. Preserve downloads/evidence until stage6 is qualified."
+  },
+  {
+    "name": "GitHub Spec Kit / Specify CLI (developer-only)",
+    "version": "1.4.6",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\spec-kit\\venv",
+    "source": "https://pypi.org/project/specify-cli/1.4.6/",
+    "download_cache": "dev-tools/downloads/spec-kit-1.4.6",
+    "sha256": "a4294f2f3f45cea38671724e85c98a4672782d6a89aa09baf77154cfa9370c70",
+    "environment": "CPython 3.12.9 / Windows x64; 44 packages pinned with hashes in tools/spec-kit/requirements-win-py312.lock",
+    "integration": {
+      "agent": "codex",
+      "skills": ".agents/skills/speckit-*",
+      "scripts": "py",
+      "runtime_events": false,
+      "preset": "media-hub",
+      "preset_version": "2026.4"
+    },
+    "status": "Installed project-local from official PyPI wheels; pip check, CLI, 9 skills, 4 composed templates and helper/negative-case smoke PASS; no global Python/PATH or application runtime changes.",
+    "validation": "validation/spec-kit-integration.json",
+    "uninstall": "When idle, remove only dev-tools/spec-kit/venv and optionally dev-tools/downloads/spec-kit-1.4.6 after verifying absolute targets. For skills/preset use reviewed preset remove and integration uninstall commands in docs/SPEC-KIT.md before removing venv. Preserve constitution/specs, existing docs/checkpoints, Media, profiles and other tools."
+  },
+  {
+    "name": "UI/UX Pro Max workspace skill update for native E",
+    "version": "ec5971151a78040215a1611fc019b62cdef9e2da",
+    "path": "C:/Users/nub99/Documents/pet-projects/ui-ux-pro-max-skill",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "download_cache": "dev-tools/downloads/ui-ux-pro-max-4229fa1.zip",
+    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261202-a242a3e-stage7",
+    "evidence": "validation/native-e-skill-update.json",
+    "status": "111 mapped files updated from pinned CLI ZIP; rechecked unchanged before headless demonstration. No global installation.",
+    "uninstall": "When unused, move this exact workspace installation aside and restore the recorded backup; preserve other tools/projects."
+  },
+  {
+    "name": "UI/UX Pro Max update for compact E / YouTube-style player",
+    "version": "ec5971151a78040215a1611fc019b62cdef9e2da",
+    "path": "C:/Users/nub99/Documents/pet-projects/ui-ux-pro-max-skill",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "download_cache": "dev-tools/downloads/ui-ux-pro-max-1edeab8.zip",
+    "sha256": "d02d13cb214a9e87b2bf66fb353ce5449469e7f7989176c5107ff357735b4449",
+    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261202-a242a3e-stage7",
+    "evidence": "validation/native-e-skill-update-20261202.json",
+    "status": "111 mapped files updated; HEAD rechecked before native smoke; no global installation.",
+    "uninstall": "When unused, move this exact workspace installation aside and restore recorded backup. Preserve other projects/tools."
+  },
+  {
+    "name": "Tabler extra fullscreen icons for native E",
+    "version": "3.54.0",
+    "path": "docs/design/native-e/assets/icons",
+    "source": "https://github.com/tabler/tabler-icons/tree/v3.54.0/icons/outline",
+    "download_cache": "dev-tools/downloads/native-e-icons",
+    "license": "MIT; existing icon license retained",
+    "files": {
+      "maximize.svg": "30569ec638ceb190575521f2246fee32e50ff8d26bf1f71b0ac46964cc26a039",
+      "minimize.svg": "2943549071ed9ba6594e5f88fc8442df16ccaee97503e7e82b93c4746fe14f6d"
+    },
+    "uninstall": "Remove only maximize.svg/minimize.svg and their project resource include after removing usages; preserve other icons/licenses."
+  },
+  {
+    "name": "Native E navigation and seek icons",
+    "version": "Tabler 3.54.0",
+    "path": "docs/design/native-e/assets/icons",
+    "source": "https://github.com/tabler/tabler-icons/tree/v3.54.0/icons/outline",
+    "download_cache": "dev-tools/downloads/native-e-icons",
+    "license": "MIT; existing license retained",
+    "additional_files": [
+      "history.svg",
+      "arrows-sort.svg",
+      "player-track-prev.svg",
+      "player-track-next.svg",
+      "rewind-backward-10.svg",
+      "rewind-forward-30.svg"
+    ],
+    "sha256": {
+      "arrows-sort.svg": "69a75e98c6128a69297e3e1cd066b9d7ed8c621b9de4c14b2e3156b7646d7b0f",
+      "history.svg": "5f8a5a975a8136a4755380c18db1fe533acf7dc4e34250ceae0272c5d2cb7312",
+      "maximize.svg": "30569ec638ceb190575521f2246fee32e50ff8d26bf1f71b0ac46964cc26a039",
+      "minimize.svg": "2943549071ed9ba6594e5f88fc8442df16ccaee97503e7e82b93c4746fe14f6d",
+      "player-track-next.svg": "b6cf3b77dc6a2c7446448eaf8470a25299cdaa216e84bfd5f6e676dc6dec0369",
+      "player-track-prev.svg": "88fc1190a89822f9bb0c37300ed211fbcfb3f8ad1e5b48dc5bade47e6bf0064a",
+      "rewind-backward-10.svg": "c69ccc4003ea7fe685c43637df99e22dc0a98e6fe5b6c1cf2fd7d3d15aea07a2",
+      "rewind-forward-30.svg": "7207f158a2fefb2f6624558cbe28923c891763076819f7d7726720fdad2607f7"
+    },
+    "uninstall": "When unused remove only the six named added SVGs and their usages; preserve other icons, licenses and prototype source."
+  },
+  {
+    "name": "UI/UX Pro Max workspace refresh",
+    "version": "ec5971151a78040215a1611fc019b62cdef9e2da",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\ui-ux-pro-max-skill",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "download_cache": "dev-tools/downloads/ui-ux-pro-max-ec59711.zip",
+    "zipSha256": "4f1d3bb80a0b2f33097cc8c32909b420ea32bbdb66849847ca351ce3223e6505",
+    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261202-a242a3e-stage7",
+    "uninstall": "Remove only this workspace skill when unused; rollback by restoring recorded backup.",
+    "mappedFiles": 86,
+    "verification": "All86 mapped source files match pinned archive; historical extra references retained"
+  },
+  {
+    "name": "Stage7 Debian desktop QA dependencies",
+    "version": "Debian13 Xorg21.1.16/xfce4-panel4.20.4/PulseAudio17/firefox-esr153.8.0",
+    "path": "dev-tools/linux-vm/stage7.qcow2 (guest only)",
+    "source": "Official Debian trixie/security apt repositories",
+    "uninstall": "Shut down owned stage7 VM; remove only project stage7 overlay to revert all guest installations; base VM/Windows unchanged",
+    "packages": {
+      "alsa-utils": "1.2.14-1",
+      "firefox-esr": "153.8.0esr-1~deb13u1",
+      "libfontconfig1:amd64": "2.15.0-2.3",
+      "libicu76:amd64": "76.1-4",
+      "libssl3t64:amd64": "3.5.9-1~deb13u1",
+      "libvlc-dev:amd64": "3.0.24-0+deb13u1",
+      "libvlc5:amd64": "3.0.24-0+deb13u1",
+      "libvlccore9:amd64": "3.0.24-0+deb13u1",
+      "mesa-utils": "9.0.0-2+b2",
+      "openbox": "3.6.1-12+b2",
+      "pulseaudio": "17.0+dfsg1-2+b1",
+      "vlc-plugin-base:amd64": "3.0.24-0+deb13u1",
+      "vlc-plugin-video-output:amd64": "3.0.24-0+deb13u1",
+      "x11-utils": "7.7+7",
+      "xauth": "1:1.1.2-1.1",
+      "xclip": "0.13-4",
+      "xdg-utils": "1.2.1-2",
+      "xdotool": "1:3.20160805.1-5.1",
+      "xfce4-panel": "4.20.4-1",
+      "xinit": "1.4.2-1",
+      "xserver-xorg-core": "2:21.1.16-1.3+deb13u4",
+      "xserver-xorg-input-libinput": "1.5.0-1",
+      "xserver-xorg-video-fbdev": "1:0.5.0-2"
+    },
+    "inventory": "validation/stage7/linux-packages.tsv",
+    "state": "Owned VM shut down cleanly after native acceptance; overlay retained"
+  },
+  {
+    "name": "UI/UX Pro Max stages8–9 refresh",
+    "version": "5b829a25718a9156c809403bc09d259ca87e89b7",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\ui-ux-pro-max-skill",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "download_cache": "dev-tools\\downloads\\ui-ux-pro-max-5b829a2.zip",
+    "zipSha256": "db99aa53d679c0cb38af122bc1e49a70a853b305f2c86bf80961facecddb9dea",
+    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261202-ec59711-stage89",
+    "mappedFiles": 86,
+    "uninstall": "When unused remove only workspace skill; restore recorded backup for rollback. No global installation."
+  },
+  {
+    "name": "Document QA AES-256 independent reader dependencies",
+    "version": "cryptography51.0.0/cffi2.1.1/pycparser3.12",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\python-document-crypto",
+    "files": [
+      {
+        "package": "cffi",
+        "version": "2.1.1",
+        "wheel": "dev-tools\\downloads\\document-crypto\\cffi-2.1.1-cp312-cp312-win_amd64.whl",
+        "sha256": "f53e442b08449d42821fa4a4fba000095af9f62742a500f978a9f557ec44339a",
+        "source": "https://files.pythonhosted.org/packages/d9/79/615cc094e2fb508cade7de88d3b4f6c4ec2bab695c97bce9153dc65aadf5/cffi-2.1.1-cp312-cp312-win_amd64.whl"
+      },
+      {
+        "package": "cryptography",
+        "version": "51.0.0",
+        "wheel": "dev-tools\\downloads\\document-crypto\\cryptography-51.0.0-cp311-abi3-win_amd64.whl",
+        "sha256": "2ba0ff8bcdc3f3da7440568ae98ebd9ca66047ffc0d9d690b4caf9faa9d8154f",
+        "source": "https://files.pythonhosted.org/packages/d4/2b/8ef9a72f0285316ba55b7d001e678c9974ce052f5c1250c3d3f75fb22190/cryptography-51.0.0-cp311-abi3-win_amd64.whl"
+      },
+      {
+        "package": "pycparser",
+        "version": "3.12",
+        "wheel": "dev-tools\\downloads\\document-crypto\\pycparser-3.12-py3-none-any.whl",
+        "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+        "source": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl"
+      }
+    ],
+    "purpose": "Local corpus generator and independent pypdf AES verification only; not product runtime",
+    "uninstall": "After QA, remove only the resolved project-local dev-tools/python-document-crypto directory and these cached wheels; no global installation was made."
+  },
+  {
+    "name": "UI UX Pro Max Android design audit refresh",
+    "version": "9ef93c0d87e466c23a5352ca0bc59f10c5fcca9f",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\ui-ux-pro-max-skill",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "download_cache": "dev-tools\\downloads\\ui-ux-pro-max-9ef93c0.zip",
+    "zipSha256": "ee41920ba0041aec31b65a081d41f76e3ff75aea659ab44fffa0e3d6e54efe5e",
+    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261203-before-design-audit",
+    "mappedFiles": 86,
+    "uninstall": "Remove only workspace skill when unused; restore recorded backup to roll back. No global installation."
+  },
+  {
+    "name": "UI/UX Pro Max physical fixes refresh",
+    "version": "eceaaca451febd5d6928f7edde90809ad20d7831",
+    "path": "C:\\Users\\nub99\\Documents\\pet-projects\\ui-ux-pro-max-skill",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "download_cache": "dev-tools\\downloads\\ui-ux-pro-max-eceaaca.zip",
+    "zipSha256": "40df240679d56313652945a36e132e32a3140eec9064b93ac2888c3563478986",
+    "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261203-before-phone-fixes",
+    "mappedFiles": 87,
+    "uninstall": "When unused remove only workspace skill; restore recorded backup for rollback. No global installation."
+  },
+  {
+    "name": "Linux reader emoji fallback",
+    "version": "Debian fonts-noto-color-emoji2.051-0+deb13u1",
+    "path": "media-hub/dev-tools/linux-vm/stage7.qcow2:/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
+    "source": "Debian13 trixie/main via apt-get",
+    "scope": "Owned project VM only; no host fonts installed",
+    "uninstall": "Inside the stopped/unused QA VM sudo apt-get remove fonts-noto-color-emoji, or remove only the owned overlay after VM shutdown"
+  },
+  {
+    "name": "Production extension runtime: Jint",
+    "version": "4.18.1",
+    "path": "build-dotnet/packages/jint/4.18.1",
+    "source": "Official NuGet; commit/license provenance dev-tools/downloads/extension-runtime-licenses/provenance.json",
+    "license": "BSD-2-Clause",
+    "status": "Pinned production dependency, transitive desktop/Android compile; mobile package loading WIP",
+    "uninstall": "Remove project PackageReference/lock entries with a code change; cache can be removed only when no build uses it. No global installation."
+  },
+  {
+    "name": "Production extension runtime: Acornima",
+    "version": "1.9.1",
+    "path": "build-dotnet/packages/acornima/1.9.1",
+    "source": "Official NuGet; commit/license provenance dev-tools/downloads/extension-runtime-licenses/provenance.json",
+    "license": "BSD-3-Clause",
+    "status": "Pinned production dependency, transitive desktop/Android compile; mobile package loading WIP",
+    "uninstall": "Remove project PackageReference/lock entries with a code change; cache can be removed only when no build uses it. No global installation."
+  },
+  {
+    "name": "Owned Debian VM: gcr",
+    "version": "3.41.2-3",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: gcr4",
+    "version": "4.4.0.1-3",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: gnome-keyring",
+    "version": "48.0-1",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: libassuan9",
+    "version": "3.0.2-2",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: libcairo-script-interpreter2",
+    "version": "1.18.4-1+b1",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: libgck-1-0",
+    "version": "3.41.2-3",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: libgck-2-2",
+    "version": "4.4.0.1-3",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: libgcr-4-4",
+    "version": "4.4.0.1-3",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: libgcr-base-3-1",
+    "version": "3.41.2-3",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: libgcr-ui-3-1",
+    "version": "3.41.2-3",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: libgtk-4-1",
+    "version": "4.18.6+ds-2",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: libgtk-4-common",
+    "version": "4.18.6+ds-2",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: libharfbuzz-subset0",
+    "version": "10.2.0-1+deb13u1",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: liblzo2-2",
+    "version": "2.10-3+b1",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: libsecret-tools",
+    "version": "0.21.7-1",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: p11-kit",
+    "version": "0.25.5-3",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: p11-kit-modules",
+    "version": "0.25.5-3",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Owned Debian VM: pinentry-gnome3",
+    "version": "1.3.1-2",
+    "path": "dev-tools/linux-vm/stage7.qcow2",
+    "source": "Debian trixie official apt repositories",
+    "uninstall": "Inside owned VM: sudo apt-get remove libsecret-tools gnome-keyring; dependencies via reviewed apt autoremove. Do not remove host packages."
+  },
+  {
+    "name": "Workspace UI UX Pro Max",
+    "version": "b37ebc7a00bbc9052216b908d6e6c12e869bc9c2",
+    "path": "../ui-ux-pro-max-skill",
+    "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+    "uninstall": "Remove only pet-projects/ui-ux-pro-max-skill after preserving any local changes; backup under dev-tools/skill-backups"
   }
 ]

@@ -350,6 +350,12 @@ require-complete gate PASS. Своя программа штатно закры�
 
 ### Типографика D.1 —30.11.2026
 Literata3.103 embedded в src/MediaHub.Desktop/Assets/Fonts, pin 4e5f06dbb274a27ebe71ed54ea706b3ee40eabd9.
+03.12.2026 добавлен Literata-Italic.ttf из того же commit: настоящее курсивное
+начертание для FB2/EPUB. CLI cache — тот же каталог, OFL-1.1 тот же.
+SHA256 d483dfaeba9cbf4ce71d32a52ee65df82f7e35b15fff8d1011cdb242d1fcd465.
+Для удаления убрать только italic asset/cache, обновить manifest и пересобрать;
+системные шрифты не устанавливались. FontFamily теперь указывает на каталог
+для выбора начертаний: https://docs.avaloniaui.net/docs/styling/custom-fonts.
 CLI originals dev-tools/downloads/fonts/literata/<commit>, OFL/source/hash manifest
 validation/typography-font-assets.json. Кириллица/Latin/digits/№/кавычки проверены
 fontTools и настоящим Avalonia GlyphTypeface. Шрифт в ОС не установлен,
@@ -518,3 +524,193 @@ keyboard controls выполнен. Native проверка через суще�
 
 ## Stage6 installer compiler (alpha23)
 Inno Setup7.1.1 x64 installed only at `dev-tools/inno-setup-7.1.1` via current-user silent CLI, no PATH change. Official signed download (Pyrsys B.V., Authenticode Valid), SHA2568a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0 in dev-tools/downloads/inno-setup-7.1.1. Remove via this exact directory unins000.exe when idle; preserve build/evidence. scripts/install_inno.py pins the same bytes for CI. Per-user install/update/uninstall and clean Sandbox SYSTEM service-session smoke passed; interactive Sandbox login unavailable (0x80070520). Exact-source CI remains the final closure gate.
+
+
+## Spec Kit — интеграция01.12.2026
+
+- Upstream specify-cli **1.4.6**, официальный wheel PyPI:
+  https://pypi.org/project/specify-cli/1.4.6/; SHA-256
+  `a4294f2f3f45cea38671724e85c98a4672782d6a89aa09baf77154cfa9370c70`.
+- Локальное окружение: `dev-tools/spec-kit/venv`, Python3.12.9/Windows x64.
+  44 developer packages закреплены версиями и SHA-256:
+  `tools/spec-kit/requirements-win-py312.lock`. Проверка `pip check` PASS.
+- Загрузки CLI: `dev-tools/downloads/spec-kit-1.4.6`, включая wheels,
+  официальную PyPI metadata, wheel-manifest и install/init logs.
+  Системный Python/PATH не изменялись; глобальный uv/pipx не устанавливался.
+- Codex: `.agents/skills/speckit-*`, настройки `.specify/`. Runtime events
+  отключены, Git extension не установлен. Конституция учитывает прежние правила.
+- Preset **media-hub2026.4**: исходник `tools/spec-kit/media-hub`, копия
+  `.specify/presets/media-hub`; prepend context для9команд и4шаблонов.
+- Вызов: `python scripts/specify.py`; восстановление/удаление:
+  `docs/SPEC-KIT.md`. После завершения процессов можно удалить ровно
+  `dev-tools/spec-kit/venv` и необязательный кэш `dev-tools/downloads/spec-kit-1.4.6`,
+  предварительно проверив абсолютные пути. Глобальные инструменты/Media/профиль
+  не затрагивать. Skills/preset снимать штатными remove/uninstall после просмотра
+  manifests; конституцию, specs, документацию и checkpoints сохранять.
+- Квалификация: `python scripts/check_spec_kit.py`,
+  `validation/spec-kit-integration.json`; сохранность прежних исходников/документов:
+  `validation/spec-kit-preservation.json`. Это developer tooling, не новый
+  выпуск/квалификация бинарной alpha2026.4.9.23 и не начало этапа7.
+
+
+## Native E / headless demo,01.12.2026
+UIUX workspace skill обновлён до4229fa16b124c69762646bc0ad8eb5bb83dff072;
+111файлов из pinned ZIP dev-tools/downloads/ui-ux-pro-max-4229fa1.zip.
+Backup: dev-tools/skill-backups/ui-ux-pro-max-20261201-b9f48bb-before-native-e.
+Evidence: validation/native-e-skill-update.json. Локальная установка/MIT/Python3;
+для rollback отложить текущую точную workspace-копию и восстановить backup.
+Перед headless-проверкой upstream повторно совпал.
+Developer harness tests/MediaHub.NativeE.Headless использует уже имеющиеся SDK,
+Avalonia.Headless12.1.6/Skia из package cache и Pillow для GIF. Новых глобальных
+установок нет. Запуск python scripts/demo_native_e_headless.py; выходы только
+artifacts/Headless-E-Demo и validation/native-e-headless.json.255assertions/22PNG PASS.
+Для удаления harness снять только новый ProjectReference/InternalsVisibleTo и
+точную папку tests/MediaHub.NativeE.Headless, scripts/demo_native_e_headless.py;
+сохранить общие пакеты, профиль, Media и остальные тесты. Подробности HEADLESS.md.
+
+
+## UIUX и ресурсы E —02.12.2026
+UI/UX Pro Max обновлён до1edeab8d34078fe4d785c80889de447ed1c9fa86;111 mapped files.
+Установка: ../ui-ux-pro-max-skill; backup dev-tools/skill-backups/ui-ux-pro-max-20261202-4229fa16.
+Pinned CLI ZIP: dev-tools/downloads/ui-ux-pro-max-1edeab8.zip; SHA256
+ d02d13cb214a9e87b2bf66fb353ce5449469e7f7989176c5107ff357735b4449.
+Доказательство validation/native-e-skill-update-20261202.json. Повторная проверка
+HEAD перед native smoke подтвердила ту же версию; глобальных установок/PATH нет.
+Откат: отложить только эту локальную установку и восстановить указанный backup.
+Добавлены официальные Tabler3.54.0 MIT maximize/minimize SVG в
+ docs/design/native-e/assets/icons, кэш dev-tools/downloads/native-e-icons.
+Источник https://github.com/tabler/tabler-icons/tree/v3.54.0/icons/outline.
+Удаление: убрать только эти2ресурса и csproj include после удаления их использований;
+не удалять остальные иконки/лицензии. Это ресурсы прототипа, не новая OS-установка.
+
+
+E: дополнительные6Tabler3.54.0 MITSVG навигации/перемотки в native-e/assets/icons,
+источникофициальныйrawGitHub, cache dev-tools/downloads/native-e-icons; SHA и удаление
+только этих6ресурсов в installed-tools. Новых SDK/packages/глобальных установок нет.
+Для CompactSlider использован исходный Slider.xaml Avalonia12.1.6:
+https://github.com/AvaloniaUI/Avalonia/blob/12.1.6/src/Avalonia.Themes.Fluent/Controls/Slider.xaml
+локальная reference-копия dev-tools/downloads/avalonia-12.1.6-slider.axaml; это не runtime-зависимость.
+
+
+## UIUX refresh02.12.2026 — a242a3e
+Локальный UI/UX Pro Max обновлён перед следующим UI-исправлением доa242a3ed43da69dd0bcf265f54a6082111ec1988.
+Mapped files:85, pinned CLI ZIP:dev-tools\downloads\ui-ux-pro-max-a242a3e.zip.
+SHA256 db7ee0d5aadec015a3200f2f315e9070dbab51cfcc876cd797c8a4af8b38cb39.
+Backup:dev-tools\skill-backups\ui-ux-pro-max-20261202-1edeab8. Путь:C:\Users\nub99\Documents\pet-projects\ui-ux-pro-max-skill.
+MIT/Python3, без глобальной установки. Для отката восстановить указанный backup;
+для удаления — только этот workspace skill, когда он не нужен другим проектам.
+Дополнительно обновлены28 CLI templates; всего113 mapped skill/template files + LICENSE.
+
+
+## UIUX refresh для этапа7 —02.12.2026
+Upstream ec5971151a78040215a1611fc019b62cdef9e2da, workspace ../ui-ux-pro-max-skill.
+CLI ZIP dev-tools/downloads/ui-ux-pro-max-ec59711.zip, SHA256 4f1d3bb80a0b2f33097cc8c32909b420ea32bbdb66849847ca351ce3223e6505.
+Backup dev-tools/skill-backups/ui-ux-pro-max-20261202-a242a3e-stage7; rollback —
+восстановить эту локальную копию. MIT/Python3, глобальных изменений нет.
+
+
+## Этап7 — Debian13 desktop QA,02.12.2026
+Установки только внутри dev-tools/linux-vm/stage7.qcow2, base mediahub.qcow2 не менялся.
+Точные имена/версии: [dpkg inventory](../validation/stage7/linux-packages.tsv),
+машиночитаемо — installed-tools.json. Xorg21.1.16/input-libinput1.5.0,
+Openbox3.6.1/Xfce panel4.20.4/PulseAudio17/ALSA utils1.2.14/Firefox ESR153.8.0,
+xdotool/xclip/xdg-utils/mesa-utils; distro VLC3.0.24, ICU76/OpenSSL3.5.9.
+Источник — Debian trixie/security apt. Удаление QA-установок: после штатного
+выключения VM удалить только stage7.qcow2 либо сохранить его как рабочую среду.
+Общий base disk/Windows SDK/пользовательские данные не удалять. VM уже выключена.
+UIUX:86 mapped файлов ec59711 сверены с ZIP + LICENSE; старые дополнительные
+reference-файлы сохранены. Поиск subtitles/controls не дал точного совпадения,
+использованы общий Avalonia layout/focus guidance и фактические native-сценарии.
+Sky управляла Windows-окнами; QEMU не передаёт надёжно её клавиатуру/двойной
+клик/колесо. Для Linux X11 после визуального определения цели использованы
+SSH/xdotool. На Windows альтернативная UIA-автоматизация не применялась.
+
+
+## UIUX refresh stages8–9 —02.12.2026
+{
+  "name": "UI/UX Pro Max stages8–9 refresh",
+  "version": "5b829a25718a9156c809403bc09d259ca87e89b7",
+  "path": "C:\\Users\\nub99\\Documents\\pet-projects\\ui-ux-pro-max-skill",
+  "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "download_cache": "dev-tools\\downloads\\ui-ux-pro-max-5b829a2.zip",
+  "zipSha256": "db99aa53d679c0cb38af122bc1e49a70a853b305f2c86bf80961facecddb9dea",
+  "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261202-ec59711-stage89",
+  "mappedFiles": 86,
+  "uninstall": "When unused remove only workspace skill; restore recorded backup for rollback. No global installation."
+}
+
+
+## Document QA AES dependencies —02.12.2026
+{
+  "name": "Document QA AES-256 independent reader dependencies",
+  "version": "cryptography51.0.0/cffi2.1.1/pycparser3.12",
+  "path": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\python-document-crypto",
+  "files": [
+    {
+      "package": "cffi",
+      "version": "2.1.1",
+      "wheel": "dev-tools\\downloads\\document-crypto\\cffi-2.1.1-cp312-cp312-win_amd64.whl",
+      "sha256": "f53e442b08449d42821fa4a4fba000095af9f62742a500f978a9f557ec44339a",
+      "source": "https://files.pythonhosted.org/packages/d9/79/615cc094e2fb508cade7de88d3b4f6c4ec2bab695c97bce9153dc65aadf5/cffi-2.1.1-cp312-cp312-win_amd64.whl"
+    },
+    {
+      "package": "cryptography",
+      "version": "51.0.0",
+      "wheel": "dev-tools\\downloads\\document-crypto\\cryptography-51.0.0-cp311-abi3-win_amd64.whl",
+      "sha256": "2ba0ff8bcdc3f3da7440568ae98ebd9ca66047ffc0d9d690b4caf9faa9d8154f",
+      "source": "https://files.pythonhosted.org/packages/d4/2b/8ef9a72f0285316ba55b7d001e678c9974ce052f5c1250c3d3f75fb22190/cryptography-51.0.0-cp311-abi3-win_amd64.whl"
+    },
+    {
+      "package": "pycparser",
+      "version": "3.12",
+      "wheel": "dev-tools\\downloads\\document-crypto\\pycparser-3.12-py3-none-any.whl",
+      "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+      "source": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl"
+    }
+  ],
+  "purpose": "Local corpus generator and independent pypdf AES verification only; not product runtime",
+  "uninstall": "After QA, remove only the resolved project-local dev-tools/python-document-crypto directory and these cached wheels; no global installation was made."
+}
+
+
+## UIUX refresh Android design audit —03.12.2026
+{
+  "name": "UI UX Pro Max Android design audit refresh",
+  "version": "9ef93c0d87e466c23a5352ca0bc59f10c5fcca9f",
+  "path": "C:\\Users\\nub99\\Documents\\pet-projects\\ui-ux-pro-max-skill",
+  "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "download_cache": "dev-tools\\downloads\\ui-ux-pro-max-9ef93c0.zip",
+  "zipSha256": "ee41920ba0041aec31b65a081d41f76e3ff75aea659ab44fffa0e3d6e54efe5e",
+  "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261203-before-design-audit",
+  "mappedFiles": 86,
+  "uninstall": "Remove only workspace skill when unused; restore recorded backup to roll back. No global installation."
+}
+
+
+## UIUX refresh phone fixes —03.12.2026
+{
+  "name": "UI/UX Pro Max physical fixes refresh",
+  "version": "eceaaca451febd5d6928f7edde90809ad20d7831",
+  "path": "C:\\Users\\nub99\\Documents\\pet-projects\\ui-ux-pro-max-skill",
+  "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "download_cache": "dev-tools\\downloads\\ui-ux-pro-max-eceaaca.zip",
+  "zipSha256": "40df240679d56313652945a36e132e32a3140eec9064b93ac2888c3563478986",
+  "backup": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\skill-backups\\ui-ux-pro-max-20261203-before-phone-fixes",
+  "mappedFiles": 87,
+  "uninstall": "When unused remove only workspace skill; restore recorded backup for rollback. No global installation."
+}
+
+
+## Linux reader glyph fallback —03.12.2026
+В своей Debian13 VM установлен fonts-noto-color-emoji2.051-0+deb13u1 через apt
+из trixie/main:10,1МБ загрузка/11,3МБ на диске. Windows/личный телефон не менялись.
+Путь и удаление — Linux reader emoji fallback в installed-tools.json.
+
+## Desktop qualification04.12.2026
+
+UI UX Pro Max refreshed to commit b37ebc7a00bbc9052216b908d6e6c12e869bc9c2; project-local backup/download recorded in validation/stage9-close-20261204/skill-verification.json.
+Owned Debian stage7.qcow2: libsecret-tools/gnome-keyring and18 exact package versions are in installed-tools.json and validation/desktop-completion-20261204/linux-installed.json. Only this VM changed; no host packages. Removal instructions are in those entries.
+
+## Расширения для ПК04.12.2026
+
+Jint4.18.1 (BSD-2-Clause), Acornima1.9.1 (BSD-3-Clause) теперь закреплены в production Hosting и lock-файлах. Ранее были в probe cache; глобальных установок нет. Лицензии exact commits сохранены в Assets/Licenses, provenance/SHA — dev-tools/downloads/extension-runtime-licenses. Удаление — изменение PackageReference/lock и затем только project-local cache при закрытых сборках. SDK — обычный экспорт файлов и Python3.11+, без глобального pip install.

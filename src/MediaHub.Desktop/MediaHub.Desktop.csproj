@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><OutputType>WinExe</OutputType><ApplicationManifest>app.manifest</ApplicationManifest><RuntimeIdentifiers>win-x64</RuntimeIdentifiers><RuntimeFrameworkVersion>10.0.12</RuntimeFrameworkVersion><AssemblyName>MediaHub.Desktop</AssemblyName><VlcWindowsX64Enabled>true</VlcWindowsX64Enabled><VlcWindowsX86Enabled>false</VlcWindowsX86Enabled><VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled></PropertyGroup>
+ <PropertyGroup><OutputType>WinExe</OutputType><ApplicationManifest>app.manifest</ApplicationManifest><RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers><RuntimeFrameworkVersion>10.0.12</RuntimeFrameworkVersion><AssemblyName>MediaHub.Desktop</AssemblyName><VlcWindowsX64Enabled Condition="'$(RuntimeIdentifier)' != 'linux-x64'">true</VlcWindowsX64Enabled><VlcWindowsX64Enabled Condition="'$(RuntimeIdentifier)' == 'linux-x64'">false</VlcWindowsX64Enabled><VlcWindowsX86Enabled>false</VlcWindowsX86Enabled><VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled></PropertyGroup>
  <ItemGroup>
   <ProjectReference Include="../MediaHub.Extensibility/MediaHub.Extensibility.csproj" />
   <ProjectReference Include="../MediaHub.Hosting/MediaHub.Hosting.csproj" />
@@ -7,13 +7,16 @@
   <AvaloniaResource Include="Assets/tray.ico" />
   <PackageReference Include="LibVLCSharp.Avalonia" Version="3.10.2" /><PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" PrivateAssets="all" />
   <PackageReference Include="Avalonia.Desktop" Version="12.1.6" /><PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+  <PackageReference Include="KillerPdf.Engine" Version="1.9.7" />
   <AvaloniaResource Include="../../docs/design/direction-d/assets/GolosText-wght.ttf" Link="Assets/GolosText-wght.ttf" />
   <AvaloniaResource Include="Assets/Fonts/*.ttf" />
   <None Include="Assets/Licenses/*.txt" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="Assets/Licenses/*.html" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   <None Include="Assets/Fonts/*OFL.txt" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   <None Include="../../design-system/media-hub/typography.json" Link="assets/typography.json" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="../../docs/design/native-e/assets/icons/*.svg" Link="assets/icons/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   <None Include="../../docs/design/direction-d/assets/icons/*.svg" Link="assets/icons/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-  <None Include="../../docs/design/direction-d/assets/*LICENSE*;../../docs/design/direction-d/assets/*OFL*;../../docs/design/direction-d/CREDITS.html" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-  <None Include="../../design-system/media-hub/direction-d.json" Link="assets/design-tokens.json" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="../../docs/design/direction-d/assets/*LICENSE*;../../docs/design/direction-d/assets/*OFL*" Link="assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  <None Include="../../design-system/media-hub/direction-e.json" Link="assets/design-tokens.json" CopyToOutputDirectory="PreserveNewest" />
  </ItemGroup>
 </Project>

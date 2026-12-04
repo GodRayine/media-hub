@@ -9,6 +9,19 @@ namespace MediaHub.Hosting;
 public sealed record CatalogEntry(string Directory, string ManifestSha256, string AssemblySha256);
 public sealed class TrustedExtensionLoader : IDisposable {
     readonly List<AssemblyLoadContext> contexts=[];
+    public void LoadPackage(PackageActivation package,ExtensionRegistry registry,string platform){
+        var manifest=PackageArchive.VerifyDirectory(package.Directory,platform,package.Installed.Id);
+        package.Installed.Selected.Consent.Validate(manifest,package.Installed.Selected.Digest);
+        if(manifest.Kind!="trusted-feature"){
+            registry.Register(manifest.Extension(),manifest.Kind=="source"?new SourceExtension(package):new PortableExtension(package));return;
+        }
+        string path=Contained(package.Directory,manifest.Assembly);var context=new PluginContext(path);IExtension? instance=null;
+        try{
+            var assembly=context.LoadFromAssemblyPath(path);var type=assembly.GetType(manifest.EntryType,true)!;
+            instance=Activator.CreateInstance(type) as IExtension??throw new InvalidDataException("Entry type must implement the host IExtension");
+            registry.Register(manifest.Extension(),instance);contexts.Add(context);
+        }catch{if(instance is IDisposable d)d.Dispose();context.Unload();throw;}
+    }
     static readonly JsonSerializerOptions JsonOptions=new() { PropertyNameCaseInsensitive=true };
     // Catalog is the explicit local trust boundary, NOT a digital signature or sandbox.
     public void LoadCatalog(string root, ExtensionRegistry registry, string platform) {

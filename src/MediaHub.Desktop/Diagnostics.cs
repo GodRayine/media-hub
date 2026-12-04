@@ -10,11 +10,11 @@ public sealed partial class ShellWindow {
         if(!options.Diagnostics)return;
         Directory.CreateDirectory(Profile);
         File.WriteAllText(Path.Combine(Profile,"runtime.json"),JsonSerializer.Serialize(new {
-            version="2026.4.9.23",api=$"{MediaHub.Extensibility.ExtensionApi.Major}.{MediaHub.Extensibility.ExtensionApi.Minor}",serviceApi=$"{MediaHub.Application.Contracts.ServiceApi.Major}.{MediaHub.Application.Contracts.ServiceApi.Minor}",schema=MediaHub.Infrastructure.SqliteProfile.SchemaVersion,lifecycle=Registry.Lifecycle,extensions=Registry.Statuses,failures=Registry.Failures,
+            version=LaunchOptions.Version,api=$"{MediaHub.Extensibility.ExtensionApi.Major}.{MediaHub.Extensibility.ExtensionApi.Minor}",serviceApi=$"{MediaHub.Application.Contracts.ServiceApi.Major}.{MediaHub.Application.Contracts.ServiceApi.Minor}",schema=MediaHub.Infrastructure.SqliteProfile.SchemaVersion,lifecycle=Registry.Lifecycle,extensions=Registry.Statuses,failures=Registry.Failures,
             sections=Registry.Sections.Select(s=>new{s.OwnerId,s.Contribution.Id,s.Contribution.Title}),
             navigation=Registry.Navigation.Select(n=>new{n.OwnerId,n.Contribution.SectionId,n.Contribution.Title}),
             hostReferences=typeof(ShellWindow).Assembly.GetReferencedAssemblies().Select(a=>a.Name),
-            scope="Windows shell with SQLite, URL bookmarks, external links and HTTP/torrent/magnet queue. Library/player/document/peer services remain unavailable."
+            scope="Desktop Windows/Linux: local library, player, documents, HTTP/torrent/magnet queue, scoped extension packages and desktop peers. Phone integration and dependent Android qualification WIP."
         },new JsonSerializerOptions{WriteIndented=true}));
     }
     void SaveSnapshot() {

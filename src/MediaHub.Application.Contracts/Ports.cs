@@ -1,7 +1,7 @@
 namespace MediaHub.Application.Contracts;
 
 // API 1.0 application boundary. No OS paths, platform types or database handles.
-public static class ServiceApi { public const int Major=1, Minor=8; }
+public static class ServiceApi { public const int Major=1, Minor=11; }
 public sealed record Fault(string Code,string Message,bool Retryable,string? Field=null);
 public sealed record Result<T>(T? Value,Fault? Error) {
     public bool Success=>Error is null;
@@ -65,6 +65,9 @@ public sealed record SourceReleaseDetails(ReleaseRef Release,string Title,string
 public interface ISourceDetails {
     ValueTask<Result<SourceReleaseDetails>> GetReleaseAsync(ReleaseRef release,CancellationToken cancellation);
 }
+// Optional service1.11. Addresses are inert candidates, never auto-start a download.
+public sealed record SourceLink(string Id,string Label,string Address);
+public interface ISourceLinks { ValueTask<Result<IReadOnlyList<SourceLink>>> LinksAsync(ReleaseRef release,CancellationToken cancellation); }
 public sealed record DownloadSelection(ReleaseRef Release,string OptionId,IReadOnlyList<string> FileIds,RootRef Target);
 public sealed record DownloadPlan(Guid Id,string Digest,DateTimeOffset Expires,long? Bytes,IReadOnlyList<Fault> Blockers);
 public enum JobState { Queued,Resolving,Downloading,Finalizing,Completed,Pausing,Paused,WaitingNetwork,WaitingStorage,Failed,Cancelling,Cancelled }

@@ -1,247 +1,130 @@
-# Extension UI API 1.10
+# UI API1.15 / service API1.11
 
-Источник истины: [Contracts.cs](../../src/MediaHub.Extensibility/Contracts.cs),
-[ViewNode.cs](../../src/MediaHub.Extensibility/ViewNode.cs). Это начальная API1
-для доверенных .NET расширений. Она не является стабильным публичным SDK релиза.
-Breaking changes требуют нового major; версия приложения считается отдельно.
+Источники истины: [Contracts](../../src/MediaHub.Extensibility/Contracts.cs),
+[ViewNode](../../src/MediaHub.Extensibility/ViewNode.cs),
+[typed ports](../../src/MediaHub.Application.Contracts/Ports.cs) и остальные
+файлы Application.Contracts. В SDK они идут в api-source. Учебник: [GUIDE](GUIDE.md).
+Документ относится к ПК; мобильная загрузка пакетов WIP.
 
-## Точки регистрации
+## Регистрация
 
-| Вызов | Назначение |
-| --- | --- |
-| `AddSection` | Раздел в боковой панели: id/title/icon/order |
-| `AddNavigation` | Пункт внутри раздела, ведущий на pageId |
-| `AddPage` | Фабрика представления внутри раздела |
-| `AddAction` | Функция в именованном slot, проверка доступности и обработчик |
+`IExtension.Register(IExtensionRegistrar)` получает staging builder. Вкладки,
+страницы, navigation и actions публикуются одной регистрацией. Constructor и
+Register короткие и чистые: без сети, записи и фоновых задач.
 
-Все contribution IDs имеют вид `<manifest.id>:<local-name>` и уникальны внутри
-пакета. Чужой namespace и повтор ID отклоняются. Ссылка на раздел/страницу другого
-пакета требует его ID в dependencies. Зависимости задаются ID, без version ranges
-в текущей версии. Нет точного dependency-version resolver; это следующий слой.
+| Contribution | Поля |
+|---|---|
+| SectionContribution | Id,Title,Icon,Order; optional Sidebar factory |
+| PageContribution | Id,SectionId,Title,Build(context); Layout Document/Workspace/Dialog |
+| NavigationContribution | Id,SectionId,PageId,Title,Order |
+| ActionContribution | Id,Slot,Title,Execute(context,args),IsAvailable,Style,Order |
+| SourceContribution | Id=manifest.id, Create(managedScope)→ISourceProvider |
 
-Регистрация идёт в staging builder. Если Register или проверка регистрации
-завершились исключением, вкладки и действия этого пакета не появляются частично.
-Register должен быть чистым: не запускать потоки, сеть, native sessions, не писать
-пользовательские файлы. Транзакционность реестра не отменяет внешние side effects
-плохого доверенного кода. Constructor также должен быть лёгким.
+Все contribution IDs принадлежат `<manifest.id>:`. Target чужого раздела/страницы
+требует dependency владельца. Source factory регистрируется один раз через
+optional `ISourceExtensionRegistrar.AddSource` (UI1.15) с точным ID пакета.
+Фабрика не выполняется во время Register. Для .mhsource хост создаёт адаптер.
 
-## Зависимости и выключение
+Missing/disabled/cyclic dependency не активирует потребителя. Старт идёт в
+dependency order, остановка — в обратном, самостоятельный requested intent
+сохраняется. Фазы: Registered/Starting/Active/Stopping/Stopped/Faulted/RestartRequired.
 
-Пакет активен, когда requestedEnabled=true и все его зависимости активны.
-Отсутствующие/выключенные/cyclic зависимости оставляют пакет неактивным с причиной;
-цикл не приводит к бесконечной рекурсии. Порядок строк catalog не важен.
-Страницы без активного раздела и навигация без существующей страницы не публикуются.
-Home раздела выбирается по первому внутреннему пункту, затем по первой странице.
+Чужие navigation contributions появляются в custom sidebar Видео. Без sidebar
+они доступны меню «Дополнения», без левого списка файлов в читалке. Action
+появляется только в `V.Actions(slot,args)`. Slots: video.playback,
+video.organization, video.download.plan, documents.read.
 
-Отключение меняет реестр и навигацию, закрывает внутренний диалог и пересобирает
-экран. Оно сохраняет самостоятельный выбор dependent modules. Настройки лежат
-в `extensions.json` текущего профиля, записываются через temp+replace.
-Повреждённый файл не перезаписывается молча. Основной профиль расположен в `%LOCALAPPDATA%/MediaHub`; `--profile` задаёт отдельный.
-Синхронизация настроек между устройствами пока не подключена.
+## Context
 
-## Представления и контекст
+Базовый IExtensionContext: Compact/Search/Arguments; Navigate/Refresh/ShowDialog/
+CloseDialog/Notify. Arguments — snapshot маршрута. Navigate не выдаёт доступа к
+файлам. Refresh не сохраняет данные. Dialog остаётся внутри текущего окна.
 
-`ViewNode` содержит ограниченные виды: Column/Row/Grid/Frame/Text/Image/Button,
-Input/Select/Check/Progress/Rule/ActionSlot/Slider. Native renderer создаёт Avalonia
-controls с общими tokens. Module не возвращает XAML/HTML или `Control`.
-Код DLL использует delegates: это **не** сериализуемый untrusted JSON view protocol.
+| UI minor | Optional interface |
+|---|---|
+|1|Semantic content text roles|
+|2|IScopedExtensionContext.Scope|
+|3|ISourceExtensionContext.GetSource и Post|
+|4|IDownloadExtensionContext.Downloads/CurrentPage/PickDownloadRootAsync|
+|7|IExternalLinkContext.OpenExternal|
+|8|IMediaDirectoryContext.MediaDirectory|
+|9|IMediaImportContext.Imports/PickImportSourceAsync|
+|10–11|Library/media workspace primitives; точная сигнатура в SDK|
+|12|IPlaybackLibraryContext.SetWatchStateAsync|
+|13|IDocumentContext.Documents/PickDocumentAsync и native reader|
+|14|IPeerContext.Peers/PlayRemote|
+|15|SourceContribution/ISourceExtensionRegistrar, IExtensionAssetContext.ReadAssetAsync|
 
-Text roles: body, muted, small, h1, h2, reading, error, status. Button styles: primary,
-secondary, flat, active. Image поддерживает ключ host asset; демо-постеры из runtime удалены.
-Свободные пути через ViewNode не поддерживаются.
-Per-module asset catalogs и полноценные typed media refs ещё предстоят.
+Проверяйте interface и nullable port, а не номер приложения. Post выполняет UI
+callback только для активного поколения. После stop старый context/scope/callback
+отклоняется. GetSource требует SourceHttp:sourceId, активный source и dependency
+его владельца, если consumer другой. Lease кэшируется на owner/generation/source.
+Сеть дополнительно ограничена согласиями самого source.
 
-IExtensionContext:
+## UI и assets
 
-- Compact/Search/Arguments: состояние текущего представления.
-- Navigate: открыть зарегистрированную страницу, args копируются оболочкой.
-- Refresh: пересобрать текущую страницу из состояния расширения.
-- ShowDialog/CloseDialog: слой внутри основного окна, initial focus/Tab/Escape.
-- Notify: краткий результат действия.
+V.Column/Row/Grid/Frame/Text/Image/Button/Input/Select/Check/Progress/Rule и
+ActionSlot создают штатные controls. Workspace/Catalog/MediaCard/Tree — модель
+медиатеки; LocalPlayer/DocumentReader передают opaque UUID в native host.
+Browser/WebBrowser сохранены бинарно и показывают сообщение об удалённом
+браузере, не WebView. Ссылки открываются явно браузером системы.
 
-Context после отключения владельца отказывается выполнять команды. Arguments —
-снимок навигации, не разрешение на filesystem/peer access. Встроенный source UI
-передаёт source ID/opaque release ID/version; произвольные пути и URL не считаются
-разрешением. Реальные файлы требуют typed ports с проверками.
+Роли и tokens: [STYLE](../design/STYLE-GUIDE.md),
+[typography](../../design-system/media-hub/typography.json). Нет своего
+FontFamily/FontSize/hex/XAML/HTML. Styles: primary/secondary/flat/active. Поля имеют
+подписи, icon controls — доступные имена, длинный текст — корректный перенос либо
+доступное полное значение. Размеры берутся из актуального JSON, не старого макета.
 
-Колбэки UI вызываются на dispatcher. Не блокируйте их IO/декодированием/hashing.
-Управляемые scopes и Start/Stop описаны ниже; сетевой bridge — в разделе1.3.
-Обычная ошибка Build страницы показывает сообщение в рабочей области; UI action
-обёрнут в обработку исключений. Это не изоляция от native crash или собственного
-необработанного потока доверенного DLL. Для обновления полностью закрыть процесс.
+Package asset: `V.Image("extension:key",alt,height)` либо
+`IExtensionAssetContext.ReadAssetAsync(key,ct)`, только declared ресурс своего
+владельца. Full inventory проверяется на boot, SHA файла — при чтении.
+PNG/JPEG≤2МиБ/16Мп/16384; декодирование не увеличивает исходную ширину.
 
-Application service API версионируется отдельно: [PORTS](../architecture/PORTS.md).
-Portable JSON protocol: [PORTABLE-UI](../architecture/PORTABLE-UI.md).
-Resize/textscale и внутренние меню принадлежат host renderer; модуль задаёт
-semantic role, не raw Avalonia controls.
+## Lifecycle и данные
 
-## Стиль и текстовые роли API1.1
+IFeatureLifecycle.StartAsync(ICapabilityScope,ct)/StopAsync(ct).
+IManagedCapabilityScope: Generation/IsCurrent/Stopping/State/RunAsync/Own.
+State — JSON≤64КиБ на ключ одного owner, не SQLite connection. RunAsync
+отслеживает/отменяет задачи, Own — IAsyncDisposable. Stop запрещает новые calls,
+отменяет работу и ждёт drain≤10 секунд. Не отдавший ресурс trusted модуль требует
+перезапуска; новая DLL не стартует вместо него в том же процессе.
 
-Обязательное [руководство оформления](../design/STYLE-GUIDE.md).
-Новые display/title/label/metric и canonical role names требуют minApiMinor1.
-body/h1/h2/muted/small/reading/error/status API1.0 продолжают работать.
-Шрифт/размер/lineHeight/цвет задаются host tokens, не DLL.
+Private checkpoint update/rollback≤4МиБ/256 ключей, только settings владельца,
+transactional restore до Start. Общие библиотечные данные не откатываются.
+Ошибка не стирает draft; cancellation после commit не означает rollback.
 
+## Typed ports
 
-## Встроенный единый video пакет —alpha2026.4.9.10
-media.video содержит внутренние Library/Playback/Organization/Sites/DownloadsFeature
-классы. Это не пять загружаемых расширений. Все contribution IDs начинаются с
-media.video:, например media.video:downloads.plan. Одна регистрация сохраняет
-атомарность builder; UI контекст имеет OwnerId media.video. Сторонний пакет
-может регистрировать собственные функции по общему API, namespace/dependencies
-проверяются без исключений для встроенного Video. Текущий состав — в README.
+Result<T>.Success проверяется всегда. Fault: Code/Message/Retryable/Field.
+CancellationToken передаётся до транспорта/файлов. Right+scope — точный grant,
+не wildcard. Manifest запрашивает, consent выдаёт. C# вне брокеров fully trusted.
 
+| Порт | Семантика |
+|---|---|
+| ISourceProvider | SearchAsync/OptionsAsync: bounded Page/cursor/release ref |
+| ISourceDetails | GetReleaseAsync: canonical details/options |
+| ISourceLinks (service1.11) | LinksAsync: inert HTTP/HTTPS/magnet candidates, не запуск загрузки |
+| IDownloadWorkspace | Prepare/Plan/Enqueue/Control/List/Limits; jobs принадлежат host |
+| IMediaDirectory | Реальный Media root/папки/назначение, отдельно от системных Downloads |
+| ILocalMediaImport | Select→preview→copy/SHA/commit; исходник сохраняется |
+| IVideoLibrary | Catalog/metadata/availability/cover/relink/organization/recovery |
+| IDocumentWorkspace | Import/read/search/bookmarks/position, immutable PDF revisions/heads |
+| IPeerWorkspace | Directed trust, granted roots/files/jobs/sync/conflicts; phone acceptance WIP |
 
-## Scoped context и lifecycle —1.2
+Точные DTO — DownloadWorkspace.cs, VideoLibrary.cs, DocumentWorkspace.cs,
+PeerWorkspace.cs и другие файлы SDK. Не все архитектурные draft ports имеют
+контекстный адаптер. Не заменяйте отсутствующий API прямым доступом к профилю.
+Mutating commands: UUID, expectedVersion, plan/digest. Изменённый intent с тем же
+UUID — conflict. После потери ответа нужен receipt. Права проверяются при commit.
+Incomplete torrent не является ready видео.
 
-Новый код может использовать IScopedExtensionContext.Scope: IManagedCapabilityScope
-с Generation, Stopping, State, Own и RunAsync. minApiMinor2 гарантирует этот контекст.
-State изолирован именем расширения и хранит JSON в SQLite. Нет общего service locator,
-OS paths или произвольного доступа к host settings. Максимум128 задач и128 ресурсов
-в scope,256 операций в очереди профиля и64KiB на значение settings.
+## Script APIs
 
-IFeatureLifecycle реализуется опционально на entry type. Register остаётся чистым;
-StartAsync вызывается в worker thread топологически, StopAsync — в обратном порядке.
-Scope.RunAsync учитывает работу для отмены/drain, Own освобождает ресурсы в обратном
-порядке после drain. Обработчики UI контекста пересылаются в dispatcher и проверяют
-поколение до и после постановки. Arguments/Search — снимок запроса.
-Не сохранять старый контекст после Stop. После timeout/failure Stop повторное
-включение запрещено до перезапуска процесса; принудительная выгрузка не обещается.
-Старые синхронные расширения без lifecycle получают управляемый scope автоматически.
-Более подробная семантика и пример — в STAGE3-FOUNDATION.
+Source1.0: request(input)→{url}, host HTTPS GET, parse({request,response})→DTO JSON.
+Portable1.1: reduce({state,event,fields,context})→{state,view,requests}. Нет CLR
+objects/delegates, собственных socket/HTTP/filesystem APIs. Worker budgets,
+typed output и guards обязательны. Форматы и пределы подробно в GUIDE.
 
-## Scoped source context —1.3
-
-`ISourceExtensionContext : IScopedExtensionContext` добавляет:
-
-- `ISourceProvider GetSource(string sourceId)` — получить разрешённый lease на UI dispatcher.
-- `void Post(Action update)` — применить результат на UI dispatcher только для текущего поколения.
-
-Укажите `minApiMinor: 3`, если bridge обязателен. Optional `ISourceDetails` принадлежит
-service API1.2. Старые context1.0/1.1/1.2 не получили обязательных методов.
-В alpha.16 встроенных source providers и SourceHttp grants нет: GetSource
-отклоняется. Для обычного сайта используйте URL-закладку и WebBrowser1.5.
-Декларация manifest сама не выдаёт сетевое право; общего service locator нет.
-Другой source ID/модуль получает UnauthorizedAccessException.
-
-Получите provider в обработчике UI, затем вызывайте его async методы с токеном
-конкретного запроса. Broker связывает отмену со Scope.Stopping и учитывает операции
-в RunAsync. После disable результаты отклоняются; provider освобождается host
-после drain. Не вызывайте Dispose на заимствованном lease самостоятельно.
-Обновляйте состояние через Post, дополнительно проверяя serial запроса: generation
-защищает от отключённого модуля, serial — от старого ответа в том же поколении.
-Не выполняйте поздний Navigate из completion: переходите в loading page заранее.
-Исторический site adapter сохранён только в tests/MediaHub.Runtime.Tests/Fixtures.
-
-В production нет тестового provider/seed/fallback. Исторические ответы используются только
-в tests; в обычном host нет source factory. Новый provider/право требует явного host
-broker и lifecycle-проверок; trusted .NET по-прежнему работает с правами процесса.
-
-
-## Download context и native source surface —1.4
-`IDownloadExtensionContext : ISourceExtensionContext` предоставляет optional
-`IDownloadWorkspace? Downloads`, текущий `CurrentPage` и `PickDownloadRootAsync`.
-В production профиль и служба готовы после запуска хоста; null нужен для hosts
-без профиля, включая headless renderer. Укажите minApiMinor4 при обязательном
-использовании. Служба очереди принадлежит хосту, scope владеет только запросами.
-Отключение модуля не отменяет подтверждённые задания. Grants local выдаются только
-встроенному Video; чужие модули не получают доступ по одному наличию Context.
-
-PrepareAsync получает настоящие файлы без payload. PlanAsync связывает выбранные
-ID/RootRef с digest/сроком; EnqueueAsync повторно проверяет представление и сохраняет
-квитанцию. RootRef выдаётся внутренним picker по действию пользователя. Поллинг
-ListAsync должен обновлять UI через Post только при изменениях и только на своей
-странице; не пересоздавайте чужие native surfaces при обновлении очереди.
-ControlAsync использует текущую Job.Version; conflict требует свежего снимка.
-Пути, HTTP-клиент, metainfo bytes, engine state и SQLite handle в API не выдаются.
-
-## История: универсальный браузер —1.5 (удалён в alpha.18)
-
-Следующий абзац описывает alpha.16–.17, не текущее поведение API1.7.
-
-`V.WebBrowser(url, candidate => ...)` — host-controlled native browser с адресной
-строкой и обычной HTTP/HTTPS-навигацией. Укажите minApiMinor5; host проверяет
-SourceBrowser/web. Candidate из браузера не разрешает запись: используйте
-обычные Prepare/Plan/Enqueue. Legacy V.Browser1.4 сохранён как символ, встроенных
-source grants для него нет. Portable JSON не получает HTML/JS/WebView.
-
-Сайты сохраняйте как данные в Scope.State через Post/generation guard; не
-требуйте код/manifest на каждую ссылку. [Пример](../../src/Extensions/Video/SitesFeature.cs),
-[границы](../architecture/UNIVERSAL-SITES.md). Добавленный URL — закладка,
-не универсальный парсер каталога. DownloadRequest теперь получает Address;
-старые Release/OptionId возвращают unsupported, обязательные методы не изменены.
-
-
-## История: рабочие области —1.6 (браузер удалён в alpha.18)
-
-`PageContribution.Layout = PageLayout.Workspace` — optional init property;
-прежний конструктор не изменён. minApiMinor6 обязателен при использовании.
-Document остаётся default: внешний ScrollViewer, поля и обычная шапка.
-Workspace получает ограниченную область Grid с растяжением, без outer scroll,
-полей, общего поиска и subnavigation. Chrome компактный; оконные controls
-остаются у хоста. Browser page возвращает напрямую V.WebBrowser.
-Не задавайте высоту browser primitive и не вкладывайте его в текстовую колонку.
-Host владеет12native tabs; модуль получает только download candidates.
-
-
-## Внешние ссылки вместо встроенного браузера —1.7
-
-`IExternalLinkContext.OpenExternal(string address)` запускает только HTTP/HTTPS
-через Avalonia TopLevel.Launcher по явному действию пользователя. minApiMinor7.
-Grant OpenExternalLink/web (service API1.4) выдаётся встроенному Video. URI
-проверяется хостом повторно; file/data/javascript/userinfo отклоняются.
-Сама запись закладки не обращается к сети.
-
-Browser/WebBrowser/SourceBrowser и PageLayout поля остаются legacy символами
-для бинарной совместимости, но браузерные primitive возвращают unsupported
-представление, grants SourceBrowser не выдаются, native backend отсутствует.
-Не используйте прежние browser примеры для новых расширений. Scoped downloads
-и bookmarks state сохранены без изменения schema2.
-
-
-## Физический медиакаталог — UI1.8/service1.5, alpha.19
-`IMediaDirectoryContext : IDownloadExtensionContext` предоставляет optional
-`IMediaDirectory? MediaDirectory`. minApiMinor8 обязателен для нового UI bridge.
-ReadAsync(folder|null), CreateFolderAsync(name), DownloadTargetAsync(folder|null)
-возвращают Result DTO; ОС handle и прямой файловый доступ не выдаются. Доступ
-к чтению, созданию и destination проверяется отдельно (LibraryRead/media,
-LibraryWrite/media, DownloadCreate/local). Методы связываются со Stopping токеном
-поколения; UI обновляется через Post. [Семантика/лимиты](../architecture/MEDIA-DIRECTORY.md).
-
-
-## Локальный импорт — UI1.9/service1.6, alpha.20
-`IMediaImportContext.Imports` — optional `ILocalMediaImport`,
-`PickImportSourceAsync(ct)` открывает внутренний host picker и выдаёт ImportSource
-с opaque Id (без source path). minApiMinor9. PreviewAsync(source,folder,name,ct)
-возвращает immutable ImportPlan, digest, список видео и blockers. CommitAsync
-проверяет plan/digest/source hashes и публикует только проверенную копию без
-overwrite. ProgressAsync возвращает состояние/bytes/files. FileRead/import и
-LibraryWrite/media обязательны для preview/commit; callbacks — Post и generation
-cancellation. План/receipt живут в текущем host процессе; после restart нужен
-новый preview, identical destination пропускается. Подробности/лимиты/открытые
-границы: [LOCAL-IMPORT](../architecture/LOCAL-IMPORT.md).
-
-
-## Видеотека — UI1.10/service1.7, alpha.21
-`ILibraryContext : IMediaImportContext` предоставляет optional `IVideoLibrary? Library`,
-PickCoverAsync(id,version,ct), PickRelinkAsync(id,version,ct). minApiMinor10.
-Library Read/Refresh/Cover требуют LibraryRead/media; Update/Relink — LibraryWrite/media;
-PreviewOrganization — FilePlan/media; Commit/Resume — FileCommit/media. Host pickers
-дополнительно требуют FileRead/import. Документы и устройства не получают их молча.
-
-DTO LibraryVideo: UUID, revision, display path/filename/group, bytes/SHA/availability,
-VideoMetadata и число доступных identical copies; LibrarySnapshot содержит groups,
-operation history и scan status. Update отклоняет stale revision. Relink принимает
-выбранный host source capability и требует identical hash. OrganizationPlan содержит
-полный список relocation, digest, expiry и blockers; Commit/Resume проверяют данные.
-V.MediaCover(key,alt) — host primitive для owned cover, не arbitrary file/URL.
-Callbacks через Post/generation, IO offUI, cancellation scoped. Schema3 и точные
-границы: [VIDEO-LIBRARY](../architecture/VIDEO-LIBRARY.md).
-
-
-### UI1.11 — локальный просмотр
-V.LocalPlayer(videoUuid) — host-owned корневой экран просмотра; minApiMinor11.
-Нужны Playback/media и LibraryRead/media. Передаётся только UUID доступной записи
-каталога, не путь/URL/handle. Lifecycle, native UI и private libVLC принадлежат хосту.
-Это не реализация всего будущего IPlayback portable service; текущие service1.7
-контракты не менялись. Подробности: ../architecture/PLAYBACK.md.
+Minor additions сохраняют старые interfaces; breaking change требует major.
+Calendar assembly/product version не заменяет API compatibility.
+История: [API до stage10](history/API-before-stage10.md).

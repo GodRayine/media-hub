@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "revision": "D.1",
+  "revision": "E.1",
   "families": {
     "ui": "avares://MediaHub.Desktop/Assets/GolosText-wght.ttf#Golos Text",
-    "content": "avares://MediaHub.Desktop/Assets/Fonts/Literata.ttf#Literata"
+    "content": "avares://MediaHub.Desktop/Assets/Fonts#Literata"
   },
   "aliases": {
     "h1": "page",
@@ -14,17 +14,17 @@
   "roles": {
     "page": {
       "family": "ui",
-      "size": 32,
-      "lineHeight": 40,
-      "weight": 700,
+      "size": 24,
+      "lineHeight": 32,
+      "weight": 600,
       "tracking": -0.45,
       "color": "ink",
       "heading": 1
     },
     "section": {
       "family": "ui",
-      "size": 18,
-      "lineHeight": 26,
+      "size": 16,
+      "lineHeight": 24,
       "weight": 600,
       "tracking": -0.1,
       "color": "ink",
@@ -32,32 +32,32 @@
     },
     "display": {
       "family": "content",
-      "size": 36,
-      "lineHeight": 46,
+      "size": 26,
+      "lineHeight": 34,
       "weight": 500,
       "tracking": -0.3,
       "color": "ink",
       "heading": 1
     },
     "title": {
-      "family": "content",
-      "size": 23,
-      "lineHeight": 31,
+      "family": "ui",
+      "size": 16,
+      "lineHeight": 24,
       "weight": 500,
       "tracking": 0,
       "color": "ink"
     },
     "body": {
       "family": "ui",
-      "size": 15,
-      "lineHeight": 24,
+      "size": 14,
+      "lineHeight": 22,
       "weight": 400,
       "tracking": 0,
       "color": "ink"
     },
     "supporting": {
       "family": "ui",
-      "size": 14,
+      "size": 13,
       "lineHeight": 22,
       "weight": 400,
       "tracking": 0,
@@ -81,8 +81,8 @@
     },
     "control": {
       "family": "ui",
-      "size": 14,
-      "lineHeight": 20,
+      "size": 13,
+      "lineHeight": 22,
       "weight": 500,
       "tracking": 0,
       "color": "ink"
@@ -96,13 +96,13 @@
       "color": "ink"
     },
     "metric": {
-      "family": "content",
-      "size": 16,
-      "lineHeight": 24,
+      "family": "ui",
+      "size": 14,
+      "lineHeight": 22,
       "weight": 500,
       "tracking": 0,
       "color": "ink",
-      "features": "lnum,tnum,kern=0"
+      "features": "tnum"
     },
     "reading": {
       "family": "content",
@@ -124,7 +124,7 @@
     },
     "error": {
       "family": "ui",
-      "size": 14,
+      "size": 13,
       "lineHeight": 22,
       "weight": 400,
       "tracking": 0,

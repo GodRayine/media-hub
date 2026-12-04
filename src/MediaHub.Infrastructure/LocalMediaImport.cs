@@ -19,7 +19,7 @@ public sealed class LocalMediaImport(MediaDirectory directory,SqliteProfile? pro
     readonly SemaphoreSlim operations=new(1,1);
     internal Func<string,Task>? BeforePublish;
     internal Func<Task>? AfterPublish;
-    static bool Inside(string path,string parent)=>string.Equals(path,parent,StringComparison.OrdinalIgnoreCase)||path.StartsWith(parent.TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase);
+    static bool Inside(string path,string parent)=>string.Equals(path,parent,FileSystemPaths.Comparison)||path.StartsWith(parent.TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar,FileSystemPaths.Comparison);
     static bool Visible(string path)=>!Path.GetFileName(path).StartsWith('.')&&(File.GetAttributes(path)&(FileAttributes.Hidden|FileAttributes.System|FileAttributes.ReparsePoint))==0;
     static async Task<string> HashAsync(string path,CancellationToken ct){
         DownloadPaths.CheckLinks(path);await using var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,1024*1024,FileOptions.Asynchronous|FileOptions.SequentialScan);
@@ -83,7 +83,7 @@ public sealed class LocalMediaImport(MediaDirectory directory,SqliteProfile? pro
         try{
             await operations.WaitAsync(cancellation);entered=true;
             if(!sources.TryGetValue(source,out var selected)||selected.Expires<DateTimeOffset.UtcNow)return Result<ImportPlan>.Fail("source-expired","Выберите источник заново.");
-            var target=Target(folder,name);var inputs=new List<Input>();var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);long bytes=0;
+            var target=Target(folder,name);var inputs=new List<Input>();var names=new HashSet<string>(FileSystemPaths.Comparer);long bytes=0;
             var candidates=Scan(selected,cancellation).ToArray();
             foreach(var path in candidates){
                 cancellation.ThrowIfCancellationRequested();DownloadPaths.CheckLinks(path);

@@ -1,1 +1,1 @@
-<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../MediaHub.Extensibility/MediaHub.Extensibility.csproj" /></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../MediaHub.Extensibility/MediaHub.Extensibility.csproj" /><PackageReference Include="Jint" Version="4.18.1" /></ItemGroup></Project>

@@ -7,6 +7,20 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Security.Cryptography;
 
+if(args.Length==1&&args[0]==ScriptProcess.WorkerArgument){Environment.ExitCode=await ScriptProcess.RunWorkerAsync();return;}
+if(args.FirstOrDefault()=="--extension-scenario"){await ExtensionScenarios.Run(args.Skip(1).ToArray());return;}
+if(args.FirstOrDefault()=="--release-scenario"){await ReleaseScenarios.Run(args.Skip(1).ToArray());return;}
+if(args.FirstOrDefault()=="--release-soak-prepare"){await ReleaseSoak.Prepare(args[1],args[2],args[3]);return;}
+if(args.FirstOrDefault()=="--profile-restore-crash"){ReleaseScenarios.CrashChild(args[1],args[2],args[3]);return;}
+if(args.FirstOrDefault()=="--desktop-peer-agent"){await DesktopPeerAgent.Run(Path.GetFullPath(args[1]),args[2],args.Skip(3).Contains("--qualification"));return;}
+if(args.FirstOrDefault()=="--video-submit-scenario"){await VideoSubmissionScenario.Run(Path.GetFullPath(args[1]));return;}
+if(args.FirstOrDefault()=="--android-design-download-errors"){await AndroidDesignFixScenario.Run(Path.GetFullPath(args[1]));return;}
+if(args.FirstOrDefault()=="--stage89-documents"){await DocumentScenarios.Run(Path.GetFullPath(args[1]),args[2]);return;}
+if(args.FirstOrDefault()=="--stage89-prepare-reader"){await DocumentScenarios.PrepareReader(Path.GetFullPath(args[1]));return;}
+if(args.FirstOrDefault()=="--stage89-doc-crash-child"){await DocumentScenarios.CrashChild(Path.GetFullPath(args[1]));return;}
+if(args.FirstOrDefault()=="--stage89-import-crash-child"){await DocumentScenarios.ImportCrashChild(Path.GetFullPath(args[1]));return;}
+if(args.FirstOrDefault()=="--stage7-http"){await LinuxHttpScenario.Run(Path.GetFullPath(args[1]),args[2]);return;}
+if(args.FirstOrDefault()=="--linux-path-scenario"){await LinuxPathScenario.Run(Path.GetFullPath(args[1]));return;}
 if(args.FirstOrDefault()=="--downloads-live"){await DownloadChecks.LiveAsync(Path.GetFullPath(args[1]));return;}
 if(args.FirstOrDefault()=="--aniliberty-live"){
     try{await SourceChecks.LiveAsync(Path.GetFullPath(args[1]));}catch(Exception error){Console.Error.WriteLine(error.GetType().Name+": "+error.Message);Environment.ExitCode=1;}

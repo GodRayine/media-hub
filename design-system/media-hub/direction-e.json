@@ -1,0 +1,129 @@
+{
+  "revision": "E.1-production",
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "radii": {
+    "control": 4,
+    "image": 4,
+    "dialog": 8
+  },
+  "themes": {
+    "light": {
+      "bg": "#FAFBFC",
+      "sidebar": "#F0F2F4",
+      "rail": "#E6E9ED",
+      "surface": "#FFFFFF",
+      "ink": "#222830",
+      "muted": "#58636F",
+      "danger": "#B42318",
+      "line": "#D4D9DF",
+      "selected": "#E4EDF8",
+      "accent": "#2459A6",
+      "accentHover": "#1C4E94",
+      "accentPressed": "#18417C",
+      "accentInk": "#FFFFFF",
+      "hover": "#E9EDF2",
+      "playerSurface": "#E61B1D21",
+      "playerMenu": "#25282D",
+      "playerInk": "#FFFFFF",
+      "playerMuted": "#CCD2DA",
+      "playerHover": "#454B54",
+      "playerSelected": "#3A485D",
+      "divider": "#D4D9DF",
+      "control": "#D4D9DF",
+      "raised": "#FFFFFF",
+      "primary": "#2459A6",
+      "primary-ink": "#FFFFFF",
+      "accent-ink": "#FFFFFF",
+      "subtle": "#F0F2F4",
+      "danger-ink": "#B42318",
+      "faint": "#546573",
+      "warning": "#71551E"
+    },
+    "dark": {
+      "bg": "#202226",
+      "sidebar": "#282B30",
+      "rail": "#191B1F",
+      "surface": "#25282D",
+      "ink": "#EEF0F4",
+      "muted": "#ADB6C2",
+      "danger": "#FFB4AB",
+      "line": "#454B54",
+      "selected": "#30435D",
+      "accent": "#A7C9FA",
+      "accentHover": "#BDD7FC",
+      "accentPressed": "#8EB5ED",
+      "accentInk": "#162A46",
+      "hover": "#343A43",
+      "playerSurface": "#E61B1D21",
+      "playerMenu": "#25282D",
+      "playerInk": "#FFFFFF",
+      "playerMuted": "#CCD2DA",
+      "playerHover": "#454B54",
+      "playerSelected": "#3A485D",
+      "divider": "#454B54",
+      "control": "#454B54",
+      "raised": "#25282D",
+      "primary": "#A7C9FA",
+      "primary-ink": "#162A46",
+      "accent-ink": "#162A46",
+      "subtle": "#282B30",
+      "danger-ink": "#FFB4AB",
+      "faint": "#8E99A5",
+      "warning": "#D8C49F"
+    }
+  },
+  "roles": {
+    "error": {
+      "family": "ui",
+      "size": 13,
+      "weight": 400
+    },
+    "page": {
+      "family": "ui",
+      "size": 24,
+      "weight": 600
+    },
+    "section": {
+      "family": "ui",
+      "size": 16,
+      "weight": 600
+    },
+    "display": {
+      "family": "content",
+      "size": 26,
+      "weight": 500
+    },
+    "title": {
+      "family": "ui",
+      "size": 16,
+      "weight": 500
+    },
+    "body": {
+      "family": "ui",
+      "size": 14,
+      "weight": 400
+    },
+    "supporting": {
+      "family": "ui",
+      "size": 13,
+      "weight": 400
+    },
+    "caption": {
+      "family": "ui",
+      "size": 12,
+      "weight": 400
+    },
+    "control": {
+      "family": "ui",
+      "size": 13,
+      "weight": 500
+    }
+  }
+}

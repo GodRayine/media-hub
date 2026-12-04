@@ -23,12 +23,12 @@ public sealed partial class SqliteProfile {
 internal sealed record DiskFile(string Source,string Relative,string Hash,long Bytes,string Backup="");
 internal sealed record DiskOperation(Guid Id,string Kind,string State,string Stage,string Destination,DiskFile[] Files,Guid Video=default,string Message="",string Digest="");
 internal static class JournalPaths {
-    public static bool Inside(string path,string parent)=>string.Equals(path,parent,StringComparison.OrdinalIgnoreCase)||path.StartsWith(Path.TrimEndingDirectorySeparator(parent)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase);
+    public static bool Inside(string path,string parent)=>string.Equals(path,parent,FileSystemPaths.Comparison)||path.StartsWith(Path.TrimEndingDirectorySeparator(parent)+Path.DirectorySeparatorChar,FileSystemPaths.Comparison);
     public static void CleanStage(string media,DiskOperation operation){
         var expected=Path.Combine(media,".mediahub-"+operation.Kind+"-"+operation.Id.ToString("N")+".partial");
         if(Path.GetFullPath(operation.Stage)!=Path.GetFullPath(expected)||!Directory.Exists(expected))return;
         Downloads.DownloadPaths.CheckLinks(expected);
-        var allowed=operation.Files.Select(f=>Path.GetFullPath(Downloads.DownloadPaths.Safe(expected,f.Relative))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var allowed=operation.Files.Select(f=>Path.GetFullPath(Downloads.DownloadPaths.Safe(expected,f.Relative))).ToHashSet(FileSystemPaths.Comparer);
         var entries=Directory.EnumerateFileSystemEntries(expected,"*",SearchOption.AllDirectories).ToArray();
         foreach(var entry in entries){Downloads.DownloadPaths.CheckLinks(entry);if(File.Exists(entry)&&!allowed.Contains(Path.GetFullPath(entry)))throw new IOException("Unrecognized staging file preserved");}
         Directory.Delete(expected,true);

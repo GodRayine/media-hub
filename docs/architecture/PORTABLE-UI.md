@@ -1,5 +1,19 @@
 # Portable feature UI 1.0 / 1.1
 
+## Актуальная реализация04.12.2026
+
+Для ПК реализованы пакеты portable-feature, JSON view1.1 и `reduce(input)`.
+Точная рабочая сигнатура и полный пример: [учебник](../extensions/GUIDE.md),
+[API](../extensions/API.md). Input содержит state/event/fields/context; результат
+state/view/requests. Доступны только notify/openExternal после явного click,
+не произвольные typed service requests из раннего проекта ниже. Изображения —
+объявленные локальные PNG/JPEG assets. Каждый вызов Jint выполняется в отдельном
+дочернем процессе, без CLR и объектов хоста; ограничения200мс/32МиБ/100000 statements
+для reducer,3с общего времени дочернего процесса и128МиБ managed heap. Подготовка
+интерпретатора не расходует200мс пользовательского кода. Это не OS sandbox.
+Установка Android и мобильная квалификация WIP. Ниже сохранён ранний проект;
+его future формулировки и `reduce(state,event)` не заменяют текущий SDK.
+
 Выбран JSON view protocol, отдельно от trusted C# ViewNode с delegates.
 Проверяющий reference validator уже компилируется:
 [PortableView](../../src/MediaHub.Application.Contracts/Policies.cs).

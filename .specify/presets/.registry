@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "presets": {
+    "media-hub": {
+      "version": "2026.4",
+      "source": "local",
+      "manifest_hash": "sha256:a9be3f04053657955c297abc4677483b5bb5948cbd031aabd430b69e11dae322",
+      "enabled": true,
+      "priority": 5,
+      "registered_commands": {
+        "codex": [
+          "speckit.analyze",
+          "speckit.checklist",
+          "speckit.clarify",
+          "speckit.constitution",
+          "speckit.converge",
+          "speckit.implement",
+          "speckit.plan",
+          "speckit.specify",
+          "speckit.tasks"
+        ]
+      },
+      "registered_skills": {
+        "codex": [
+          "speckit-analyze",
+          "speckit-checklist",
+          "speckit-clarify",
+          "speckit-constitution",
+          "speckit-converge",
+          "speckit-implement",
+          "speckit-plan",
+          "speckit-specify",
+          "speckit-tasks"
+        ]
+      },
+      "installed_at": "2026-12-01T19:31:25.192107+00:00"
+    }
+  }
+}

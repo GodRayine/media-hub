@@ -1,0 +1,211 @@
+{
+  "date": "2026-12-02",
+  "proposal": "E",
+  "status": "Accepted by user and integrated into production alpha2026.4.9.24",
+  "native": {
+    "observed": "Windows list/inspector, themes, import preview, queue preview, modal focus, long-title correction, compact details/player, search. Prior SESSION contains attribution.",
+    "interrupted": "Previous Escape interruption resolved by explicit user request to resume; historical observations preserved in SESSION.md.",
+    "finalRepeat": {
+      "passed": true,
+      "report": "validation/native-e/desktop-smoke.json",
+      "scope": "Both themes, compact list/details/player, internal dialog colors/focus, sidebar scroll, resize/maximize. No full runtime retest."
+    },
+    "currentRevision": {
+      "passed": true,
+      "report": "validation/native-e/library-player-revision-20261202.json"
+    }
+  },
+  "headless": {
+    "passed": true,
+    "backend": "Avalonia.Headless.HeadlessWindowImpl",
+    "renderer": "Skia",
+    "osInputUsed": false,
+    "nativeDesktopWindowCreated": false,
+    "elapsedMs": 18827,
+    "layouts": 6,
+    "checks": 523,
+    "report": "artifacts/Headless-E-Demo/report.json",
+    "animation": "artifacts/Headless-E-Demo/headless-demo.gif",
+    "animationSha256": "37644b7fd4607f595cdc1d9e70a320615142f9aedb59d55cb730d36df7d10d88"
+  },
+  "limitations": [
+    "No new full legacy CI/headless matrices or Sandbox/install run",
+    "No full public torrent payload or acoustic/codecs/HDR/4K/low-end GPU certification",
+    "Document reading, device exchange, Linux/Android remain later stages"
+  ],
+  "build": {
+    "zip": "artifacts/MediaHub-Native-E.zip",
+    "zipSha256": "bc67d358da3007c0ad9a8bd8bbcca1f802ef7a42a440597279dcb77a869025e7",
+    "productionSourceChanged": false,
+    "finalExeSha256": "0c7d246f58c0eb84db98df1bec99d0c6e2d304492b7ac46321330f6e46ab7eb2",
+    "finalDllSha256": "33cb1cea0e0aa910271756ab4da85ff4d8dc0fa42b49f3ed1ea9ef6de7f44cb1",
+    "scope": "Historical standalone prototype build; production payload recorded under runtimeIntegration"
+  },
+  "revision20261202": {
+    "implemented": [
+      "32dip buttons / 16dip icons",
+      "Icon-only button completely hides modules and folder navigation; no remaining rail",
+      "Reserved inspector scrollbar gutter",
+      "Video controls overlay at bottom like YouTube",
+      "Single gear with speed/audio/subtitle/sync submenus",
+      "Arrow/Tab/Escape/outside-click menu handling",
+      "In-window fullscreen layout"
+    ],
+    "nativeSmoke": "PASS: validation/native-e/desktop-revision-20261202.json",
+    "headlessChecks": 401,
+    "frames": 48,
+    "pending": [
+      "Visual acceptance before integration into production"
+    ],
+    "thumbFix": "Slider height40dip; full-thumb containment regression checks"
+  },
+  "libraryPlayer20261202": {
+    "passed": true,
+    "nativeReport": "validation/native-e/library-player-revision-20261202.json",
+    "headlessChecks": 523,
+    "frames": 60,
+    "changes": [
+      "Right pane own collapse edge; inline property editor, no compact property dialog",
+      "48dip header; import/torrent icon actions on right; summary in app footer",
+      "Nested TreeView with parent/child filter and no duplicate All folders command",
+      "Icons for predefined commands",
+      "Centered slider 32dip with 6/20/6 Fluent row resources",
+      "Hover volume persists over icon/gap/slider; keyboard access",
+      "Previous/next video plus -10/+30 second seek with clamping and exact time formatting"
+    ],
+    "pending": [
+      "Visual acceptance before production integration"
+    ]
+  },
+  "scenarioAudit20261202": {
+    "report": "docs/design/native-e/VISUAL-AUDIT-20261202.md",
+    "evidence": "validation/design-audit-20261202/report.json",
+    "scenarios": 11,
+    "executions": 17,
+    "passed": 12,
+    "failed": 5,
+    "openDefects": 5,
+    "headlessRunnerUsed": false,
+    "binaryUnchanged": true
+  },
+  "scenarioFixes20261202": {
+    "report": "docs/design/native-e/FIXES-20261202.md",
+    "evidence": "validation/design-fixes-20261202/report.json",
+    "scenarios": 4,
+    "executions": 9,
+    "passed": 8,
+    "intermediateFailed": 1,
+    "resolvedDefects": [
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D06"
+    ],
+    "openDefects": 0,
+    "combinedAuditExecutions": 26,
+    "headlessRuns": 0
+  },
+  "panelsMotion20261202": {
+    "report": "docs/design/native-e/PANELS-MOTION-20261202.md",
+    "evidence": "validation/panels-motion-20261202/report.json",
+    "scenarios": 7,
+    "executions": 13,
+    "passed": 10,
+    "intermediateFailed": 3,
+    "finalOutcome": "passed",
+    "cumulativeExecutions": 39,
+    "railExpanded": 84,
+    "railCollapsed": 52,
+    "foldersExpanded": 200,
+    "foldersCollapsed": 0,
+    "motion": "240/180/110/100ms cubic-out; in-session reduced mode"
+  },
+  "cards20261202": {
+    "report": "docs/design/native-e/CARDS-20261202.md",
+    "evidence": "validation/cards-20261202/report.json",
+    "scenarios": 6,
+    "executions": 10,
+    "passed": 8,
+    "intermediateFailed": 2,
+    "finalOutcome": "passed",
+    "cumulativeExecutions": 49,
+    "miniTransport": false,
+    "cardSize": "176x156",
+    "title": "single-line ellipsis + hover pan; reduced tooltip"
+  },
+  "playerFiles20261202": {
+    "report": "docs/design/native-e/PLAYER-FILES-20261202.md",
+    "evidence": "validation/player-files-20261202/report.json",
+    "scenarios": 3,
+    "executions": 4,
+    "passed": 4,
+    "failed": 0,
+    "finalOutcome": "passed",
+    "cumulativeExecutions": 53,
+    "panelWidth": 280,
+    "directoryScope": "exact current file directory, no descendants",
+    "fullscreenTrigger": true,
+    "headlessRunnerUsed": false
+  },
+  "videoPanel20261202": {
+    "report": "docs/design/native-e/VIDEO-PANEL-20261202.md",
+    "evidence": "validation/video-panel-20261202/report.json",
+    "scenarios": 1,
+    "executions": 2,
+    "passed": 2,
+    "failed": 0,
+    "cumulativeExecutions": 55,
+    "finalOutcome": "passed"
+  },
+  "acceptedByUser": true,
+  "acceptedDate": "2026-12-02",
+  "prototypeLimitationsHistorical": [
+    "Standalone fixtures only; no real media/network/profile access.",
+    "OS chrome/tray, Narrator and native video/audio require separate validation."
+  ],
+  "runtimeIntegration": {
+    "complete": true,
+    "version": "2026.4.9.24",
+    "uiApi": "1.12",
+    "serviceApi": "1.8",
+    "schema": 3,
+    "report": "docs/design/DESIGN-E-PRODUCTION-20261202.md",
+    "evidence": "validation/design-e-production-20261202/report.json",
+    "summary": {
+      "scenarios": 7,
+      "executions": 15,
+      "passed": 11,
+      "failedHistorical": 4,
+      "running": 0,
+      "priorRelated": 55,
+      "cumulativeRelatedExecutions": 70,
+      "hardLimit": 100,
+      "remainingBlockingDefects": [],
+      "assertions": "not separately counted; criteria belong to named scenarios"
+    },
+    "publish": {
+      "passed": true,
+      "version": "2026.4.9.24",
+      "directory": "artifacts\\MediaHub-2026.4.9.24-win-x64-ltubsyzp",
+      "archive": "artifacts\\MediaHub-2026.4.9.24-win-x64.zip",
+      "sha256": "77de8e245ce657227565ac3f582f24d432b7d56b7ddc89d708cfc626416f17e4",
+      "hostSha256": "97def647774e6e4f6c67f340a123819898dfaad77e5513d5fc29e6c282ed1706",
+      "manifestSha256": "4b6d67d0b0677190e9cb51aeffbd197a2fbcde1025b627410f8a6e36f9c4970c",
+      "scope": "E05 fresh create/reopen using only packaged runtime; identical native-qualified host DLL. No new Sandbox/CI run.",
+      "postAcceptanceMetadata": "Typography revision D.1→E.1 only; roles/fonts identical to native review. No executable change."
+    },
+    "installer": {
+      "passed": true,
+      "version": "2026.4.9.24",
+      "setup": "artifacts/MediaHub-2026.4.9.24-win-x64-setup.exe",
+      "sha256": "693e1d34d354e2482c5eaeadf10bff0e4a81e6cc5c8076276a399a943b7d1ca4",
+      "payloadManifestSha256": "4b6d67d0b0677190e9cb51aeffbd197a2fbcde1025b627410f8a6e36f9c4970c",
+      "payloadFiles": 742,
+      "compiler": "C:\\Users\\nub99\\Documents\\pet-projects\\media-hub\\dev-tools\\inno-setup-7.1.1\\ISCC.exe",
+      "compileLog": "dev-tools/downloads/installer-yf46goa8/compile.log",
+      "scope": "Unsigned per-user installer; exact tested manifest payload. Setup refuses a running Media Hub; Media and separate profile are preserved."
+    }
+  }
+}

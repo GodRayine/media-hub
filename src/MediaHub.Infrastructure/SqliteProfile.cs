@@ -11,8 +11,9 @@ internal sealed record SchemaMigration(int Version,string Sql);
 // Local profile only. One bounded writer queue owns the connection after startup.
 public sealed partial class SqliteProfile : IAsyncDisposable {
     const int ApplicationId=1296586050;
-    public const int SchemaVersion=3;
+    public const int SchemaVersion=4;
     readonly FileStream lease;
+    readonly FileStream maintenance;
     readonly SqliteConnection db;
     readonly Channel<Action> queue=Channel.CreateBounded<Action>(new BoundedChannelOptions(256){SingleReader=true,FullMode=BoundedChannelFullMode.Wait});
     readonly Task writer;
@@ -20,11 +21,18 @@ public sealed partial class SqliteProfile : IAsyncDisposable {
     Task? disposeTask;
     public string DirectoryPath { get; }
     public bool RecoveredUncleanShutdown { get; }
-    internal static readonly SchemaMigration[] Migrations=[new(1,"CREATE TABLE settings(owner TEXT NOT NULL,key TEXT NOT NULL,json TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>0),PRIMARY KEY(owner,key)); CREATE TABLE diagnostics(seq INTEGER PRIMARY KEY,time TEXT NOT NULL,code TEXT NOT NULL,correlation TEXT NOT NULL,exception_type TEXT NOT NULL); CREATE TABLE host_state(key TEXT PRIMARY KEY,value TEXT NOT NULL); PRAGMA application_id=1296586050;"),new(2,"CREATE TABLE download_state(id INTEGER PRIMARY KEY CHECK(id=1),json TEXT NOT NULL);"),new(3,"CREATE TABLE library_state(id INTEGER PRIMARY KEY CHECK(id=1),json TEXT NOT NULL); CREATE TABLE file_journal(id TEXT PRIMARY KEY,kind TEXT NOT NULL,state TEXT NOT NULL,json TEXT NOT NULL);")];
+    public bool RecoveredProfileRestore {get;}
+    internal static readonly SchemaMigration[] Migrations=[new(1,"CREATE TABLE settings(owner TEXT NOT NULL,key TEXT NOT NULL,json TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>0),PRIMARY KEY(owner,key)); CREATE TABLE diagnostics(seq INTEGER PRIMARY KEY,time TEXT NOT NULL,code TEXT NOT NULL,correlation TEXT NOT NULL,exception_type TEXT NOT NULL); CREATE TABLE host_state(key TEXT PRIMARY KEY,value TEXT NOT NULL); PRAGMA application_id=1296586050;"),new(2,"CREATE TABLE download_state(id INTEGER PRIMARY KEY CHECK(id=1),json TEXT NOT NULL);"),new(3,"CREATE TABLE library_state(id INTEGER PRIMARY KEY CHECK(id=1),json TEXT NOT NULL); CREATE TABLE file_journal(id TEXT PRIMARY KEY,kind TEXT NOT NULL,state TEXT NOT NULL,json TEXT NOT NULL);"),new(4,WorkspaceSchema)];
     public SqliteProfile(string directory):this(directory,Migrations){}
     internal SqliteProfile(string directory,IReadOnlyList<SchemaMigration> migrations){
-        DirectoryPath=Path.GetFullPath(directory);Directory.CreateDirectory(DirectoryPath);
-        lease=new FileStream(Path.Combine(DirectoryPath,"profile.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
+        DirectoryPath=Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+        string parent=Path.GetDirectoryName(DirectoryPath)??throw new ArgumentException("Use a dedicated profile directory");
+        Directory.CreateDirectory(parent);
+        // Outside the replaceable directory: backup/restore and a new host cannot
+        // race while an offline restore atomically switches profile directories.
+        maintenance=ProfileRecovery.MaintenanceLease(DirectoryPath);
+        try{RecoveredProfileRestore=ProfileRecovery.RecoverInterrupted(DirectoryPath);Directory.CreateDirectory(DirectoryPath);lease=new FileStream(Path.Combine(DirectoryPath,"profile.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);}
+        catch{maintenance.Dispose();throw;}
         db=new SqliteConnection(new SqliteConnectionStringBuilder{DataSource=Path.Combine(DirectoryPath,"profile.db"),Mode=SqliteOpenMode.ReadWriteCreate,Pooling=false,DefaultTimeout=2}.ToString());
         try{
             db.Open();
@@ -49,7 +57,7 @@ public sealed partial class SqliteProfile : IAsyncDisposable {
             RecoveredUncleanShutdown=Convert.ToString(Scalar("SELECT value FROM host_state WHERE key='clean_shutdown'"))=="0";
             Execute("INSERT INTO host_state VALUES('clean_shutdown','0') ON CONFLICT(key) DO UPDATE SET value='0'");
             writer=Task.Run(async()=>{await foreach(var action in queue.Reader.ReadAllAsync())action();});
-        }catch{db.Dispose();lease.Dispose();throw;}
+        }catch{db.Dispose();lease.Dispose();maintenance.Dispose();throw;}
     }
     object? Scalar(string sql){using var command=db.CreateCommand();command.CommandText=sql;return command.ExecuteScalar();}
     void Execute(string sql,SqliteTransaction? transaction=null){using var command=db.CreateCommand();command.CommandText=sql;command.Transaction=transaction;command.ExecuteNonQuery();}
@@ -77,10 +85,11 @@ public sealed partial class SqliteProfile : IAsyncDisposable {
     }
     public Task WriteAsync(string owner,string key,string json,CancellationToken cancellation=default){
         ValidateKey(owner);ValidateKey(key);ValidateJson(json);return Submit(()=>{
-            using var tx=db.BeginTransaction();using var command=db.CreateCommand();command.Transaction=tx;
+            using var tx=db.BeginTransaction();string? before;using(var read=db.CreateCommand()){read.Transaction=tx;read.CommandText="SELECT json FROM settings WHERE owner=$owner AND key=$key";read.Parameters.AddWithValue("$owner",owner);read.Parameters.AddWithValue("$key",key);before=read.ExecuteScalar() as string;}
+            using var command=db.CreateCommand();command.Transaction=tx;
             command.CommandText="INSERT INTO settings VALUES($owner,$key,$json,1) ON CONFLICT(owner,key) DO UPDATE SET json=$json,revision=revision+1";
             command.Parameters.AddWithValue("$owner",owner);command.Parameters.AddWithValue("$key",key);command.Parameters.AddWithValue("$json",json);
-            command.ExecuteNonQuery();cancellation.ThrowIfCancellationRequested();tx.Commit();return true;
+            command.ExecuteNonQuery();TrackPortableSetting(tx,owner,key,before,json);cancellation.ThrowIfCancellationRequested();tx.Commit();return true;
         },cancellation);
     }
     public IExtensionState ForExtension(string owner){
@@ -115,6 +124,6 @@ public sealed partial class SqliteProfile : IAsyncDisposable {
     async Task StopAsync(){
         queue.Writer.TryComplete();await writer;
         try{Execute("INSERT INTO host_state VALUES('clean_shutdown','1') ON CONFLICT(key) DO UPDATE SET value='1'; PRAGMA wal_checkpoint(TRUNCATE);");}
-        finally{db.Dispose();lease.Dispose();}
+        finally{db.Dispose();lease.Dispose();maintenance.Dispose();}
     }
 }

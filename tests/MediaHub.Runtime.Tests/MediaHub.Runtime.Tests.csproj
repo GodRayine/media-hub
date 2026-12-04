@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <Import Project="../../src/Directory.Build.props" /><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-<ItemGroup><ProjectReference Include="../../src/MediaHub.Infrastructure/MediaHub.Infrastructure.csproj" />
-<ProjectReference Include="../../src/MediaHub.Hosting/MediaHub.Hosting.csproj" /></ItemGroup></Project>
+<ItemGroup><PackageReference Include="KillerPdf.Engine" Version="1.9.7" PrivateAssets="all" /><ProjectReference Include="../../src/MediaHub.Infrastructure/MediaHub.Infrastructure.csproj" />
+<ProjectReference Include="../../src/MediaHub.Hosting/MediaHub.Hosting.csproj" />
+<Compile Include="../../src/Extensions/Video/DownloadSubmission.cs" Link="Video/DownloadSubmission.cs" /></ItemGroup></Project>

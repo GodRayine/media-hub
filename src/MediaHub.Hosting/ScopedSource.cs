@@ -2,7 +2,7 @@ using MediaHub.Application.Contracts;
 namespace MediaHub.Hosting;
 
 /// <summary>One authorized provider lease per extension generation.</summary>
-public sealed class ScopedSource : ISourceProvider,ISourceDetails,IAsyncDisposable {
+public sealed class ScopedSource : ISourceProvider,ISourceDetails,ISourceLinks,IAsyncDisposable {
     readonly IManagedCapabilityScope scope;
     readonly ISourceProvider provider;
     readonly Grant grant;
@@ -21,5 +21,6 @@ public sealed class ScopedSource : ISourceProvider,ISourceDetails,IAsyncDisposab
     public ValueTask<Result<Page<SearchItem>>> SearchAsync(SourceQuery query,CancellationToken cancellation)=>Run(ct=>provider.SearchAsync(query,ct),cancellation);
     public ValueTask<Result<IReadOnlyList<DownloadOption>>> OptionsAsync(ReleaseRef release,CancellationToken cancellation)=>Run(ct=>provider.OptionsAsync(release,ct),cancellation);
     public ValueTask<Result<SourceReleaseDetails>> GetReleaseAsync(ReleaseRef release,CancellationToken cancellation)=>provider is ISourceDetails details?Run(ct=>details.GetReleaseAsync(release,ct),cancellation):ValueTask.FromResult(Result<SourceReleaseDetails>.Fail("unsupported","Карточки недоступны для этого источника."));
+    public ValueTask<Result<IReadOnlyList<SourceLink>>> LinksAsync(ReleaseRef release,CancellationToken cancellation)=>provider is ISourceLinks links?Run(ct=>links.LinksAsync(release,ct),cancellation):ValueTask.FromResult(Result<IReadOnlyList<SourceLink>>.Fail("unsupported","Источник не предоставляет ссылки."));
     public async ValueTask DisposeAsync(){if(provider is IAsyncDisposable asyncDisposable)await asyncDisposable.DisposeAsync();else if(provider is IDisposable disposable)disposable.Dispose();}
 }

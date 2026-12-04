@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <TargetFramework>net10.0-android36.0</TargetFramework>
+  <OutputType>Exe</OutputType>
+  <ApplicationId>ru.gordry.mediahub</ApplicationId>
+  <ApplicationTitle>Media Hub</ApplicationTitle>
+  <ApplicationVersion>44</ApplicationVersion><ApplicationDisplayVersion>2026.4.10.44</ApplicationDisplayVersion>
+  <AndroidPackageFormats>apk</AndroidPackageFormats>
+  <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+  <SupportedOSPlatformVersion>29.0</SupportedOSPlatformVersion>
+  <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+  <RuntimeIdentifiers>$(RuntimeIdentifier)</RuntimeIdentifiers>
+  <PublishTrimmed>false</PublishTrimmed><RunAOTCompilation>false</RunAOTCompilation>
+ </PropertyGroup>
+ <ItemGroup>
+  <Using Remove="Android.App;Android.Widget" />
+  <ProjectReference Include="../MediaHub.Infrastructure/MediaHub.Infrastructure.csproj" />
+  <ProjectReference Include="../MediaHub.Hosting/MediaHub.Hosting.csproj" />
+  <ProjectReference Include="../Extensions/Documents/MediaHub.Extensions.Documents.csproj" />
+  <ProjectReference Include="../Extensions/Video/MediaHub.Extensions.Video.csproj" />
+  <ProjectReference Include="../Extensions/media.devices/MediaHub.Extensions.MediaDevices.csproj" />
+  <PackageReference Include="LibVLCSharp" Version="3.10.2" />
+  <PackageReference Include="VideoLAN.LibVLC.Android" Version="3.7.0-beta" />
+  <PackageReference Include="Avalonia.Android" Version="12.1.6" />
+  <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+  <Compile Include="../MediaHub.Desktop/Ui.cs;../MediaHub.Desktop/Typography.cs;../MediaHub.Desktop/AppTheme.cs;../MediaHub.Desktop/Motion.cs;../MediaHub.Desktop/CardTitle.cs;../MediaHub.Desktop/IViewHost.cs;../MediaHub.Desktop/ViewRenderer.cs;../MediaHub.Desktop/WorkspaceRenderer.cs;../MediaHub.Desktop/DocumentReader.cs;../MediaHub.Desktop/ReaderLayout.cs;../MediaHub.Desktop/BookWindow.cs" Link="Shared/%(Filename)%(Extension)" />
+  <AvaloniaResource Include="../MediaHub.Desktop/SharedStyles.axaml" Link="SharedStyles.axaml" />
+  <Compile Include="../MediaHub.Desktop/PeerMediaInput.cs" Link="Shared/PeerMediaInput.cs" />
+  <AvaloniaResource Include="../../docs/design/direction-d/assets/GolosText-wght.ttf" Link="Assets/GolosText-wght.ttf" />
+  <AvaloniaResource Include="../MediaHub.Desktop/Assets/Fonts/*.ttf" Link="Assets/Fonts/%(Filename)%(Extension)" />
+  <AndroidAsset Include="../../design-system/media-hub/typography.json" Link="ui/typography.json" />
+  <AndroidAsset Include="../../design-system/media-hub/direction-e.json" Link="ui/design-tokens.json" />
+  <AndroidAsset Include="../../docs/design/direction-d/assets/icons/*.svg" Link="ui/icons-d/%(Filename)%(Extension)" />
+  <AndroidAsset Include="../../docs/design/native-e/assets/icons/*.svg" Link="ui/icons-e/%(Filename)%(Extension)" />
+  <AndroidAsset Include="../Extensions/Documents/manifest.json" Link="modules/media.documents.json" />
+  <AndroidAsset Include="../Extensions/Video/manifest.json" Link="modules/media.video.json" />
+  <AndroidAsset Include="../Extensions/media.devices/manifest.json" Link="modules/media.devices.json" />
+  <AndroidAsset Include="../../LICENSE;../MediaHub.Desktop/Assets/Fonts/Literata-OFL.txt;../../docs/design/direction-d/assets/GolosText-OFL.txt" Link="notices/%(Filename)%(Extension)" />
+  <AndroidAsset Include="../MediaHub.Desktop/Assets/Licenses/Documents-THIRD-PARTY-NOTICES.txt" Link="notices/%(Filename)%(Extension)" />
+ </ItemGroup>
+</Project>

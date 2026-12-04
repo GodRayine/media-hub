@@ -1,64 +1,91 @@
-# Пакеты, доверие и совместимость
+# Пакеты, права и восстановление
 
-## Текущий формат локальной сборки
+Реализация: [manifest](../../src/MediaHub.Hosting/PackageManifest.cs),
+[архив](../../src/MediaHub.Hosting/PackageArchive.cs),
+[store](../../src/MediaHub.Hosting/ExtensionPackageStore.cs),
+[loader](../../src/MediaHub.Hosting/TrustedExtensionLoader.cs).
+Последовательная инструкция — [GUIDE](GUIDE.md). Мобильная установка WIP.
 
-```text
-extensions/
-  catalog.json
-  media.video/
-    manifest.json
-    MediaHub.Extensions.Video.dll
-    MediaHub.Extensions.Video.deps.json
-```
+## Формат1
 
-Catalog явно перечисляет directory, SHA256 manifest и основной assembly. Папки
-не сканируются с автоматическим запуском произвольных DLL. Metadata ограничены
-256KiB. Абсолютные пути, выход из package root и ссылки/reparse link с LinkTarget
-отклоняются. Проверяются API major/minor, платформа, metadata и hash до entry code.
+ZIP `.mhfeature` для trusted-feature/portable-feature, `.mhsource` для source.
+Обязательны manifest.json, LICENSE, files.sha256.json и entry DLL либо main.js.
+Inventory — JSON `"относительный/путь": "SHA256"`; он точно покрывает все файлы,
+включая manifest/LICENSE, кроме самого inventory. SHA всего ZIP идентифицирует
+также inventory. Publisher самодекларируемый; SHA не цифровая подпись автора.
 
-Catalog генерируется из нашего исходного решения, и сам является локальной
-границей доверия. SHA256 обнаруживает рассогласование/повреждение, **не доказывает
-авторство**. Тот, кто может заменить catalog, может разрешить другую DLL.
-Это не подписанный магазин, не installer, не trust prompt и не sandbox.
-Внешние зависимости не имеют полного file inventory в текущем формате;
-подписанная поставка/проверка всего дерева и version ranges ещё не сделаны.
+До исполнения проверяются duplicate/unknown JSON fields, ID/name/version/license,
+UI/service API, platform, dependency bounds, declared permissions, пути и все SHA.
+Entry C# должен быть managed PE; правильность public IExtension/entryType
+проверяется при согласованной активации. Inspect не вызывает package constructor.
 
-## Доверенный .NET код
+Лимиты:64МиБ ZIP,256МиБ expanded,4096 entries,100:1 ratio, файл≤64МиБ;
+manifest64КиБ, inventory1МиБ, main.js256КиБ. Имена относительные, Unicode NFC,
+≤240 символов/100 на сегмент. Запрещены traversal, absolute/UNC/drive пути,
+backslash, Windows reserved names, control chars, trailing dot/space, links,
+reparse и case-insensitive duplicates. Script не включает DLL/EXE/native/shell.
+Assets: объявленные PNG/JPEG≤2МиБ,≤16Мп и16384 на сторону.
 
-Loader создаёт collectible AssemblyLoadContext и использует
-AssemblyDependencyResolver. `MediaHub.Extensibility` всегда берётся из host
-context, чтобы `IExtension` сохранял одну type identity. Каждая DLL регистрируется
-только через интерфейс общего API.
+Не включайте общие contract DLL, Hosting/Infrastructure/Desktop DLL/EXE хоста.
+Contract identity предоставляет общий ALC. Private dependencies C# модуля входят
+в full inventory и сопровождаются лицензиями.
 
-Доверенный .NET код работает с правами процесса. Ни ALC, ни ограниченный UI DTO
-не ограничивают P/Invoke, filesystem или сеть самого кода. Пользовательские
-разрешения должны выражаться в typed host ports, но не представляться как защита
-от вредоносной trusted DLL. Для недоверенных источников предусмотрен отдельный
-Jint/JSON путь без CLR, не реализованный этим загрузчиком.
+## Исполнение и согласие
 
-Unload инициируется при завершении loader; фактическая выгрузка зависит от
-освобождения всех ссылок/native resources. Отключение в менеджере не обновляет
-файл DLL на диске. Обновлять пакеты в этом срезе нужно после закрытия процесса.
+| Kind | Доступ |
+|---|---|
+| trusted-feature | Полные права процесса после доверия exact digest; ALC только разделяет загрузку версий |
+| source | Jint/JSON child invocation, host HTTPS broker, согласованные точные домены |
+| portable-feature | Validated inert view, private state, ограниченные эффекты после click |
 
-Основание: [официальный .NET plugin tutorial](https://learn.microsoft.com/en-us/dotnet/core/tutorials/creating-app-with-plugin-support),
-[ограничения unloadability](https://learn.microsoft.com/en-us/dotnet/standard/assembly/unloadability).
+Manifest запрашивает, consent выдаёт выбранные host grants/domains. Consent
+привязан к digest; новые байты и новые права не наследуют доверие автоматически.
+Каждый typed вызов проверяет generation/scope. Изменение доступа останавливает
+модуль до перезапуска, source сеть отменяется. C# вне брокеров остаётся fully trusted.
 
-## Платформы
+Child script не открывает профиль, не получает CLR objects/delegates, network
+или filesystem globals. Engine budgets и parent deadline/heap limit защищают
+оболочку при зависании/сбое; это не OS sandbox и не независимый security аудит.
 
-Включены manifest platforms windows/linux; фактически этот native UI срез
-запускался на Windows. Linux запуск и native packaging ещё предстоят.
-Android не объявлен поддержанным DLL loader. Для него потребуются статическая
-composition встроенных features и/или переносимый host API с отдельной проверкой
-AOT/trimming и политики пакетов. Общие ID и отсутствие Avalonia types в Contracts
-готовят границу, но сами не доказывают переносимость.
+## Установка и запуск
 
-## Следующая поставка
+1. Preview проверяет ZIP и показывает exact digest, type, author claim и права.
+2. Install повторно проверяет файл и распаковывает в own GUID staging. Изменённый
+   digest требует нового согласия; staging не исполняется.
+3. Файлы перемещаются в immutable `profile/packages/versions/<id>/<digest>`.
+4. При обновлении lifecycle останавливается, private config получает checkpoint;
+   selected/previous index заменяется атомарно. Ошибка до switch оставляет старый
+   индекс. Хост возвращает старое поколение, если оно корректно остановилось.
+5. Полный перезапуск. До него новая DLL не загружается.
+6. Boot проверяет full directory inventory, compatibility/consent и private
+   restore; только затем Register/Start. Отключённый пакет не исполняется.
+7. Boot journal очищается после завершения запуска. Незавершённый/ошибочный
+   запуск готовит previous либо отключает пакет. Другие разделы не удаляются.
 
-До установки сторонних `.mhfeature` нужны: архивные лимиты/zip-slip, license/API/
-platform compatibility, доверие и права до исполнения, staged activation,
-остановка scoped work, dependency versions, rollback и миграции. `.mhsource`
-остается отдельным restricted source-provider форматом. Сайты выбираются
-внутри SitesFeature единого media.video, провайдеры подключаются через source runtime.
+Store имеет эксклюзивный lease. CLI изменение требует закрытого профиля.
+Недостающая/отключённая/циклическая dependency не активирует потребителя; version
+bounds проверяются до его исполнения. Неудачный код не объявляется healthy.
 
-Не копируйте скачанный пакет в catalog с обещанием «безопасной изоляции».
-Текущий developer workflow предназначен для кода, которому доверяет разработчица.
+Private checkpoint — JSON только settings владельца,≤4МиБ/256 ключей; каждый
+value проходит прежний JSON/key validator. Restore — одна SQLite transaction,
+завершается до Start, повтор после прерывания идемпотентен. Rollback возвращает
+предыдущую версию/consent/state после перезапуска. Общие документы, Media,
+позиции/задания и host migrations этим механизмом не откатываются.
+
+## Удаление и хранение
+
+«Убрать» исключает модуль из active index, останавливает его и сохраняет личные
+данные/копии. Они не исполняются без нового explicit install/consent. До8 version
+directories одного ID. Старые копии не являются отдельной установкой.
+
+Для очистки закройте приложение, сохраните index.json и нужные state snapshots,
+сопоставьте selected/previous digests с каталогами. Удалять можно только
+unreferenced digest-directory внутри packages/versions/ID; не следуйте ссылкам
+и не трогайте selected/previous, state, профиль или Media/Documents. При сомнении
+сохраните архив. Не удаляйте весь профиль ради переустановки.
+
+Flat UI API C# отдельно от wire source1.0/portable1.1 и service1.11. Адаптеры
+script регистрации требуют UI1.15. Calendar version bounds — .NET Version,
+не SemVer ranges. Android arbitrary DLL не поддерживаются.
+Bundled build catalog сохраняется для встроенного кода, не заменяет installer.
+История: [прежний срез](history/PACKAGES-before-stage10.md).

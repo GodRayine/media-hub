@@ -6,20 +6,25 @@ using Avalonia.Layout;
 using MediaHub.Extensibility;
 namespace MediaHub.Desktop;
 
-sealed class ViewRenderer(ShellWindow shell) {
+sealed partial class ViewRenderer(IViewHost shell) {
     public Control Render(ViewNode node,IExtensionContext context)=>Render(node,context,shell.BodyWidth);
-    Control Render(ViewNode node,IExtensionContext context,double width) {
+    internal Control Render(ViewNode node,IExtensionContext context,double width) {
         Control result=node.Kind switch {
-            ViewKind.Column=>Ui.Column(20,node.Children.Select(n=>Render(n,context,width)).ToArray()),
+            ViewKind.Workspace=>Workspace(node,context,width),
+            ViewKind.Catalog=>Catalog(node,context,width),
+            ViewKind.MediaCard=>MediaCard(node,context),
+            ViewKind.Tree=>Tree(node),
+            ViewKind.Column=>Ui.Column(node.Style=="navigation"?4:20,node.Children.Select(n=>Render(n,context,width)).ToArray()),
             ViewKind.Row=>Ui.Row(node.Children.Select(n=>Render(n,context,width)).ToArray()),
             ViewKind.Grid=>Grid(node,context,width),
             ViewKind.Frame=>Ui.Box(Ui.Column(12,node.Children.Select(n=>Render(n,context,Math.Max(160,width-32))).ToArray())),
             ViewKind.Text=>Text(node),
             ViewKind.Browser or ViewKind.WebBrowser=>Ui.Text("Встроенный браузер удалён. Ссылки открываются браузером системы.","muted"),
-            ViewKind.Image=>Ui.Image(node.Value,node.Text,node.Number),
+            ViewKind.Image=>node.Value.StartsWith("extension:",StringComparison.Ordinal)?PackageImage(node,context):Ui.Image(node.Value,node.Text,node.Number),
             ViewKind.MediaCover=>Cover(node,context),
             ViewKind.LocalPlayer=>shell.Player(node,context),
-            ViewKind.Button=>Ui.Button(node.Text,()=>shell.Guard(()=>node.Click?.Invoke()),node.Style,node.Role=="title"?"title":"control"),
+            ViewKind.DocumentReader=>shell.Reader(node,context),
+            ViewKind.Button=>node.Icon.Length>0?Ui.IconButton(node.Text,node.Icon,()=>shell.Guard(()=>node.Click?.Invoke())):Ui.Button(node.Text,()=>shell.Guard(()=>node.Click?.Invoke()),node.Style,node.Role=="title"?"title":"control"),
             ViewKind.Input=>Input(node),
             ViewKind.Select=>Select(node),
             ViewKind.Check=>Check(node),
@@ -29,6 +34,7 @@ sealed class ViewRenderer(ShellWindow shell) {
             ViewKind.ActionSlot=>Actions(node),
             _=>throw new NotSupportedException("Unknown view primitive")
         };
+        if(result is Button button&&node.Arguments.TryGetValue("icon",out var icon))button.Content=Ui.IconLabel(icon,node.Text);
         result.IsEnabled=node.Enabled;if(result is Button)result.MaxWidth=width;return result;
     }
     Control Cover(ViewNode node,IExtensionContext context){
@@ -40,6 +46,17 @@ sealed class ViewRenderer(ShellWindow shell) {
             catch(Exception e)when(e is not OutOfMemoryException){}
         });}
         return image;
+    }
+    Control PackageImage(ViewNode node,IExtensionContext context){
+        var image=new Image{Height=Math.Clamp(node.Number,40,360),Stretch=Avalonia.Media.Stretch.Uniform};AutomationProperties.SetName(image,node.Text);
+        if(context is not IExtensionAssetContext assets)return Ui.Text(node.Text,"caption");
+        bool detached=false;Avalonia.Media.Imaging.Bitmap? bitmap=null;image.DetachedFromVisualTree+=(_,_)=>{detached=true;bitmap?.Dispose();bitmap=null;};
+        _=assets.Scope.RunAsync(async ct=>{
+            var result=await assets.ReadAssetAsync(node.Value[10..],ct);if(!result.Success)return;
+            try{var bytes=result.Value!;if(!MediaHub.Hosting.PackageAssets.Dimensions(bytes,out int width,out _))return;using var stream=new MemoryStream(bytes);var decoded=Avalonia.Media.Imaging.Bitmap.DecodeToWidth(stream,Math.Min(600,width));
+                Avalonia.Threading.Dispatcher.UIThread.Post(()=>{if(detached||!assets.Scope.IsCurrent){decoded.Dispose();return;}bitmap=decoded;image.Source=decoded;});}
+            catch(Exception e)when(e is not OutOfMemoryException){}
+        });return image;
     }
     static Control Text(ViewNode n){
         return Typography.Text(n.Text,n.Role,n.Role=="reading"&&n.Number>0?n.Number:1);

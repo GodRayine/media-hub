@@ -1,3 +1,35 @@
+# Кандидат этапа8 alpha2026.4.10.37 —03.12.2026
+
+Этап8 завершён: [объём и границы](STAGE8-COMPLETION.md),
+[реестр пакетов/SHA256](../../validation/stage8-close-20261203/artifacts.json).
+Windows x64 self-contained Debug ZIP, Linux x64 self-contained Release tar.gz,
+Debug-signed Android ARM64 и QA x64 APK. Полные документные notices включены.
+Новый installer/clean-OS/Android16КБ gate не заявлен; ARM37 на телефон не ставилась.
+Сохранять Media/Documents/profile, schema4 не открывать alpha30/schema3.
+Этап9 остаётся открытым. Последняя общая квалифицированная поставка30 ниже.
+
+# Поставка alpha2026.4.9.30 —02.12.2026
+
+Этап7 завершён: self-contained Linux x64 tar.gz с distro libVLC3.0.24,
+dependency preflight и per-user versioned installer. Windows ZIP/setup30 содержат
+общие исправления. [Установка, квалификация и границы](STAGE7-COMPLETION.md),
+[точные SHA/manifest](../../validation/stage7/delivery-proof.json).
+Профиль Linux: `${XDG_DATA_HOME:-~/.local/share}/MediaHub`; installed Media:
+`${XDG_DATA_HOME:-~/.local/share}/media-hub/Media`, вне releases.
+WebView/WPE отсутствует в текущем runtime. Linux X11 проверен на Debian13 VM8ГБ;
+Wayland/ARM64/физический GPU не квалифицированы. Windows30 native/fresh-reopen
+прошли на host; setup скомпилирован, повторная установка/Sandbox/CI не запускались.
+Ниже сохранены исторические поставки и архитектурные кандидаты.
+
+# Актуальная поставка alpha2026.4.9.24 —02.12.2026
+
+Принятый E включён в Windows x64 ZIP/setup. [Состав и проверка](../design/DESIGN-E-PRODUCTION-20261202.md).
+Новый пакет self-contained .NET10.0.12/libVLC3.0.24; UI API1.12, service1.8/schema3.
+Установщик собран Inno7.1.1 из точного manifest. Fresh/reopen и копия alpha23
+проверены на этом host; новый запуск установки/Sandbox/CI не выполнялся.
+Ниже — исторический baseline и исследованные кандидаты: WebView удалён из
+поставки, остальные будущие библиотеки не объявлять подключёнными по этой таблице.
+
 # Зафиксированный baseline сборки и поставки
 
 Этап2, 30.11.2026. Выбор основан на пробах этапа1, а не на обещании «latest».

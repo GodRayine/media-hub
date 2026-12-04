@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+python3 "$base/check-dependencies.py"
+exec "$base/MediaHub.Desktop" "$@"

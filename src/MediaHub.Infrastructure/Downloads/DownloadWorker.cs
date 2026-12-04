@@ -13,7 +13,7 @@ public sealed partial class DownloadManager {
         try{while(!stopping.IsCancellationRequested){
             await gate.WaitAsync();try{
                 tasks.RemoveAll(t=>t.IsCompleted);
-                foreach(var job in state.Jobs.Where(j=>j.Status==JobState.Queued&&!running.ContainsKey(j.Id)).Take(Math.Max(0,state.Limits.Active-running.Count)).ToArray()){
+                foreach(var job in state.Jobs.Where(j=>executionAllowed&&j.Status==JobState.Queued&&!running.ContainsKey(j.Id)).Take(Math.Max(0,state.Limits.Active-running.Count)).ToArray()){
                     var cancellation=CancellationTokenSource.CreateLinkedTokenSource(stopping.Token);running[job.Id]=cancellation;
                     tasks.Add(RunAsync(job,cancellation));
                 }
@@ -38,7 +38,7 @@ public sealed partial class DownloadManager {
             await UpdateAsync(job.Id,j=>j with{Status=JobState.Downloading,Revision=j.Revision+1,Error=null});
             if(job.Torrent==null)await HttpAsync(job,stage,ct);else await TorrentAsync(job,stage,ct);
             ct.ThrowIfCancellationRequested();await FinishAsync(job,stage,final,ct);
-        }catch(OperationCanceledException)when(ct.IsCancellationRequested){await UpdateAsync(job.Id,j=>j with{Status=j.Status==JobState.Cancelling?JobState.Cancelled:stopping.IsCancellationRequested&&j.Status!=JobState.Pausing?JobState.Queued:JobState.Paused,Revision=j.Revision+1,Error=null});}
+        }catch(OperationCanceledException)when(ct.IsCancellationRequested){await UpdateAsync(job.Id,j=>j with{Status=j.Status==JobState.Cancelling?JobState.Cancelled:j.Status!=JobState.Pausing&&(!executionAllowed||stopping.IsCancellationRequested)?JobState.Queued:JobState.Paused,Revision=j.Revision+1,Error=null});}
         catch(Exception error)when(error is not OutOfMemoryException){
             TransferFailed?.Invoke(error);var fault=Failure<bool>(error is OperationCanceledException?new HttpRequestException("Transfer timed out",error):error).Error!;await UpdateAsync(job.Id,j=>j.Status is JobState.Cancelling or JobState.Pausing?j with{Status=j.Status==JobState.Cancelling?JobState.Cancelled:JobState.Paused,Revision=j.Revision+1}:j with{Status=fault.Code=="waiting-storage"?JobState.WaitingStorage:fault.Retryable?JobState.WaitingNetwork:JobState.Failed,Error=fault,Revision=j.Revision+1});
         }finally{await gate.WaitAsync();try{running.Remove(job.Id);}finally{gate.Release();}cancellation.Dispose();Changed?.Invoke();}

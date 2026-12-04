@@ -7,14 +7,22 @@ namespace MediaHub.Desktop;
 public sealed partial class ShellWindow {
     LocalPlayer? localPlayer;Task playerRelease=Task.CompletedTask;
     Border? fullscreenPlayer;WindowState beforeFullscreen;Guid? explicitNext;bool autoAdvance;
-    void OpenNext(Guid id){explicitNext=id;Navigate("media.video:playback.player",new Dictionary<string,string>{{"id",id.ToString()},{"local","true"}});}
+    void OpenNext(Guid id){
+        explicitNext=id;var nextArguments=new Dictionary<string,string>{{"id",id.ToString()},{"local","true"}};
+        if(fullscreenPlayer==null){Navigate("media.video:playback.player",nextArguments);return;}
+        // X11 window-state messages are asynchronous. Replacing the content must
+        // not leave/re-enter OS fullscreen while the previous decoder is released.
+        arguments=nextArguments;fullscreenPlayer.Child=null;
+        var replacement=Player(V.LocalPlayer(id),Context("media.video"));
+        localPlayer?.FullscreenChanged(true);fullscreenPlayer.Child=replacement;ScheduleSave();
+    }
     void TogglePlayerFullscreen(){
         if(fullscreenPlayer!=null){ExitPlayerFullscreen();BuildShell();return;}
         if(localPlayer==null||layers==null||overlay!=null)return;
         DetachPlayerForRender();beforeFullscreen=WindowState;localPlayer.FullscreenChanged(true);
         foreach(var child in layers.Children)child.IsVisible=false;
-        fullscreenPlayer=new Border{Background=AppTheme.Brush("bg"),Padding=new Thickness(16),Child=localPlayer};
-        layers.Children.Add(fullscreenPlayer);WindowState=WindowState.FullScreen;localPlayer.Fit(ClientSize.Width-32,ClientSize.Height);localPlayer.Focusable=true;localPlayer.Focus();
+        fullscreenPlayer=new Border{Background=AppTheme.Brush("bg"),Padding=new Thickness(0),Child=localPlayer};
+        layers.Children.Add(fullscreenPlayer);WindowState=WindowState.FullScreen;localPlayer.Focusable=true;localPlayer.Focus();
     }
     void ExitPlayerFullscreen(){
         if(fullscreenPlayer==null)return;fullscreenPlayer.Child=null;
@@ -34,17 +42,26 @@ public sealed partial class ShellWindow {
         ShowOverlay("Внешние субтитры",Ui.Column(16,Ui.Text("Укажите локальный файл. Копия сохранится в профиле; исходник останется на месте.","muted"),Ui.Text("Файл субтитров","label"),input,error,choose),"Отмена","primary");
         overlayClosed=()=>completion.TrySetResult(null);return completion.Task;
     }
-    void DetachPlayerForRender(){if(localPlayer?.Parent is Border parent&&ReferenceEquals(parent.Child,localPlayer))parent.Child=null;}
+    void DetachPlayerForRender(){if(localPlayer?.Parent is Border parent&&ReferenceEquals(parent.Child,localPlayer))parent.Child=null;else if(localPlayer?.Parent is ContentControl host&&ReferenceEquals(host.Content,localPlayer))host.Content=null;}
     internal Control Player(ViewNode node,IExtensionContext context){
-        if(context is not IScopedExtensionContext bridge||!bridge.Scope.Allows(new(Right.Playback,"media"))||!bridge.Scope.Allows(new(Right.LibraryRead,"media")))return Ui.Text("Нет разрешения на воспроизведение видео.","error");
+        if(context is not IScopedExtensionContext bridge)return Ui.Text("Нет разрешения на воспроизведение видео.","error");
+        MediaHub.Infrastructure.PeerPlaybackSource? remote=null;
+        if(context.Arguments.TryGetValue("peer",out var peerRaw)){
+            if(!bridge.Scope.Allows(new(Right.Playback,"peer"))||!bridge.Scope.Allows(new(Right.PeerControl,"lan"))||peers?.Node==null||!Guid.TryParse(peerRaw,out var peer)||!context.Arguments.TryGetValue("asset",out var assetRaw)||assetRaw.Length>8192)return Ui.Text("Нет разрешения на просмотр с устройства.","error");
+            var asset=System.Text.Json.JsonSerializer.Deserialize<DeviceFile>(assetRaw);if(asset==null||asset.Document!=Guid.Empty)return Ui.Text("Выберите доступное видео.","error");
+            remote=new(peers.Node,peer,new(asset.Root,asset.Sha256,asset.Bytes,asset.Name,asset.Format));
+        }else if(!bridge.Scope.Allows(new(Right.Playback,"media"))||!bridge.Scope.Allows(new(Right.LibraryRead,"media")))return Ui.Text("Нет разрешения на воспроизведение видео.","error");
         if(videoLibrary==null||profileStore==null)return Ui.Text("Видеотека ещё не открыта.","status");
         if(!Guid.TryParse(node.Value,out var id))return Ui.Column(16,Ui.Text("Выберите локальное видео в медиатеке.","muted"),Ui.Button("В медиатеку",()=>Navigate("media.video:library.home")));
-        if(localPlayer==null||!localPlayer.Current||!localPlayer.MatchesStyle||localPlayer.Video!=id){
+        bool keepFiles=localPlayer?.FilesOpen==true;
+        if(localPlayer==null||!localPlayer.Current||!localPlayer.MatchesStyle||localPlayer.Video!=id||localPlayer.RemotePeer!=remote?.Peer){
             if(localPlayer!=null)playerRelease=localPlayer.DisposeAsync().AsTask();
-            localPlayer=new(id,videoLibrary,profileStore,bridge.Scope,()=>Navigate("media.video:library.home"),options.NativePlayback,playerRelease,OpenNext,TogglePlayerFullscreen,PickPlaybackSubtitleAsync,autoAdvance,value=>autoAdvance=value);
+            var source=remote;
+            localPlayer=new(id,videoLibrary,profileStore,bridge.Scope,()=>Navigate(source==null?"media.video:library.home":"media.devices:device",source==null?null:new Dictionary<string,string>{{"peer",source.Peer.ToString()}}),options.NativePlayback,playerRelease,OpenNext,TogglePlayerFullscreen,PickPlaybackSubtitleAsync,source==null&&autoAdvance,value=>autoAdvance=value,source);
+            MediaHub.Hosting.ScopedPlaybackOwner.Register(bridge.Scope,localPlayer);localPlayer.FilesOpen=remote==null&&keepFiles;
             localPlayer.Diagnostics(e=>profileStore.RecordAsync("playback.failed",e));
-            if(explicitNext==id){explicitNext=null;var active=localPlayer;Dispatcher.UIThread.Post(()=>{if(ReferenceEquals(active,localPlayer)&&active.Current)active.StartExplicit();});}
+            if(explicitNext==id||node.Arguments.GetValueOrDefault("autoplay")=="true"||arguments.GetValueOrDefault("autoplay")=="true"){explicitNext=null;var cleaned=new Dictionary<string,string>(arguments);cleaned.Remove("autoplay");arguments=cleaned;var active=localPlayer;Dispatcher.UIThread.Post(()=>{if(ReferenceEquals(active,localPlayer)&&active.Current)active.StartExplicit();});}
         }
-        localPlayer.Fit(BodyWidth,ClientSize.Height>0?ClientSize.Height:Height);return localPlayer;
+        return localPlayer;
     }
 }

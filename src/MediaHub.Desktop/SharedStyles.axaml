@@ -1,0 +1,26 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="TopLevel"><Setter Property="FontFamily" Value="{DynamicResource ui-font}"/><Setter Property="FontSize" Value="15"/><Setter Property="Background" Value="{DynamicResource bg}"/><Setter Property="Foreground" Value="{DynamicResource ink}"/></Style>
+  <Style Selector="Button"><Setter Property="CornerRadius" Value="4"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="10,4"/><Setter Property="Background" Value="{DynamicResource raised}"/><Setter Property="Foreground" Value="{DynamicResource ink}"/><Setter Property="BorderBrush" Value="{DynamicResource control}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="FontWeight" Value="Medium"/></Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource hover}"/><Setter Property="BorderBrush" Value="{DynamicResource accent}"/></Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource selected}"/></Style>
+  <Style Selector="Button.primary"><Setter Property="Background" Value="{DynamicResource primary}"/><Setter Property="Foreground" Value="{DynamicResource primary-ink}"/><Setter Property="BorderBrush" Value="{DynamicResource primary}"/></Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource accent}"/><Setter Property="Foreground" Value="{DynamicResource accent-ink}"/></Style>
+  <Style Selector="Button.flat"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/></Style>
+  <Style Selector="Button.active"><Setter Property="Background" Value="{DynamicResource selected}"/><Setter Property="BorderBrush" Value="{DynamicResource accent}"/></Style>
+  <Style Selector="Button:focus-visible /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="BorderBrush" Value="{DynamicResource accent}"/><Setter Property="BorderThickness" Value="2"/></Style>
+  <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource muted}"/><Setter Property="Opacity" Value="0.55"/></Style>
+  <!-- Modal content can open before background templates are created. Preserve
+       semantic button colors in that case as well as the host's captured values. -->
+  <Style Selector=":is(Control).modal-background Button[IsEnabled=True]:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"/>
+    <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+    <Setter Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}"/>
+    <Setter Property="Opacity" Value="1"/>
+  </Style>
+  <Style Selector="TextBox"><Setter Property="CornerRadius" Value="4"/><Setter Property="MinHeight" Value="32"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="12,8"/><Setter Property="Background" Value="{DynamicResource sidebar}"/><Setter Property="Foreground" Value="{DynamicResource ink}"/><Setter Property="BorderBrush" Value="{DynamicResource control}"/></Style>
+  <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{DynamicResource sidebar}"/><Setter Property="BorderBrush" Value="{DynamicResource accent}"/></Style>
+  <Style Selector="TextBox:focus"><Setter Property="Foreground" Value="{DynamicResource ink}"/></Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{DynamicResource sidebar}"/><Setter Property="BorderBrush" Value="{DynamicResource accent}"/></Style>
+  <Style Selector="ComboBox"><Setter Property="MinHeight" Value="32"/><Setter Property="CornerRadius" Value="4"/></Style>
+ 
+</Styles>

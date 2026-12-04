@@ -1,15 +1,16 @@
 {
   "id": "media.documents",
   "name": "Документы",
-  "version": "2026.4.9.23",
+  "version": "2026.4.10.48",
   "apiMajor": 1,
-  "minApiMinor": 1,
+  "minApiMinor": 13,
   "assembly": "MediaHub.Extensions.Documents.dll",
   "entryType": "MediaHub.Extensions.Documents.Extension",
   "dependencies": [],
   "platforms": [
     "windows",
-    "linux"
+    "linux",
+    "android"
   ],
   "license": "GPL-3.0-only",
   "trust": "trusted-dotnet"

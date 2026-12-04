@@ -7,11 +7,20 @@ internal sealed record PlaybackFile(Guid Video,string Path,string Hash,string Ti
 internal sealed record PlaybackBookmark(string Hash,long PositionMs,long DurationMs,bool Completed);
 public sealed partial class SqliteProfile {
     internal Task<Dictionary<string,string>> ReadPlaybackAsync(CancellationToken ct)=>Submit(()=>{
-        using var command=db.CreateCommand();command.CommandText="SELECT key,json FROM settings WHERE owner='playback'";
+        using var command=db.CreateCommand();command.CommandText="SELECT key,json FROM settings WHERE owner IN ('playback','sync.playback') ORDER BY CASE owner WHEN 'playback' THEN 0 ELSE 1 END";
         using var reader=command.ExecuteReader();var result=new Dictionary<string,string>();while(reader.Read())result[reader.GetString(0)]=reader.GetString(1);return result;
     },ct);
 }
 public sealed partial class VideoLibrary {
+    internal async ValueTask<Result<bool>> SetWatchStateAsync(Guid id,string version,bool watched,bool reset,CancellationToken ct){
+        await gate.WaitAsync(ct);try{
+            var row=state.Rows.FirstOrDefault(r=>r.Id==id);
+            if(row==null||Version(row)!=version)return Result<bool>.Fail("conflict","Сведения изменились. Обновите выбранное видео.");
+            var store=new PlaybackBookmarks(profile);var old=await store.ReadAsync(id,row.Hash,ct);
+            if(old==null)return Result<bool>.Fail("unknown-duration","Сначала откройте видео, чтобы определить длительность.");
+            await store.SaveAsync(id,new(row.Hash,reset?0:watched?old.DurationMs:old.PositionMs,old.DurationMs,watched),ct);return Result<bool>.Ok(true);
+        }finally{gate.Release();}
+    }
     // Same series identity and catalog group only; duplicates/missing episodes are skipped.
     internal async Task<LibraryVideo?> NextPlaybackAsync(Guid video,CancellationToken ct){
         await gate.WaitAsync(ct);try{
@@ -45,7 +54,7 @@ public sealed partial class VideoLibrary {
 }
 internal sealed class PlaybackBookmarks(SqliteProfile profile){
     public async Task<PlaybackBookmark?> ReadAsync(Guid video,string hash,CancellationToken ct){
-        var json=await profile.ReadAsync("playback",video.ToString("N"),ct);if(json==null)return null;
+        var json=await profile.ReadAsync("sync.playback",hash,ct)??await profile.ReadAsync("playback",video.ToString("N"),ct);if(json==null)return null;
         return Parse(json,hash);
     }
     internal static PlaybackBookmark? Parse(string? json,string hash){

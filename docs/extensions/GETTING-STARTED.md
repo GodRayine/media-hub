@@ -1,118 +1,36 @@
-# Создать расширение
+# Короткий старт
 
-Нужны имеющиеся project-local .NET10 SDK и Python. Сначала соберите основу
-из [README](README.md). Пример ниже создаёт новый боковой раздел без правок
-`MediaHub.Desktop`, renderer или registry.
-
-```powershell
-python scripts/new_extension.py --id example.notes --name Заметки
-python scripts/build_foundation.py
-pwsh -File scripts/run_foundation.ps1
-```
-
-После перезапуска появится «Заметки». Генератор создаёт каталог
-`src/Extensions/example.notes`, `.csproj`, `manifest.json`, `Extension.cs` и
-добавляет проект в `MediaHub.slnx`. Существующий каталог не перезаписывает.
-Сборщик автоматически включает manifest из `src/Extensions/*/manifest.json`
-в явный локальный доверенный каталог сборки. Это developer workflow для своего
-кода, не установка неизвестной скачанной DLL.
-
-Для функции внутри «Видео»:
+Подробности: [GUIDE](GUIDE.md). Нужны SDK, Python3.11+ и .NET10 SDK для C#.
+Из распакованного SDK:
 
 ```powershell
-python scripts/new_extension.py --id example.video-notes --name Заметки --parent media.video:section
-python scripts/build_foundation.py
+python mediahub_extension.py new --kind feature --id org.author.notes --name "Мои заметки" --output C:/work/my-notes --sdk C:/work/MediaHub-SDK --version 2026.4.10.1
+dotnet build C:/work/my-notes/MediaHub.Extension.OrgAuthorNotes.csproj -c Release
+python mediahub_extension.py pack --project C:/work/my-notes --output C:/work/my-notes.mhfeature --include-source
+python mediahub_extension.py inspect --app C:/apps/MediaHub --package C:/work/my-notes.mhfeature --report C:/work/inspect.json
 ```
 
-Этот вариант добавляет внутренний пункт, не боковой раздел, и зависимость от
-`media.video`. Когда «Видео» отключено, функция не публикует страницы и меню.
+Установите через Модули → Установить из файла, проверьте тип/SHA/разрешения и
+полностью перезапустите программу. Сохраните заметку и проверьте её после открытия.
+Генератор, pack и inspect сами не устанавливают код в повседневный профиль.
 
-## Минимальный код раздела
-
-```csharp
-using MediaHub.Extensibility;
-using static MediaHub.Extensibility.V;
-
-namespace Example.Notes;
-
-public sealed class Extension : IExtension {
-    public void Register(IExtensionRegistrar r) {
-        r.AddSection(new("example.notes:section", "Заметки", "books", 50));
-        r.AddPage(new("example.notes:home", "example.notes:section", "Заметки",
-            context => Column(
-                Text("Заметки", "h1"),
-                Text("Мой подключаемый раздел", "muted"),
-                Button("Проверить действие",
-                    () => context.Notify("Действие выполнено")))));
-        r.AddNavigation(new("example.notes:navigation", "example.notes:section",
-            "example.notes:home", "Все заметки", 10));
-    }
-}
-```
-
-В `manifest.json` entryType должен соответствовать namespace/class:
-
-```json
-{
-  "id": "example.notes",
-  "name": "Заметки",
-  "version": "2026.4.9.6",
-  "apiMajor": 1,
-  "minApiMinor": 0,
-  "assembly": "MediaHub.Extensions.ExampleNotes.dll",
-  "entryType": "Example.Notes.Extension",
-  "dependencies": [],
-  "platforms": ["windows", "linux"],
-  "license": "GPL-3.0-only",
-  "trust": "trusted-dotnet"
-}
-```
-
-Генератор использует `GeneratedExtension.Extension`; меняя namespace вручную,
-обновляйте entryType. DLL name равен имени проекта. Новое расширение ссылается
-только на `MediaHub.Extensibility`; Avalonia типы ему не нужны. Не копируйте
-в пакет другую версию host contract assembly: загрузчик использует общую
-identity `IExtension` хоста.
-
-## Добавить функцию к существующему объекту
-
-Для команды просмотра используется slot `video.playback`, для организации
-`video.organization`, для чтения `documents.read`. Например:
-
-```csharp
-registrar.AddAction(new(
-    "example.notes:annotate",
-    "video.organization",
-    "Добавить заметку",
-    (context, arguments) => context.ShowDialog("Заметка",
-        Column(Text(arguments.GetValueOrDefault("title", "Видео")),
-               Button("Закрыть", context.CloseDialog)))));
-```
-
-Действие появится там, где другая функция разместила `V.Actions(...)` с этим
-slot. Имя действия принадлежит вашему namespace; slot обозначает место
-интеграции. Не создавайте новый боковой раздел для каждой команды.
-
-## Проверка
-
-Проверьте регистрацию, состояние без зависимостей, отключение функции/родителя,
-возврат к рабочему экрану, клавиатуру и ошибки. Для общего набора:
+Без C# компиляции:
 
 ```powershell
-python scripts/test_foundation.py
+python mediahub_extension.py new --kind portable --id org.author.quick-notes --name "Быстрые заметки" --output C:/work/quick-notes
+python mediahub_extension.py pack --project C:/work/quick-notes --output C:/work/quick-notes.mhfeature
+python mediahub_extension.py new --kind source --id org.author.archive --name "Открытый архив" --output C:/work/archive
+python mediahub_extension.py pack --project C:/work/archive --output C:/work/archive.mhsource
 ```
 
-Runner создаёт отдельный `sample.notes` под `dev-tools`, компилирует его и
-загружает рядом с семью штатными DLL в тестовом реестре. Пример не попадает
-в основной каталог приложения. Временный каталог удаляется только после
-выхода CLR: Windows удерживает загруженные DLL до реальной выгрузки.
+Source шаблон — необязательный адаптер Internet Archive; portable — заметка с
+draft/save/cancel. Для feature/portable внутри Видео добавьте
+`--parent media.video:section`. Папка должна быть новой; основной хост не меняется.
 
-Для отдельного эксперимента без изменения решения:
+Разработчица Media Hub экспортирует SDK из готовой сборки:
 
 ```powershell
-python scripts/new_extension.py --id example.experiment --name Эксперимент --output dev-tools/extension-experiment
+python tools/extension-sdk/mediahub_extension.py export-sdk --app src/MediaHub.Desktop/bin/Debug/net10.0 --output artifacts/MediaHub-SDK
 ```
 
-Этот каталог можно собрать вручную; основной packager включает только проекты
-в `src/Extensions`. Добавление пользовательского раздела в приложение требует
-перезапуска; горячая установка/обновление в этой версии не реализована.
+Это подготовка SDK, не новый общий CI или доказательство всех платформ.

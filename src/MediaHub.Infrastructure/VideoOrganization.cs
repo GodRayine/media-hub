@@ -25,7 +25,7 @@ public sealed partial class VideoLibrary {
             var target=DownloadPaths.Safe(media.FolderPath(null),relativeName);
             for(var parent=Path.GetDirectoryName(target);parent!=null&&parent!=media.RootPath;parent=Path.GetDirectoryName(parent)){if(File.Exists(parent)||Directory.Exists(parent)&&!Visible(parent))throw new InvalidDataException("Invalid parent");}if(!Path.GetExtension(target).Equals(Path.GetExtension(row.Path),StringComparison.OrdinalIgnoreCase))throw new ArgumentException();
             var sources=new List<string>{row.Path};foreach(var file in Directory.EnumerateFiles(Path.GetDirectoryName(row.Path)!).Take(10000)){
-                if(file.Equals(row.Path,StringComparison.OrdinalIgnoreCase)||!Visible(file))continue;var stem=Path.GetFileNameWithoutExtension(row.Path);var own=Path.GetFileNameWithoutExtension(file);
+                if(file.Equals(row.Path,FileSystemPaths.Comparison)||!Visible(file))continue;var stem=Path.GetFileNameWithoutExtension(row.Path);var own=Path.GetFileNameWithoutExtension(file);
                 if(LocalMediaImport.Companion(file,[row.Path])&&(own.Equals(stem,StringComparison.OrdinalIgnoreCase)||own.StartsWith(stem+".",StringComparison.OrdinalIgnoreCase)))sources.Add(file);
             }
             if(sources.Count>64)throw new InvalidDataException("Companion quota");
@@ -34,7 +34,7 @@ public sealed partial class VideoLibrary {
                 var source=sources[i];var destination=i==0?target:Path.Combine(Path.GetDirectoryName(target)!,Path.GetFileNameWithoutExtension(target)+Path.GetFileName(source)[Path.GetFileNameWithoutExtension(row.Path).Length..]);
                 var relative=Path.GetRelativePath(media.RootPath,destination);_=DownloadPaths.Safe(media.RootPath,relative);var hash=await HashAsync(source,cancellation);var size=new System.IO.FileInfo(source).Length;
                 if(i==0&&hash!=row.Hash)return Result<OrganizationPlan>.Fail("stale-source","Видео изменилось. Проверьте файлы и постройте новый план.");
-                if(source.Equals(destination,StringComparison.OrdinalIgnoreCase))blockers.Add(new("same-path","Это уже текущее расположение. Для смены только регистра используйте промежуточное имя.",false));
+                if(source.Equals(destination,FileSystemPaths.Comparison))blockers.Add(new("same-path","Это уже текущее расположение. Для смены только регистра используйте промежуточное имя.",false));
                 else if(File.Exists(destination)||Directory.Exists(destination))blockers.Add(new("destination-conflict","Назначение занято. Выберите другое имя; файлы не перезаписываются.",false));
                 var backup=Path.Combine(Path.GetDirectoryName(source)!,".mediahub-backup-"+id.ToString("N")+"-"+i+Path.GetExtension(source));
                 items.Add(new(source,relative,hash,size,backup));display.Add(new(source,destination,size));bytes=checked(bytes+size);
@@ -93,8 +93,8 @@ public sealed partial class VideoLibrary {
     async Task SetOrganizedPathAsync(Guid video,string path,string hash,CancellationToken ct){
         await gate.WaitAsync(ct);try{
             var old=state.Rows.Single(r=>r.Id==video);var location=JournalPaths.Inside(path,media.RootPath)?MediaLocation(path):new Location(path,Path.GetDirectoryName(path)!,"linked:"+video,"Связанные файлы");var info=new System.IO.FileInfo(path);
-            var row=old with{Path=path,Root=location.Root,Group=location.Group,GroupName=location.GroupName,Hash=hash,Bytes=info.Length,Modified=info.LastWriteTimeUtc.Ticks,Availability="available",Manual=true,Revision=old.Revision+1,Aliases=old.Aliases.Append(old.Path).Distinct(StringComparer.OrdinalIgnoreCase).TakeLast(64).ToArray()};
-            var others=state.Rows.Where(r=>r.Id!=video&&r.Path.Equals(path,StringComparison.OrdinalIgnoreCase)).ToArray();
+            var row=old with{Path=path,Root=location.Root,Group=location.Group,GroupName=location.GroupName,Hash=hash,Bytes=info.Length,Modified=info.LastWriteTimeUtc.Ticks,Availability="available",Manual=true,Revision=old.Revision+1,Aliases=old.Aliases.Append(old.Path).Distinct(FileSystemPaths.Comparer).TakeLast(64).ToArray()};
+            var others=state.Rows.Where(r=>r.Id!=video&&r.Path.Equals(path,FileSystemPaths.Comparison)).ToArray();
             if(others.Any(r=>r.Manual&&r.Metadata!=old.Metadata))throw new InvalidDataException("Another manually edited record owns destination");
             await SaveAsync(new(state.Rows.Where(r=>r.Id==video||!others.Any(o=>o.Id==r.Id)).Select(r=>r.Id==video?row:r).ToArray(),state.PathEpoch+1),ct);
         }finally{gate.Release();}

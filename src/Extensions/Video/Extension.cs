@@ -9,7 +9,7 @@ public sealed class Extension : IExtension {
     readonly SitesFeature sites=new();
     readonly DownloadsFeature downloads=new();
     public void Register(IExtensionRegistrar registrar){
-        registrar.AddSection(new("media.video:section","Видео","movie",10));
+        registrar.AddSection(new("media.video:section","Видео","movie",10){Sidebar=library.Navigation});
         library.Register(registrar);playback.Register(registrar);
         organization.Register(registrar);sites.Register(registrar);downloads.Register(registrar);
     }

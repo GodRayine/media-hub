@@ -1,15 +1,16 @@
 {
   "id": "media.video",
   "name": "Видео",
-  "version": "2026.4.9.23",
+  "version": "2026.4.10.48",
   "apiMajor": 1,
-  "minApiMinor": 11,
+  "minApiMinor": 12,
   "assembly": "MediaHub.Extensions.Video.dll",
   "entryType": "MediaHub.Extensions.Video.Extension",
   "dependencies": [],
   "platforms": [
     "windows",
-    "linux"
+    "linux",
+    "android"
   ],
   "license": "GPL-3.0-only",
   "trust": "trusted-dotnet"

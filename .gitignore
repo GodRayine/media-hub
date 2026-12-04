@@ -8,6 +8,8 @@ __pycache__/
 /src/**/obj/
 /tests/**/bin/
 /tests/**/obj/
+/docs/design/native-e/bin/
+/docs/design/native-e/obj/
 
 /artifacts/
 /validation/stage3/native-profile/
@@ -25,9 +27,11 @@ __pycache__/
 /NEW_CHAT_PROMPT.md
 /PROGRESS.md
 /docs/session-history/
+/docs/checkpoints/
 /probes/
 /include/
 /CMakeLists.txt
 
 # User media stored beside a portable executable is not source.
 /Media/
+/Documents/

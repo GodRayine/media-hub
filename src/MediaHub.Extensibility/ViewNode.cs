@@ -2,10 +2,12 @@ namespace MediaHub.Extensibility;
 
 // Trusted code API1: no Avalonia types, XAML, HTML or executable strings.
 // Delegates are NOT the future untrusted/portable JSON view format.
-public enum ViewKind { Column, Row, Grid, Text, Image, Button, Input, Select, Check, Progress, Rule, Frame, ActionSlot, Slider, Browser, WebBrowser, MediaCover, LocalPlayer }
+public enum ViewKind { Column, Row, Grid, Text, Image, Button, Input, Select, Check, Progress, Rule, Frame, ActionSlot, Slider, Browser, WebBrowser, MediaCover, LocalPlayer, Workspace, Catalog, MediaCard, Tree, DocumentReader }
 public sealed record ViewNode(ViewKind Kind) {
     public string Text { get; init; } = "";
     public string Role { get; init; } = "body";
+    public string Icon { get; init; } = "";
+    public Action? Activate { get; init; }
     public string Style { get; init; } = "";
     public string Value { get; init; } = "";
     public double Number { get; init; }
@@ -26,6 +28,7 @@ public static class V {
     public static ViewNode Button(string text, Action click, string style="secondary", bool enabled=true) => new(ViewKind.Button) { Text=text, Click=click, Style=style, Enabled=enabled };
     public static ViewNode Input(string label, string value, Action<string> change) => new(ViewKind.Input) { Text=label, Value=value, Change=change };
     public static ViewNode LocalPlayer(Guid video) => new(ViewKind.LocalPlayer) { Value=video.ToString() };
+    public static ViewNode DocumentReader(Guid document)=>new(ViewKind.DocumentReader){Value=document.ToString()};
     public static ViewNode MediaCover(string key,string alt) => new(ViewKind.MediaCover) { Value=key,Text=alt };
     public static ViewNode Select(string label, string[] options, string value, Action<string> change) => new(ViewKind.Select) { Text=label, Options=options, Value=value, Change=change };
     public static ViewNode Check(string label, bool value, Action<bool> change) => new(ViewKind.Check) { Text=label, Value=value.ToString(), Change=s=>change(bool.Parse(s)) };

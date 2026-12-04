@@ -10,6 +10,9 @@ namespace MediaHub.Desktop;
 static class Program {
     [STAThread] public static int Main(string[] args){
         try{
+            if(args.Length==1&&args[0]==MediaHub.Hosting.ScriptProcess.WorkerArgument)return MediaHub.Hosting.ScriptProcess.RunWorkerAsync().GetAwaiter().GetResult();
+            if(args.FirstOrDefault()=="--extensions")return ExtensionCommand.RunAsync(args).GetAwaiter().GetResult();
+            if(args.FirstOrDefault()=="--profile-recovery")return ProfileCommand.Run(args);
             if(args.Length==1&&args[0]=="--resolve-magnet")return MediaHub.Infrastructure.Downloads.MagnetResolver.RunChildAsync().GetAwaiter().GetResult();
             LaunchOptions.Parse(args);
             using var installerLease=OperatingSystem.IsWindows()?new Mutex(false,@"Local\MediaHub.Desktop.Runtime"):null;
@@ -22,26 +25,23 @@ public sealed class MediaHubApp : Avalonia.Application {
     public override void Initialize(){AvaloniaXamlLoader.Load(this);TrayMenuStyles.Install(this);AppTheme.Apply(true);}
     public override void OnFrameworkInitializationCompleted(){
         if(ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime){
-            try{lifetime.MainWindow=new ShellWindow();}
+            try{
+                var shell=new ShellWindow();lifetime.MainWindow=shell;
+                if(OperatingSystem.IsLinux()){
+                    var signals=new[]{System.Runtime.InteropServices.PosixSignal.SIGTERM,System.Runtime.InteropServices.PosixSignal.SIGINT}
+                        .Select(signal=>System.Runtime.InteropServices.PosixSignalRegistration.Create(signal,context=>{
+                            context.Cancel=true;Avalonia.Threading.Dispatcher.UIThread.Post(()=>_ =shell.ShutdownAsync());
+                        })).ToArray();
+                    lifetime.Exit+=(_,_)=>{foreach(var signal in signals)signal.Dispose();};
+                }
+            }
             catch(Exception error)when(error is not OutOfMemoryException){
                 var failure=new Avalonia.Controls.Window{Title="Media Hub — профиль не открыт",Width=560,Height=340};
                 failure.Content=new Avalonia.Controls.Border{Padding=new Thickness(24),Child=Ui.Column(20,
-                    Ui.Text("Не удалось открыть профиль","h2"),Ui.Text("Данные сохранены без удаления. Закройте другую копию Media Hub или проверьте доступ к папке профиля. Для отдельного профиля используйте параметр --profile."),Ui.Text("Код: "+error.GetType().Name,"label"),Ui.Button("Закрыть",failure.Close))};
+                    Ui.Text("Не удалось открыть профиль","h2"),Ui.Text(error is MediaHub.Infrastructure.ProfileRestorePendingException pending?pending.Message:"Данные сохранены без удаления. Закройте другую копию Media Hub или проверьте доступ к папке профиля. Для отдельного профиля используйте параметр --profile."),Ui.Text("Код: "+error.GetType().Name,"label"),Ui.Button("Закрыть",failure.Close))};
                 failure.Closed+=(_,_)=>lifetime.Shutdown(2);lifetime.MainWindow=failure;
             }
         }
         base.OnFrameworkInitializationCompleted();
     }
-}
-static class AppTheme {
-    public static bool Dark { get; private set; }
-    public static void Apply(bool dark) {
-        Dark=dark;var app=Avalonia.Application.Current!;app.RequestedThemeVariant=dark?ThemeVariant.Dark:ThemeVariant.Light;
-        using var json=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"assets/design-tokens.json")));
-        var theme=json.RootElement.GetProperty("themes").GetProperty(dark?"dark":"light");
-        foreach(var role in theme.EnumerateObject())app.Resources[role.Name]=new SolidColorBrush(Color.Parse(role.Value.GetString()!));
-        if(app.Styles.OfType<FluentTheme>().FirstOrDefault() is {} fluent)
-            fluent.Palettes[dark?ThemeVariant.Dark:ThemeVariant.Light]=new ColorPaletteResources { Accent=Color.Parse(theme.GetProperty("accent").GetString()!) };
-    }
-    public static IBrush Brush(string key)=>(IBrush)Avalonia.Application.Current!.Resources[key]!;
 }

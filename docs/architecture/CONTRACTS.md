@@ -1,5 +1,15 @@
 # Контракты и расширения — API1.0
 
+## Реализованный SDK04.12.2026
+
+Текущие UI API1.15/service API1.11, C# сигнатуры, .mhsource request/parse и
+portable reduce(input) описаны в [API](../extensions/API.md) и
+[учебнике](../extensions/GUIDE.md). Они имеют приоритет для разработчика перед
+ранними концептуальными envelope/command именами ниже. Не все перечисленные
+в раннем проекте сервисы доступны JS: source — ограниченный HTTPS/DTO, portable
+— inert view/private state/notify/openExternal. C# использует optional scoped
+interfaces текущего SDK. Установка расширений Android пока WIP.
+
 Версии контрактов не равны версии программы2026.4.… . JSON envelopes имеют
 `apiMajor`, `apiMinor`, `requestId`, `deadlineUtc`, `payload`. Major mismatch
 отклоняется до исполнения; неизвестные optional поля minor игнорируются.

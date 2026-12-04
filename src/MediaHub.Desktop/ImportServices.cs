@@ -4,6 +4,8 @@ using MediaHub.Application.Contracts;
 namespace MediaHub.Desktop;
 
 public sealed partial class ShellWindow {
+    static string DefaultPickerDirectory(Environment.SpecialFolder folder){var path=Environment.GetFolderPath(folder);return Directory.Exists(path)?path:Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);}
+
     MediaHub.Infrastructure.LocalMediaImport? mediaImports;
     async ValueTask<Result<ImportSource>> PickImportSourceAsync(IManagedCapabilityScope scope,CancellationToken cancellation){
         if(!Dispatcher.UIThread.CheckAccess()){
@@ -19,7 +21,7 @@ public sealed partial class ShellWindow {
         if(mediaImports==null)return Result<ImportSource>.Fail("unsupported","Профиль импорта ещё не открыт.");
         var completion=new TaskCompletionSource<Result<ImportSource>>(TaskCreationOptions.RunContinuationsAsynchronously);
         using var linked=CancellationTokenSource.CreateLinkedTokenSource(scope.Stopping,cancellation);
-        var input=new TextBox{Text=Environment.GetFolderPath(Environment.SpecialFolder.MyVideos)};Avalonia.Automation.AutomationProperties.SetName(input,"Путь к файлу или папке видео");
+        var input=new TextBox{Text=DefaultPickerDirectory(Environment.SpecialFolder.MyVideos)};Avalonia.Automation.AutomationProperties.SetName(input,"Путь к файлу или папке видео");
         var token=linked.Token;
         var error=Ui.Text("","error");var listing=new StackPanel{Spacing=8};int read=0;bool closed=false;
         async Task Read(){

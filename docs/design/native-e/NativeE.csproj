@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <AssemblyName>MediaHub.NativeE</AssemblyName><Version>2026.4.9.23</Version>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MediaHub.NativeE.Headless" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <AvaloniaResource Include="tokens.json" />
+    <AvaloniaResource Include="assets/icons/*.svg" Link="Assets/icons/%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../direction-d/assets/*.webp" Link="Assets/%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../direction-d/assets/GolosText-wght.ttf" Link="Assets/Golos.ttf" />
+    <AvaloniaResource Include="../../../src/MediaHub.Desktop/Assets/Fonts/Literata.ttf" Link="Assets/Literata.ttf" />
+    <AvaloniaResource Include="../direction-d/assets/icons/*.svg" Link="Assets/icons/%(Filename)%(Extension)" />
+    <None Include="../direction-d/assets/*OFL*;../direction-d/assets/*LICENSE*;../direction-d/CREDITS.html" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../src/MediaHub.Desktop/Assets/Fonts/*OFL.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="CREDITS.md;README.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

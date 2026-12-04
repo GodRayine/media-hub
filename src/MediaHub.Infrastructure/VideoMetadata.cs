@@ -33,7 +33,7 @@ public sealed partial class VideoLibrary {
         if(!File.Exists(target)){var temporary=target+"."+Guid.NewGuid().ToString("N")+".tmp";try{await File.WriteAllBytesAsync(temporary,bytes,ct);try{File.Move(temporary,target,false);}catch(IOException)when(File.Exists(target)){} }finally{if(File.Exists(temporary))File.Delete(temporary);}}
         return key;
     }
-    readonly Dictionary<string,(long Bytes,long Modified,string Key)> coverCache=new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string,(long Bytes,long Modified,string Key)> coverCache=new(FileSystemPaths.Comparer);
     async Task<string> AutoCoverAsync(string video,CancellationToken ct){
         var parent=Path.GetDirectoryName(video)!;var candidates=new List<string>();foreach(var ext in new[]{".jpg",".png",".jpeg"})candidates.Add(Path.Combine(parent,Path.GetFileNameWithoutExtension(video)+ext));
         for(int level=0;level<2&&!string.IsNullOrEmpty(parent);level++,parent=Path.GetDirectoryName(parent)??"")foreach(var name in new[]{"cover","poster","folder"})foreach(var ext in new[]{".jpg",".png",".jpeg"})candidates.Add(Path.Combine(parent,name+ext));

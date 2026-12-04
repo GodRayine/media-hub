@@ -114,7 +114,7 @@ public sealed class ExtensionRegistry : IDisposable {
             }
         }
     }
-    void Fail(string id,Exception error){failures[id]="Сбой расширения: "+error.GetType().Name;OperationalError?.Invoke(id,error);}
+    void Fail(string id,Exception error){failures[id]=error is PackageException package?package.Code+": "+package.Message:"Сбой расширения: "+error.GetType().Name;OperationalError?.Invoke(id,error);}
     async Task StopEntryAsync(string id,Entry entry){
         active.Remove(id);entry.Phase=ExtensionPhase.Stopping;
         using var timeout=new CancellationTokenSource(deadline);
@@ -143,6 +143,8 @@ public sealed class ExtensionRegistry : IDisposable {
     public IReadOnlyList<Registered<NavigationContribution>> Navigation=>ActiveEntries.SelectMany(e=>e.Builder.Navigation.Where(n=>Pages.Any(p=>p.Contribution.Id==n.PageId&&p.Contribution.SectionId==n.SectionId)).Select(n=>new Registered<NavigationContribution>(e.Manifest.Id,n))).OrderBy(n=>n.Contribution.Order).ThenBy(n=>n.Contribution.Id,StringComparer.Ordinal).ToArray();
     public IReadOnlyList<Registered<ActionContribution>> Actions(string slot,IReadOnlyDictionary<string,string> args)=>ActiveEntries.SelectMany(e=>e.Builder.Actions.Where(a=>a.Slot==slot&&(a.IsAvailable?.Invoke(args)??true)).Select(a=>new Registered<ActionContribution>(e.Manifest.Id,a))).OrderBy(a=>a.Contribution.Order).ThenBy(a=>a.Contribution.Id,StringComparer.Ordinal).ToArray();
     public bool IsActive(string id)=>active.Contains(id);
+    public Registered<SourceContribution>? Source(string id)=>ActiveEntries.SelectMany(e=>e.Builder.Sources.Select(s=>new Registered<SourceContribution>(e.Manifest.Id,s))).SingleOrDefault(s=>s.Contribution.Id==id);
+    public IReadOnlyList<ExtensionManifest> Manifests=>entries.Values.Select(e=>e.Manifest).ToArray();
     public string? Home(string section)=>Navigation.FirstOrDefault(n=>n.Contribution.SectionId==section)?.Contribution.PageId??Pages.FirstOrDefault(p=>p.Contribution.SectionId==section)?.Contribution.Id;
     public void Dispose(){
         if(disposed)return;disposed=true;

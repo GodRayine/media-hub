@@ -12,7 +12,7 @@ static class Typography {
     internal sealed record TypeRole(string Family,double Size,double LineHeight,int Weight,double Tracking,string Color,int Heading=0,bool Live=false,double? MaxWidth=null,string? Features=null);
     sealed record Catalog(Dictionary<string,string> Families,Dictionary<string,string> Aliases,Dictionary<string,TypeRole> Roles);
     static readonly Lazy<Catalog> catalog=new(()=>{
-        var file=Path.Combine(AppContext.BaseDirectory,"assets/typography.json");
+        var file=Path.Combine(Ui.AssetDirectory,"typography.json");
         var value=JsonSerializer.Deserialize<Catalog>(File.ReadAllText(file),new JsonSerializerOptions{PropertyNameCaseInsensitive=true})??throw new InvalidDataException("Empty typography catalog");
         foreach(var role in value.Roles.Values)
             if(!value.Families.ContainsKey(role.Family)||role.Size<12||role.LineHeight<role.Size||role.Weight is <100 or >900)throw new InvalidDataException("Invalid typography role");
@@ -20,7 +20,7 @@ static class Typography {
     });
     public static string Canonical(string role)=>catalog.Value.Aliases.GetValueOrDefault(role,role);
     public static TypeRole Role(string role)=>catalog.Value.Roles.TryGetValue(Canonical(role),out var found)?found:throw new InvalidDataException("Unknown text role: "+role);
-    public static FontFamily Family(string role)=>new(catalog.Value.Families[Role(role).Family]);
+    public static FontFamily Family(string role)=>new(catalog.Value.Families[Role(role).Family].Replace("avares://MediaHub.Desktop/","avares://"+typeof(Typography).Assembly.GetName().Name+"/",StringComparison.Ordinal));
     public static double Size(string role)=>Role(role).Size*Ui.Scale;
     public static TextBlock Text(string value,string role="body",double zoom=1) {
         var token=Role(role);var factor=Ui.Scale*Math.Clamp(zoom,1,2);

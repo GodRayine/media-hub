@@ -1,6 +1,6 @@
 namespace MediaHub.Extensibility;
 
-public static class ExtensionApi { public const int Major = 1; public const int Minor = 11; }
+public static class ExtensionApi { public const int Major = 1; public const int Minor = 15; }
 public sealed record ExtensionManifest {
     public required string Id { get; init; }
     public required string Name { get; init; }
@@ -21,9 +21,16 @@ public interface IExtensionRegistrar {
     void AddPage(PageContribution page);
     void AddAction(ActionContribution action);
 }
-public sealed record SectionContribution(string Id, string Title, string Icon, int Order = 100);
+// Optional UI1.15. Register a provider factory; scripts/network are not run by Register.
+public interface ISourceExtensionRegistrar : IExtensionRegistrar { void AddSource(SourceContribution source); }
+public sealed record SourceContribution(string Id,Func<MediaHub.Application.Contracts.IManagedCapabilityScope,MediaHub.Application.Contracts.ISourceProvider> Create);
+// Read-only package resources, scoped to this owner and generation; no paths/URLs.
+public interface IExtensionAssetContext : IScopedExtensionContext {
+    ValueTask<MediaHub.Application.Contracts.Result<byte[]>> ReadAssetAsync(string key,CancellationToken cancellation);
+}
+public sealed record SectionContribution(string Id, string Title, string Icon, int Order = 100) { public Func<IExtensionContext,ViewNode>? Sidebar { get; init; } }
 public sealed record NavigationContribution(string Id, string SectionId, string PageId, string Title, int Order = 100);
-public enum PageLayout { Document, Workspace }
+public enum PageLayout { Document, Workspace, Dialog }
 public sealed record PageContribution(string Id, string SectionId, string Title, Func<IExtensionContext, ViewNode> Build) {
     public PageLayout Layout { get; init; } = PageLayout.Document;
 }
@@ -58,6 +65,16 @@ public interface IDownloadExtensionContext : ISourceExtensionContext {
 }
 // Optional UI API1.7: explicit HTTP/HTTPS launch in the user's system browser.
 public interface IExternalLinkContext : IExtensionContext { void OpenExternal(string address); }
+// Optional UI1.13: native reader stays in the host; document functions remain a module.
+public interface IDocumentContext : ISourceExtensionContext {
+    MediaHub.Application.Contracts.IDocumentWorkspace? Documents { get; }
+    ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.DocumentCandidate>> PickDocumentAsync(CancellationToken cancellation);
+}
+// Optional UI1.14. Peer configuration and transport stay behind a scoped port.
+public interface IPeerContext : ISourceExtensionContext {
+    MediaHub.Application.Contracts.IPeerWorkspace? Peers {get;}
+    void PlayRemote(Guid peer,MediaHub.Application.Contracts.DeviceFile file);
+}
 // Optional UI API1.8: host-owned physical media directory, separate from OS Downloads.
 public interface IMediaDirectoryContext : IDownloadExtensionContext {
     MediaHub.Application.Contracts.IMediaDirectory? MediaDirectory { get; }
@@ -73,4 +90,8 @@ public interface ILibraryContext : IMediaImportContext {
     ValueTask<MediaHub.Application.Contracts.Result<MediaHub.Application.Contracts.LibraryVideo>> PickRelinkAsync(Guid video,string version,CancellationToken cancellation);
 }
 public sealed record Registered<T>(string OwnerId, T Contribution);
+// Optional UI API1.12. UUID/version-scoped bookmark actions, no file handles.
+public interface IPlaybackLibraryContext : ILibraryContext {
+    ValueTask<MediaHub.Application.Contracts.Result<bool>> SetWatchStateAsync(Guid video,string version,bool watched,bool reset,CancellationToken cancellation);
+}
 public sealed record ExtensionStatus(string Id, string Name, string Version, bool RequestedEnabled, bool Active, string? Reason);
