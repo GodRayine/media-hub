@@ -8,7 +8,7 @@
 - [x] T06 R03 native content, keyboard, accessibility и актуальный visual review.
 - [x] T07 R04 длительная работа с реальным видео/очередью, ресурсы/восстановление.
 - [x] T08 R05 release integrity/security/license review, устранение критичных ошибок.
-- [ ] T09 CI выбранного объёма, private artifacts/release/source, итоговые документы.
+- [x] T09 CI выбранного объёма, private artifacts/release/source, итоговые документы.
 
 Не закрывать Android/телефоны, публичную видимость и неподтверждённую стабильность.
 
@@ -30,4 +30,6 @@ returned no vulnerable package records; limitations in DESKTOP-RELEASE-SECURITY-
 CI349c0fb Windows/Linux SUCCESS, downloaded manifests reverified; CI builds only,
 0 functional executions. R04/22 Linux600s PASS, peak RSS372703232B; R04/23–24 actual owned TCP torrent/magnet
 selection/pause/service reopen/resume/SHA PASS Windows/Linux.24 executions20PASS/4FAIL.
-Publication/closing T09 pending.
+Private prerelease alpha-2026.4.10.48 published,9 assets remote SHA/size verified;
+source8ff171c, runtime tree identical to successful CI349c0fb.11.PC complete;
+public stable/phones WIP. publication.json records actual result.

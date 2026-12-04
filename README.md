@@ -5,14 +5,14 @@ C#/.NET10, Avalonia12.1.6, SQLite, GPL-3.0-only.
 
 Текущая версия для ПК — **альфа 2026.4.10.48**. UI API1.15, service API1.11,
 схема базы4. Этапы1–8 и9.PC завершены, этап10 завершён для Windows/Linux;
-квалификация ПК этапа11 завершена, файлы подготовлены к публикации. Телефоны и зависимая Android-приёмка WIP.
+часть11.PC завершена, [альфа-выпуск опубликован](https://github.com/GodRayine/media-hub/releases/tag/alpha-2026.4.10.48). Телефоны и зависимая Android-приёмка WIP.
 [Чеклист](CHECKLIST.md) сохраняет полный объём и историю.
 
 ## Установка и данные
 
-- Windows x64: [установщик](artifacts/MediaHub-2026.4.10.48-win-x64-setup.exe)
-  или [переносимый ZIP](artifacts/MediaHub-2026.4.10.48-win-x64.zip).
-- Linux x64: [архив](artifacts/MediaHub-2026.4.10.48-linux-x64.tar.gz),
+- Windows x64: [установщик](https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-2026.4.10.48-win-x64-setup.exe)
+  или [переносимый ZIP](https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-2026.4.10.48-win-x64.zip).
+- Linux x64: [архив](https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-2026.4.10.48-linux-x64.tar.gz),
   запуск `./media-hub`, установка текущему пользователю `python3 install.py`.
 - [Инструкция установки, обновления и удаления](docs/INSTALL-DESKTOP.md).
 - [Резервирование и восстановление](docs/BACKUP-RESTORE.md).
@@ -20,8 +20,8 @@ C#/.NET10, Avalonia12.1.6, SQLite, GPL-3.0-only.
 
 .NET включён в обе поставки, libVLC включена в Windows. Linux использует
 системную libVLC; проверенная среда — Debian13 x64/X11. Сборки не подписаны.
-Готовые архивы находятся в локальной папке artifacts; публикация в Releases
-приватного репозитория входит в этап11. В Git архивы не хранятся.
+Готовые архивы опубликованы в Releases приватного репозитория и находятся
+локально в artifacts. В Git архивы не хранятся.
 SHA подтверждает байты, а не личность издателя.
 
 Перед обновлением полностью выйдите из приложения, включая трей. Сохраните

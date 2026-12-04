@@ -1,0 +1,78 @@
+{
+  "verified": true,
+  "private": true,
+  "release": {
+    "assets": [
+      {
+        "browser_download_url": "https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-2026.4.10.48-evidence.zip",
+        "digest": "sha256:b0c493e9cd80c9fc489d5b30e9ca4c6bf3ee67d83d8a101428cc481796e71d9c",
+        "name": "MediaHub-2026.4.10.48-evidence.zip",
+        "size": 2220771
+      },
+      {
+        "browser_download_url": "https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-2026.4.10.48-linux-x64.tar.gz",
+        "digest": "sha256:4ad7ff93e8d03c605028334b890571006a6ddab31fcb300adb380260adf5f2d9",
+        "name": "MediaHub-2026.4.10.48-linux-x64.tar.gz",
+        "size": 72967101
+      },
+      {
+        "browser_download_url": "https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-2026.4.10.48-release.json",
+        "digest": "sha256:f891f087c6d68ac817bd70741de50768146c60061e52f0c22b4dae2fc8dd9560",
+        "name": "MediaHub-2026.4.10.48-release.json",
+        "size": 2120
+      },
+      {
+        "browser_download_url": "https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-2026.4.10.48-REPORT.md",
+        "digest": "sha256:6d941d0b9cf2774319fe7c8e0450dd1bdbf3fe0bd3c2e42dc9a30c79d4384cc0",
+        "name": "MediaHub-2026.4.10.48-REPORT.md",
+        "size": 14753
+      },
+      {
+        "browser_download_url": "https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-2026.4.10.48-SHA256SUMS.txt",
+        "digest": "sha256:ff78c215f7f49e39a377cbbb194541f7fd27cc9b6515ab98797ea8e8e337768a",
+        "name": "MediaHub-2026.4.10.48-SHA256SUMS.txt",
+        "size": 814
+      },
+      {
+        "browser_download_url": "https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-2026.4.10.48-source.zip",
+        "digest": "sha256:0921eefa847252a4579ce80b03d4e379c480d203feced3fa49e79e6e2106fede",
+        "name": "MediaHub-2026.4.10.48-source.zip",
+        "size": 11250400
+      },
+      {
+        "browser_download_url": "https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-2026.4.10.48-win-x64-setup.exe",
+        "digest": "sha256:91f00d6a24b8c1e8ff5f215a660f6b2732533c7c2c79c9d67010b87b11d72c84",
+        "name": "MediaHub-2026.4.10.48-win-x64-setup.exe",
+        "size": 100425757
+      },
+      {
+        "browser_download_url": "https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-2026.4.10.48-win-x64.zip",
+        "digest": "sha256:5aa27c3ceb8d0d87b5b7606d5e5aef707c922726a5107e05b80f394746667eb6",
+        "name": "MediaHub-2026.4.10.48-win-x64.zip",
+        "size": 152020524
+      },
+      {
+        "browser_download_url": "https://github.com/GodRayine/media-hub/releases/download/alpha-2026.4.10.48/MediaHub-SDK-2026.4.10.48.zip",
+        "digest": "sha256:7c8b5e3c47cd22a0aaf7b8d795ff0a9ec125e923588509779230cef9525f233b",
+        "name": "MediaHub-SDK-2026.4.10.48.zip",
+        "size": 379673
+      }
+    ],
+    "draft": false,
+    "html_url": "https://github.com/GodRayine/media-hub/releases/tag/alpha-2026.4.10.48",
+    "id": 469093206,
+    "prerelease": true,
+    "published_at": "2026-12-04T11:53:02Z",
+    "tag_name": "alpha-2026.4.10.48",
+    "target_commitish": "8ff171cba65eaafac4bb11bfb55fc4d098fe8a5a"
+  },
+  "tag": {
+    "object": {
+      "sha": "8ff171cba65eaafac4bb11bfb55fc4d098fe8a5a",
+      "type": "commit",
+      "url": "https://api.github.com/repos/GodRayine/media-hub/git/commits/8ff171cba65eaafac4bb11bfb55fc4d098fe8a5a"
+    },
+    "ref": "refs/tags/alpha-2026.4.10.48"
+  },
+  "scope": "Actual published private prerelease; all9 remote asset server digests and sizes equal local qualified/distribution files. No functional tests rerun for publication."
+}
